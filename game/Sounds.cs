@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Liero.Core;
 
@@ -9,6 +10,11 @@ namespace Liero.Game;
 /// </summary>
 public partial class Sounds : Node
 {
+    /// <summary>Every player has their own copy of these, so each worm can have its own voice.</summary>
+    private static readonly string[] VoiceSounds = ["Jump", "Hurt", "Death"];
+
+    private readonly Dictionary<(int Player, string Sound), AudioStreamPlayer> _voices = [];
+
     public override void _Ready()
     {
         // A slightly different pitch each time, so repeated shots do not sound like a machine.
@@ -26,17 +32,43 @@ public partial class Sounds : Node
         }
     }
 
-    public void Play(GameEvent gameEvent)
+    public void SetVoice(int player, Voice voice)
     {
-        var player = GetNode<AudioStreamPlayer>(SoundFor(gameEvent));
+        foreach (var sound in VoiceSounds)
+        {
+            var original = GetNode<AudioStreamPlayer>(sound);
+            if (!_voices.TryGetValue((player, sound), out var copy))
+            {
+                copy = (AudioStreamPlayer)original.Duplicate();
+                copy.Name = $"{sound}{player + 1}";
+                _voices[(player, sound)] = copy;
+                AddChild(copy);
+            }
+
+            copy.PitchScale = original.PitchScale * voice.Pitch;
+        }
+    }
+
+    /// <summary>Lets a player hear a voice while choosing it.</summary>
+    public void TryVoice(int player, Voice voice)
+    {
+        SetVoice(player, voice);
+        _voices[(player, "Hurt")].Play();
+    }
+
+    /// <param name="player">The player whose worm it happened to, or null when it is not about a worm's voice.</param>
+    public void Play(GameEvent gameEvent, int? player)
+    {
+        var sound = SoundFor(gameEvent);
+        var speaker = player is { } number ? _voices[(number, sound)] : GetNode<AudioStreamPlayer>(sound);
 
         // Machine guns hurt many times a second, so let each grunt finish before the next one.
-        if (gameEvent.Kind == GameEventKind.WormHurt && player.Playing)
+        if (gameEvent.Kind == GameEventKind.WormHurt && speaker.Playing)
         {
             return;
         }
 
-        player.Play();
+        speaker.Play();
     }
 
     private static string SoundFor(GameEvent gameEvent) => gameEvent.Kind switch

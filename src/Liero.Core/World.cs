@@ -167,7 +167,7 @@ public sealed class World
             Units.ToCell(projectile.Position.X),
             Units.ToCell(projectile.Position.Y),
             projectile.Weapon.BlastRadius);
-        _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, removed));
+        _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, Amount: removed));
 
         foreach (var worm in _worms)
         {
@@ -183,10 +183,10 @@ public sealed class World
             }
 
             worm.TakeDamage(damage);
-            _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, projectile.Weapon, damage));
+            _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, projectile.Weapon, worm, damage));
             if (!worm.IsAlive)
             {
-                _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center));
+                _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm));
                 projectile.Owner.Kills += worm == projectile.Owner ? -1 : 1;
             }
         }

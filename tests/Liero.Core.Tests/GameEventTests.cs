@@ -35,6 +35,7 @@ public class GameEventTests
         Assert.Equal(
             [GameEventKind.Jumped, GameEventKind.RopeThrown, GameEventKind.RopeAttached],
             events.Select(e => e.Kind));
+        Assert.Same(world.Worms[0], events[0].Worm);
     }
 
     [Fact]

@@ -11,10 +11,10 @@ namespace Liero.Game;
 /// </summary>
 public partial class Main : Node3D
 {
-    private static readonly (string Name, Color Color, string Keys)[] Players =
+    private static readonly string[] Keys =
     [
-        ("Green", new Color(0.48f, 0.85f, 0.3f), "A/D run   W/S aim   Space jump, rope   F fire   G weapon   Shift+W/S climb"),
-        ("Blue", new Color(0.3f, 0.6f, 1f), "Arrows run, aim   Enter jump, rope   . fire   , weapon   N+Up/Down climb"),
+        "A/D run   W/S aim   Space jump, rope   F fire   G weapon   Shift+W/S climb",
+        "Arrows run, aim   Enter jump, rope   . fire   , weapon   N+Up/Down climb",
     ];
 
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
@@ -29,6 +29,8 @@ public partial class Main : Node3D
     private Effects _effects = null!;
     private Sounds _sounds = null!;
 
+    private static PlayerSettings[] Players => GameSettings.Players;
+
     [Export] public PackedScene WormScene { get; set; } = null!;
 
     [Export] public PackedScene RocketScene { get; set; } = null!;
@@ -36,11 +38,6 @@ public partial class Main : Node3D
     [Export] public PackedScene BulletScene { get; set; } = null!;
 
     [Export] public PackedScene CrateScene { get; set; } = null!;
-
-    [Export] public int KillsToWin { get; set; } = World.DefaultKillsToWin;
-
-    /// <summary>For testing: both players carry every weapon from the start.</summary>
-    [Export] public bool StartWithAllWeapons { get; set; }
 
     public override void _Ready()
     {
@@ -71,8 +68,10 @@ public partial class Main : Node3D
     {
         var seed = GD.Randi();
         GD.Print($"Map seed: {seed}");
-        var startingWeapons = StartWithAllWeapons ? Weapon.AtStart.AddRange(Weapon.InCrates) : Weapon.AtStart;
-        _world = new World(seed, Players.Length, KillsToWin, startingWeapons);
+        var startingWeapons = GameSettings.StartWithAllWeapons
+            ? Weapon.AtStart.AddRange(Weapon.InCrates)
+            : Weapon.AtStart;
+        _world = new World(seed, Players.Length, GameSettings.KillsToWin, startingWeapons);
 
         _projectiles.Clear();
         _crates.Clear();
@@ -95,8 +94,21 @@ public partial class Main : Node3D
         foreach (var gameEvent in _world.Events)
         {
             _effects.Show(gameEvent);
-            _sounds.Play(gameEvent);
+            _sounds.Play(gameEvent, PlayerOf(gameEvent.Worm));
         }
+    }
+
+    private int? PlayerOf(Worm? worm)
+    {
+        for (var player = 0; player < _world.Worms.Count; player++)
+        {
+            if (_world.Worms[player] == worm)
+            {
+                return player;
+            }
+        }
+
+        return null;
     }
 
     private void AddPlayer(int player)
@@ -106,6 +118,7 @@ public partial class Main : Node3D
         AddChild(wormView);
         wormView.SetColor(Players[player].Color);
         _wormViews.Add(wormView);
+        _sounds.SetVoice(player, Players[player].Voice);
 
         var score = GetNode<Label>($"Hud/Score{player + 1}");
         score.Modulate = Players[player].Color.Lightened(0.4f);
@@ -123,7 +136,7 @@ public partial class Main : Node3D
             var worm = _world.Worms[player];
             _wormViews[player].ShowWorm(worm);
             _scores[player].Text =
-                $"{Players[player].Name}   Health {worm.Health}   Kills {worm.Kills}   {worm.Weapon.Name}\n{Players[player].Keys}";
+                $"{Players[player].Name}   Health {worm.Health}   Kills {worm.Kills}/{GameSettings.KillsToWin}   {worm.Weapon.Name}\n{Keys[player]}";
         }
 
         ShowWinner();
@@ -136,7 +149,7 @@ public partial class Main : Node3D
         {
             if (_world.Worms[player] == _world.Winner)
             {
-                _winMessage.Text = $"{Players[player].Name} wins!\nPress R for a new round";
+                _winMessage.Text = $"{Players[player].Name} wins!\nPress R for a new round, or Esc for the menu";
                 _winMessage.Modulate = Players[player].Color.Lightened(0.4f);
             }
         }

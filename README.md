@@ -23,14 +23,16 @@ button and press up or down to climb. The rope
 button throws a new rope at any time, also while you hang.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
-The first to 10 kills wins, then R (or Start) begins a new round on a new map. Select the Main node in
-`main.tscn` to change the number of kills.
+The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
+
+The game opens with a menu where both players choose a name, a color and a voice, and how many kills it takes
+to win. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. Crates with
 other weapons drop in open spots around the map. Touch one to take the weapon, and keep it until you die.
-For testing, Start With All Weapons on the Main node in `main.tscn` gives both players every weapon.
+"All weapons from the start" in the menu gives both players every weapon.
 
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
 and then cools down for one second. The bar above the worm shows
@@ -70,5 +72,5 @@ The same seed and the same inputs must always give the same game, on every compu
 ## Next
 
 - More weapons, smoother terrain and real worm models.
-- A main menu with a "customize player" page: pick a name, a color and a voice. A voice is a set of jump, hurt
-  and death sounds, or the same set at another pitch.
+- More voices to choose from, with their own recordings. Today every voice is the same one at another pitch
+  (`game/Voice.cs`).

@@ -203,7 +203,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         var onGround = IsOnGround(terrain);
         if (onGround && jumpPressed)
         {
-            events.Add(new GameEvent(GameEventKind.Jumped, Position));
+            events.Add(new GameEvent(GameEventKind.Jumped, Position, Worm: this));
         }
 
         var pull = Rope?.PullOn(Center, Velocity) ?? default;

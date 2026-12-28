@@ -120,6 +120,17 @@ public class CombatTests
         Assert.Equal(checksum, world.GetChecksum());
     }
 
+    [Fact]
+    public void Worms_start_with_only_the_machine_gun()
+    {
+        var world = new World(new Terrain(200, 100), playerCount: 1);
+        Assert.Equal(Weapon.MachineGun, world.Worms[0].Weapon);
+
+        world.Step(PlayerInput.NextWeapon);
+        Assert.Equal(Weapon.MachineGun, world.Worms[0].Weapon);
+    }
+
+    /// <summary>Two worms on a flat floor. The first one also has a bazooka, and holds it.</summary>
     private static World TwoWormsOnRock(int killsToWin = World.DefaultKillsToWin)
     {
         var terrain = new Terrain(200, 100);
@@ -132,6 +143,7 @@ public class CombatTests
         }
 
         var world = new World(terrain, playerCount: 2, killsToWin: killsToWin);
+        world.Worms[0].PickUp(Weapon.Bazooka);
         Run(world, PlayerInput.None, 120);
         return world;
     }

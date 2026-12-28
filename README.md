@@ -12,15 +12,21 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 | Aim | W / S | Up / Down | Left stick or D-pad |
 | Jump | Space | Enter | A |
 | Fire | F | . (period) | X |
+| Throw rope | H | M | B |
+| Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
 
 The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
+
+The rope flies where you aim and holds you, but does not pull you in. Hold the climb
+button and press up or down to climb. Jump lets go, and throwing again moves the hook.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Select the Main node in
 `main.tscn` to change the number of kills.
 
-Weapons are defined in `src/Liero.Core/Weapon.cs`.
+Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. The bazooka
+will come from pickups, which do not exist yet.
 
 Change the keys in Project > Project Settings > Input Map.
 
@@ -48,4 +54,4 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-Ninja rope, more weapons, sound, smoother terrain and real worm models.
+Weapon pickups, more weapons, sound, smoother terrain and real worm models.

@@ -13,11 +13,14 @@ public sealed class Worm(Vector position)
     private const int JumpSpeed = 1900;
     private const int Gravity = 80;
     private const int MaxFallSpeed = 3000;
+    private const int MaxSpeed = 4000;
+    private const int AirDrag = 10;
     private const int AimSpeed = 15;
     private const int MaxAim = 900;
     private const int MaxStepHeight = 3;
     private const int RespawnDelay = 120;
 
+    private readonly List<Weapon> _weapons = [Weapon.MachineGun];
     private PlayerInput _previousInput;
     private int _weaponIndex;
 
@@ -34,11 +37,14 @@ public sealed class Worm(Vector position)
     /// <summary>Ticks left until the worm can fire again.</summary>
     public int FireCooldown { get; private set; }
 
-    public Weapon Weapon => Weapon.All[_weaponIndex];
+    public Weapon Weapon => _weapons[_weaponIndex];
 
     public int Health { get; private set; } = MaxHealth;
 
     public bool IsAlive => Health > 0;
+
+    /// <summary>The rope the worm has thrown, if any.</summary>
+    public Rope? Rope { get; private set; }
 
     /// <summary>Ticks left until a dead worm comes back.</summary>
     public int RespawnCountdown { get; private set; }
@@ -47,6 +53,17 @@ public sealed class Worm(Vector position)
     public int Kills { get; internal set; }
 
     public Vector Center => Position with { Y = Position.Y - Height / 2 };
+
+    /// <summary>Adds a weapon, if the worm does not have it yet, and switches to it.</summary>
+    public void PickUp(Weapon weapon)
+    {
+        if (!_weapons.Contains(weapon))
+        {
+            _weapons.Add(weapon);
+        }
+
+        _weaponIndex = _weapons.IndexOf(weapon);
+    }
 
     /// <summary>Moves the worm one tick. Returns true if it fires.</summary>
     internal bool Step(PlayerInput input, Terrain terrain)
@@ -58,7 +75,7 @@ public sealed class Worm(Vector position)
         }
 
         var direction = (input.HasFlag(PlayerInput.Right) ? 1 : 0) - (input.HasFlag(PlayerInput.Left) ? 1 : 0);
-        var aimDirection = (input.HasFlag(PlayerInput.AimUp) ? 1 : 0) - (input.HasFlag(PlayerInput.AimDown) ? 1 : 0);
+        var upOrDown = (input.HasFlag(PlayerInput.AimUp) ? 1 : 0) - (input.HasFlag(PlayerInput.AimDown) ? 1 : 0);
         var pressed = input & ~_previousInput;
         var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
         _previousInput = input;
@@ -70,18 +87,25 @@ public sealed class Worm(Vector position)
 
         if (pressed.HasFlag(PlayerInput.NextWeapon))
         {
-            _weaponIndex = (_weaponIndex + 1) % Weapon.All.Length;
+            _weaponIndex = (_weaponIndex + 1) % _weapons.Count;
         }
 
-        Aim = Math.Clamp(Aim + aimDirection * AimSpeed, -MaxAim, MaxAim);
+        if (input.HasFlag(PlayerInput.Climb))
+        {
+            Rope?.Climb(upOrDown, Center);
+        }
+        else
+        {
+            Aim = Math.Clamp(Aim + upOrDown * AimSpeed, -MaxAim, MaxAim);
+        }
 
+        UseRope(pressed, terrain);
         Move(direction, jumpPressed, terrain);
         return TryFire(input.HasFlag(PlayerInput.Fire));
     }
 
     /// <summary>The direction and speed of a shot fired now.</summary>
-    internal Vector ShotVelocity(int spread) =>
-        Vector.FromAngle((FacesRight ? Aim : 1800 - Aim) + spread, Weapon.Speed);
+    internal Vector ShotVelocity(int spread) => Vector.FromAngle(AimAngle + spread, Weapon.Speed);
 
     internal bool Contains(Vector point) =>
         Math.Abs(point.X - Position.X) <= Width / 2 && point.Y <= Position.Y && point.Y >= Position.Y - Height;
@@ -92,6 +116,7 @@ public sealed class Worm(Vector position)
         if (!IsAlive)
         {
             RespawnCountdown = RespawnDelay;
+            Rope = null;
         }
     }
 
@@ -115,56 +140,113 @@ public sealed class Worm(Vector position)
         checksum.Add(FireCooldown);
         checksum.Add((int)_previousInput);
         checksum.Add(_weaponIndex);
+        foreach (var weapon in _weapons)
+        {
+            checksum.Add(Weapon.All.IndexOf(weapon));
+        }
+
         checksum.Add(Health);
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
+        Rope?.AddTo(ref checksum);
+    }
+
+    /// <summary>The aim as a full circle angle, which also depends on the way the worm faces.</summary>
+    private int AimAngle => FacesRight ? Aim : 1800 - Aim;
+
+    /// <summary>The rope button throws a new rope, the jump button lets go.</summary>
+    private void UseRope(PlayerInput pressed, Terrain terrain)
+    {
+        if (pressed.HasFlag(PlayerInput.Rope))
+        {
+            Rope = new Rope(Center, Vector.FromAngle(AimAngle, Rope.ThrowSpeed));
+        }
+        else if (pressed.HasFlag(PlayerInput.Jump))
+        {
+            Rope = null;
+        }
+
+        if (Rope?.Step(terrain, Center) == false)
+        {
+            Rope = null;
+        }
     }
 
     private void Move(int direction, bool jumpPressed, Terrain terrain)
     {
         var onGround = IsOnGround(terrain);
-        var targetSpeed = direction * RunSpeed;
-        var speedX = Velocity.X + Math.Clamp(targetSpeed - Velocity.X, -RunAcceleration, RunAcceleration);
-        var speedY = Math.Min(Velocity.Y + Gravity, MaxFallSpeed);
+        var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
-        if (onGround)
+        var speedX = (onGround ? RunOnGround(direction) : SteerInAir(direction)) + pull.X;
+        var speedY = (onGround && jumpPressed ? -JumpSpeed : Velocity.Y + Gravity) + pull.Y;
+        if (onGround && speedY > 0)
         {
-            speedY = jumpPressed ? -JumpSpeed : 0;
+            speedY = 0;
         }
 
-        Velocity = new Vector(speedX, speedY);
-        MoveSideways(speedX, onGround, terrain);
+        Velocity = new Vector(
+            Math.Clamp(speedX, -MaxSpeed, MaxSpeed),
+            Math.Clamp(speedY, -MaxSpeed, MaxFallSpeed));
 
-        if (onGround && !jumpPressed)
+        var distance = Velocity;
+        MoveSideways(distance.X, onGround, terrain);
+
+        if (onGround && distance.Y == 0)
         {
             FollowGroundDown(terrain);
         }
 
-        MoveUpOrDown(speedY, terrain);
+        MoveUpOrDown(distance.Y, terrain);
     }
+
+    private int RunOnGround(int direction) => MoveTowards(Velocity.X, direction * RunSpeed, RunAcceleration);
+
+    /// <summary>In the air the worm keeps its speed, so it can swing on a rope and fly off it.</summary>
+    private int SteerInAir(int direction)
+    {
+        var alreadyFaster = direction != 0 && Velocity.X * direction >= RunSpeed;
+        return direction == 0 || alreadyFaster
+            ? MoveTowards(Velocity.X, 0, AirDrag)
+            : MoveTowards(Velocity.X, direction * RunSpeed, RunAcceleration);
+    }
+
+    private static int MoveTowards(int value, int target, int maxChange) =>
+        value + Math.Clamp(target - value, -maxChange, maxChange);
 
     private void MoveSideways(int distance, bool onGround, Terrain terrain)
     {
-        // RunSpeed is at most one cell per tick, so the worm cannot skip past a wall.
-        var target = Position with { X = Position.X + distance };
-        var maxStep = onGround ? MaxStepHeight : 0;
-
-        for (var step = 0; step <= maxStep; step++)
+        // Move at most one cell at a time, so a fast worm cannot skip through a thin wall.
+        while (distance != 0)
         {
-            var raised = target with { Y = target.Y - step * Units.PerCell };
-            if (HasRoom(raised, terrain))
+            var step = Math.Clamp(distance, -Units.PerCell, Units.PerCell);
+            if (!TryStepSideways(step, onGround ? MaxStepHeight : 0, terrain))
             {
-                Position = raised;
+                // Blocked: stand right up against the wall.
+                var x = step > 0
+                    ? Units.SnapUp(Position.X + Width / 2) - Width / 2
+                    : Units.SnapDown(Position.X - Width / 2) + Width / 2;
+                Position = Position with { X = x };
+                Velocity = Velocity with { X = 0 };
                 return;
+            }
+
+            distance -= step;
+        }
+    }
+
+    private bool TryStepSideways(int distance, int maxClimb, Terrain terrain)
+    {
+        for (var climb = 0; climb <= maxClimb; climb++)
+        {
+            var target = new Vector(Position.X + distance, Position.Y - climb * Units.PerCell);
+            if (HasRoom(target, terrain))
+            {
+                Position = target;
+                return true;
             }
         }
 
-        // Blocked: stand right up against the wall.
-        var x = distance > 0
-            ? Units.SnapUp(Position.X + Width / 2) - Width / 2
-            : Units.SnapDown(Position.X - Width / 2) + Width / 2;
-        Position = Position with { X = x };
-        Velocity = Velocity with { X = 0 };
+        return false;
     }
 
     /// <summary>Keeps the feet on the ground when running down a slope.</summary>

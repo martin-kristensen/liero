@@ -6,6 +6,7 @@ public class WorldTests
     public void Firing_blasts_a_hole_where_the_rocket_hits()
     {
         var world = new World(new Terrain(200, 100, Cell.Dirt), playerCount: 1);
+        world.Worms[0].PickUp(Weapon.Bazooka);
         // The worm starts in a cave with radius 16, so this cell is still dirt.
         Assert.Equal(Cell.Dirt, world.Terrain[118, 45]);
 
@@ -24,6 +25,7 @@ public class WorldTests
     public void Holding_fire_shoots_once_per_reload()
     {
         var world = new World(new Terrain(200, 100), playerCount: 1);
+        world.Worms[0].PickUp(Weapon.Bazooka);
         var ids = new HashSet<int>();
 
         for (var tick = 0; tick < 100; tick++)
@@ -40,12 +42,14 @@ public class WorldTests
     {
         var first = new World(seed: 42, playerCount: 2);
         var second = new World(seed: 42, playerCount: 2);
+        first.Worms[0].PickUp(Weapon.Bazooka);
+        second.Worms[0].PickUp(Weapon.Bazooka);
         var random = new SeededRandom(7);
 
         for (var tick = 0; tick < 1800; tick++)
         {
-            var one = (PlayerInput)random.Next(0, 128);
-            var two = (PlayerInput)random.Next(0, 128);
+            var one = (PlayerInput)random.Next(0, 512);
+            var two = (PlayerInput)random.Next(0, 512);
             first.Step(one, two);
             second.Step(one, two);
         }
@@ -58,5 +62,42 @@ public class WorldTests
     public void Different_seeds_give_different_maps()
     {
         Assert.NotEqual(new World(1, 1).GetChecksum(), new World(2, 1).GetChecksum());
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Worms_never_end_up_inside_the_ground(uint seed)
+    {
+        var world = new World(seed, playerCount: 2);
+        world.Worms[0].PickUp(Weapon.Bazooka);
+        var random = new SeededRandom(seed);
+
+        for (var tick = 0; tick < 3600 && world.Winner == null; tick++)
+        {
+            world.Step((PlayerInput)random.Next(0, 512), (PlayerInput)random.Next(0, 512));
+
+            foreach (var worm in world.Worms.Where(worm => worm.IsAlive))
+            {
+                Assert.False(IsInsideGround(worm, world.Terrain), $"Tick {tick}, at {worm.Position}");
+            }
+        }
+    }
+
+    private static bool IsInsideGround(Worm worm, Terrain terrain)
+    {
+        for (var y = worm.Position.Y - Worm.Height; y < worm.Position.Y; y += Units.PerCell / 2)
+        {
+            for (var x = worm.Position.X - Worm.Width / 2; x < worm.Position.X + Worm.Width / 2; x += Units.PerCell / 2)
+            {
+                if (terrain.IsSolid(Units.ToCell(x), Units.ToCell(y)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

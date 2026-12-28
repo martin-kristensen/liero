@@ -17,16 +17,16 @@ public sealed record Weapon
 
     public static readonly Weapon MachineGun = new()
     {
-        Name = "Machine gun",
+        Name = "Light machine gun",
         FireDelay = 6,
         Speed = 5000,
         Gravity = 5,
         Spread = 20,
-        BlastRadius = 2,
+        BlastRadius = 3,
         HitDamage = 6,
     };
 
-    /// <summary>The weapons every worm carries, in the order the switch button steps through them.</summary>
+    /// <summary>Every weapon in the game. Worms start with only the machine gun.</summary>
     public static readonly ImmutableArray<Weapon> All = [Bazooka, MachineGun];
 
     public required string Name { get; init; }

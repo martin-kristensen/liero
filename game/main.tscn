@@ -60,7 +60,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 [node name="Score2" type="Label" parent="Hud"]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -600.0
+offset_left = -900.0
 offset_right = -12.0
 offset_top = 8.0
 offset_bottom = 60.0

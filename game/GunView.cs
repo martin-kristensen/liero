@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Liero.Core;
 
@@ -9,28 +10,41 @@ public partial class GunView : Node3D
     private const float Kick = 0.16f;
     private const float Thrust = 0.35f;
 
+    private static readonly Dictionary<Weapon, string> Models = new()
+    {
+        [Weapon.MachineGun] = "LightMachineGun",
+        [Weapon.Bazooka] = "Bazooka",
+        [Weapon.HeavyMachineGun] = "HeavyMachineGun",
+        [Weapon.Shotgun] = "Shotgun",
+        [Weapon.HeavyShotgun] = "HeavyShotgun",
+        [Weapon.Grenade] = "Grenade",
+        [Weapon.Mine] = "Mine",
+    };
+
     private float _kick;
     private int _previousCooldown;
     private int _previousDigCooldown;
+
+    public Node3D ModelOf(Weapon weapon) => GetNode<Node3D>(Models[weapon]);
+
+    /// <summary>Hides all guns but this one, or all of them.</summary>
+    public void ShowOnly(Weapon? weapon)
+    {
+        foreach (var other in Models.Keys)
+        {
+            ModelOf(other).Visible = other == weapon;
+        }
+    }
 
     public void ShowWorm(Worm worm)
     {
         // The shovel comes out while digging, and when there is nothing else to hold.
         var digs = worm.DigCooldown > 0 || worm.Weapon == null;
         GetNode<Node3D>("Shovel").Visible = digs;
-        ShowIf("LightMachineGun", Weapon.MachineGun);
-        ShowIf("Bazooka", Weapon.Bazooka);
-        ShowIf("HeavyMachineGun", Weapon.HeavyMachineGun);
-        ShowIf("Shotgun", Weapon.Shotgun);
-        ShowIf("HeavyShotgun", Weapon.HeavyShotgun);
 
-        // These leave the worm's hands when used, so they are only there when the next one is ready.
-        var isReady = worm.HeldWeapon?.CooldownLeft == 0;
-        ShowIf("Grenade", Weapon.Grenade, isReady);
-        ShowIf("Mine", Weapon.Mine, isReady);
-
-        void ShowIf(string model, Weapon weapon, bool isThere = true) =>
-            GetNode<Node3D>(model).Visible = !digs && worm.Weapon == weapon && isThere;
+        // Grenades and mines leave the worm's hands, so they are only there when the next one is ready.
+        var isGone = worm.Weapon is { ExplodesOnHit: false } && worm.HeldWeapon?.CooldownLeft > 0;
+        ShowOnly(digs || isGone ? null : worm.Weapon);
 
         // The cooldowns only go up when a shot is fired or the worm digs. The shovel is thrust forwards.
         _kick = worm.FireCooldown > _previousCooldown ? Kick

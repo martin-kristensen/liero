@@ -26,8 +26,8 @@ button throws a new rope at any time, also while you hang.
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
-The game opens with a menu where both players choose a name, a color and a voice, and how many kills it takes
-to win. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
+The main screen has three pages with settings. Game settings: how many kills it takes to win, and what the players
+start with. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
@@ -70,7 +70,8 @@ except the recordings listed in `game/sounds/CREDITS.md`.
 
 ## The worm
 
-`worm.tscn` holds the worm's body and its guns, built from simple shapes. `game/WormModel.cs` makes the body wiggle,
+`worm_model.tscn` holds the worm's body and `guns.tscn` its guns, built from simple shapes. The menu shows the same
+models. `game/WormModel.cs` makes the body wiggle,
 stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.
 

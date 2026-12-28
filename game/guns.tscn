@@ -1,0 +1,336 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://GunView.cs" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="metal_material"]
+albedo_color = Color(0.5, 0.53, 0.58, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="olive_material"]
+albedo_color = Color(0.42, 0.5, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="brass_material"]
+albedo_color = Color(0.9, 0.65, 0.25, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+albedo_color = Color(0.85, 0.2, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="frame_lightmachinegun"]
+material = SubResource("metal_material")
+size = Vector3(0.42, 0.13, 0.1)
+
+[sub_resource type="CylinderMesh" id="barrel_lightmachinegun"]
+material = SubResource("metal_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.35
+
+[sub_resource type="BoxMesh" id="magazine_lightmachinegun"]
+material = SubResource("brass_material")
+size = Vector3(0.1, 0.18, 0.08)
+
+[sub_resource type="CylinderMesh" id="pipe_bazooka"]
+material = SubResource("olive_material")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.85
+
+[sub_resource type="CylinderMesh" id="blowback_bazooka"]
+material = SubResource("olive_material")
+top_radius = 0.16
+bottom_radius = 0.1
+height = 0.15
+
+[sub_resource type="CylinderMesh" id="muzzle_bazooka"]
+material = SubResource("metal_material")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.08
+
+[sub_resource type="BoxMesh" id="sight_bazooka"]
+material = SubResource("red_material")
+size = Vector3(0.08, 0.12, 0.06)
+
+[sub_resource type="BoxMesh" id="frame_heavymachinegun"]
+material = SubResource("metal_material")
+size = Vector3(0.38, 0.22, 0.2)
+
+[sub_resource type="CylinderMesh" id="barrel1_heavymachinegun"]
+material = SubResource("metal_material")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="barrel2_heavymachinegun"]
+material = SubResource("metal_material")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="barrel3_heavymachinegun"]
+material = SubResource("metal_material")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="ring_heavymachinegun"]
+material = SubResource("brass_material")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.06
+
+[sub_resource type="BoxMesh" id="ammo_heavymachinegun"]
+material = SubResource("brass_material")
+size = Vector3(0.2, 0.2, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="wood_material"]
+albedo_color = Color(0.5, 0.29, 0.14, 1)
+
+[sub_resource type="CylinderMesh" id="barrel_shotgun"]
+material = SubResource("metal_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="pump_shotgun"]
+material = SubResource("wood_material")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.2
+
+[sub_resource type="BoxMesh" id="frame_shotgun"]
+material = SubResource("metal_material")
+size = Vector3(0.24, 0.13, 0.1)
+
+[sub_resource type="BoxMesh" id="stock_shotgun"]
+material = SubResource("wood_material")
+size = Vector3(0.24, 0.12, 0.09)
+
+[sub_resource type="SphereMesh" id="shell_grenade"]
+material = SubResource("olive_material")
+radius = 0.13
+height = 0.26
+
+[sub_resource type="BoxMesh" id="cap_grenade"]
+material = SubResource("metal_material")
+size = Vector3(0.09, 0.09, 0.09)
+
+[sub_resource type="CylinderMesh" id="plate_mine"]
+material = SubResource("metal_material")
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="button_mine"]
+material = SubResource("red_material")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="topbarrel_heavyshotgun"]
+material = SubResource("metal_material")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.6
+
+[sub_resource type="CylinderMesh" id="lowbarrel_heavyshotgun"]
+material = SubResource("metal_material")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.6
+
+[sub_resource type="BoxMesh" id="clamp_heavyshotgun"]
+material = SubResource("brass_material")
+size = Vector3(0.07, 0.29, 0.16)
+
+[sub_resource type="BoxMesh" id="grip_heavyshotgun"]
+material = SubResource("wood_material")
+size = Vector3(0.24, 0.12, 0.17)
+
+[sub_resource type="BoxMesh" id="frame_heavyshotgun"]
+material = SubResource("metal_material")
+size = Vector3(0.28, 0.24, 0.16)
+
+[sub_resource type="BoxMesh" id="stock_heavyshotgun"]
+material = SubResource("wood_material")
+size = Vector3(0.26, 0.17, 0.12)
+
+[sub_resource type="CylinderMesh" id="handle_shovel"]
+material = SubResource("wood_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.6
+
+[sub_resource type="BoxMesh" id="blade_shovel"]
+material = SubResource("metal_material")
+size = Vector3(0.24, 0.2, 0.05)
+
+[sub_resource type="BoxMesh" id="grip_shovel"]
+material = SubResource("wood_material")
+size = Vector3(0.05, 0.18, 0.05)
+
+[node name="Guns" type="Node3D"]
+script = ExtResource("3")
+
+[node name="LightMachineGun" type="Node3D" parent="."]
+
+[node name="Frame" type="MeshInstance3D" parent="LightMachineGun"]
+position = Vector3(0.2, 0, 0)
+mesh = SubResource("frame_lightmachinegun")
+
+[node name="Barrel" type="MeshInstance3D" parent="LightMachineGun"]
+position = Vector3(0.55, 0.02, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_lightmachinegun")
+
+[node name="Magazine" type="MeshInstance3D" parent="LightMachineGun"]
+position = Vector3(0.24, -0.13, 0)
+mesh = SubResource("magazine_lightmachinegun")
+
+[node name="Bazooka" type="Node3D" parent="."]
+position = Vector3(0.22, -0.04, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+visible = false
+
+[node name="Pipe" type="MeshInstance3D" parent="Bazooka"]
+position = Vector3(0.2, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pipe_bazooka")
+
+[node name="Blowback" type="MeshInstance3D" parent="Bazooka"]
+position = Vector3(-0.28, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("blowback_bazooka")
+
+[node name="Muzzle" type="MeshInstance3D" parent="Bazooka"]
+position = Vector3(0.62, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("muzzle_bazooka")
+
+[node name="Sight" type="MeshInstance3D" parent="Bazooka"]
+position = Vector3(0.3, 0.17, 0)
+mesh = SubResource("sight_bazooka")
+
+[node name="HeavyMachineGun" type="Node3D" parent="."]
+visible = false
+
+[node name="Frame" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.12, 0, 0)
+mesh = SubResource("frame_heavymachinegun")
+
+[node name="Barrel1" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.52, 0.07, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel1_heavymachinegun")
+
+[node name="Barrel2" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.52, -0.05, 0.06)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel2_heavymachinegun")
+
+[node name="Barrel3" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.52, -0.05, -0.06)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel3_heavymachinegun")
+
+[node name="Ring" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.66, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring_heavymachinegun")
+
+[node name="Ammo" type="MeshInstance3D" parent="HeavyMachineGun"]
+position = Vector3(0.1, -0.18, 0)
+mesh = SubResource("ammo_heavymachinegun")
+
+[node name="Shotgun" type="Node3D" parent="."]
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="Shotgun"]
+position = Vector3(0.42, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_shotgun")
+
+[node name="Pump" type="MeshInstance3D" parent="Shotgun"]
+position = Vector3(0.45, -0.05, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pump_shotgun")
+
+[node name="Frame" type="MeshInstance3D" parent="Shotgun"]
+position = Vector3(0.05, 0, 0)
+mesh = SubResource("frame_shotgun")
+
+[node name="Stock" type="MeshInstance3D" parent="Shotgun"]
+position = Vector3(-0.18, -0.04, 0)
+mesh = SubResource("stock_shotgun")
+
+[node name="Grenade" type="Node3D" parent="."]
+visible = false
+
+[node name="Shell" type="MeshInstance3D" parent="Grenade"]
+position = Vector3(0.38, 0, 0)
+mesh = SubResource("shell_grenade")
+
+[node name="Cap" type="MeshInstance3D" parent="Grenade"]
+position = Vector3(0.38, 0.14, 0)
+mesh = SubResource("cap_grenade")
+
+[node name="Mine" type="Node3D" parent="."]
+visible = false
+
+[node name="Plate" type="MeshInstance3D" parent="Mine"]
+position = Vector3(0.4, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("plate_mine")
+
+[node name="Button" type="MeshInstance3D" parent="Mine"]
+position = Vector3(0.4, 0.07, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("button_mine")
+
+[node name="HeavyShotgun" type="Node3D" parent="."]
+visible = false
+
+[node name="TopBarrel" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(0.42, 0.09, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("topbarrel_heavyshotgun")
+
+[node name="LowBarrel" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(0.42, -0.04, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lowbarrel_heavyshotgun")
+
+[node name="Clamp" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(0.62, 0.025, 0)
+mesh = SubResource("clamp_heavyshotgun")
+
+[node name="Grip" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(0.36, -0.12, 0)
+mesh = SubResource("grip_heavyshotgun")
+
+[node name="Frame" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(0.02, 0.01, 0)
+mesh = SubResource("frame_heavyshotgun")
+
+[node name="Stock" type="MeshInstance3D" parent="HeavyShotgun"]
+position = Vector3(-0.22, -0.05, 0)
+mesh = SubResource("stock_heavyshotgun")
+
+[node name="Shovel" type="Node3D" parent="."]
+visible = false
+
+[node name="Handle" type="MeshInstance3D" parent="Shovel"]
+position = Vector3(0.15, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("handle_shovel")
+
+[node name="Blade" type="MeshInstance3D" parent="Shovel"]
+position = Vector3(0.55, 0, 0)
+mesh = SubResource("blade_shovel")
+
+[node name="Grip" type="MeshInstance3D" parent="Shovel"]
+position = Vector3(-0.15, 0, 0)
+mesh = SubResource("grip_shovel")

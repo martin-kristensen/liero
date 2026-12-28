@@ -148,7 +148,7 @@ public sealed record Weapon
     public int MaxPlaced { get; init; }
 
     /// <summary>Whether it explodes when it hits a worm. Grenades and mines fly past worms.</summary>
-    internal bool ExplodesOnHit => Fuse == 0 && TriggerRadius == 0;
+    public bool ExplodesOnHit => Fuse == 0 && TriggerRadius == 0;
 
     /// <summary>The size of the hole a shot makes, in cells.</summary>
     public required int BlastRadius { get; init; }

@@ -1,28 +1,21 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
-using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The first screen: choose the players and the weapons, then start the game.</summary>
+/// <summary>The first screen. It opens the pages with settings, and starts the game.</summary>
 public partial class Menu : Control
 {
-    private Sounds _sounds = null!;
-    private SpinBox _killsToWin = null!;
-    private readonly Dictionary<Weapon, Button> _weapons = [];
+    private Control _mainPage = null!;
+    private Control? _openPage;
+    private Button? _openedWith;
 
     public override void _Ready()
     {
-        _sounds = GetNode<Sounds>("Sounds");
-        OpenPlayerSetups();
-
-        _killsToWin = GetNode<SpinBox>("%KillsToWin");
-        _killsToWin.MaxValue = GameSettings.MostKillsToWin;
-        _killsToWin.Value = GameSettings.KillsToWin;
-
-        ShowStartChoices();
-        ShowWeapons();
+        _mainPage = GetNode<Control>("MainPage");
+        AddPage("GamePage", "%GameSettings");
+        AddPage("PlayerPage", "%PlayerSettings");
+        AddPage("WeaponPage", "%WeaponSettings");
+        GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
 
         var start = GetNode<Button>("%Start");
         start.Pressed += StartGame;
@@ -30,94 +23,66 @@ public partial class Menu : Control
         GetNode<Button>("%Quit").Pressed += Quit;
     }
 
-    private void OpenPlayerSetups()
+    public override void _Process(double delta)
     {
-        var players = GameSettings.Players;
-        var setups = players.Select((_, player) => GetNode<PlayerSetup>($"%Player{player + 1}")).ToArray();
-        for (var i = 0; i < setups.Length; i++)
+        if (Input.IsActionJustPressed("pause"))
         {
-            var player = i;
-            var other = setups[1 - player];
-            setups[player].Open(players[player], player + 1);
-            setups[player].ColorChanged += () => other.BlockColor(players[player].ColorIndex);
-            setups[player].VoiceTried += voice => _sounds.TryVoice(player, voice);
-        }
-
-        setups[0].BlockColor(players[1].ColorIndex);
-        setups[1].BlockColor(players[0].ColorIndex);
-    }
-
-    private void ShowStartChoices()
-    {
-        var buttons = GetNode("%StartWith").GetChildren().Cast<Button>().ToArray();
-        for (var i = 0; i < buttons.Length; i++)
-        {
-            var choice = (StartWith)i;
-            buttons[i].ButtonPressed = GameSettings.StartWith == choice;
-            buttons[i].Pressed += () => GameSettings.StartWith = choice;
+            GoBack();
         }
     }
 
-    private void ShowWeapons()
+    public override void _Notification(int what)
     {
-        foreach (var weapon in Weapon.All)
+        // The window was closed with the X.
+        if (what == NotificationWMCloseRequest)
         {
-            var button = new Button
-            {
-                Name = weapon.Name.Replace(" ", ""),
-                Text = weapon.Name,
-                ToggleMode = true,
-                ButtonPressed = !GameSettings.WeaponsLeftOut.Contains(weapon),
-            };
-            button.Toggled += isOn => ChooseWeapon(weapon, isOn);
-            _weapons.Add(weapon, button);
-            GetNode("%Weapons").AddChild(button);
+            GameSettings.Save();
         }
-
-        KeepOneWeapon();
     }
 
-    private void ChooseWeapon(Weapon weapon, bool isOn)
-    {
-        if (isOn)
-        {
-            GameSettings.WeaponsLeftOut.Remove(weapon);
-        }
-        else
-        {
-            GameSettings.WeaponsLeftOut.Add(weapon);
-        }
+    private static Button BackButtonOf(Control page) => page.GetNode<Button>("%Back");
 
-        KeepOneWeapon();
+    private void AddPage(string pageName, string buttonName)
+    {
+        var page = GetNode<Control>(pageName);
+        var button = GetNode<Button>(buttonName);
+        button.Pressed += () => Open(page, button);
+        BackButtonOf(page).Pressed += GoBack;
     }
 
-    /// <summary>The last weapon cannot be turned off, since nobody could win without any.</summary>
-    private void KeepOneWeapon()
+    private void Open(Control page, Button openedWith)
     {
-        var chosen = _weapons.Values.Where(button => button.ButtonPressed).ToList();
-        foreach (var button in _weapons.Values)
+        _openPage = page;
+        _openedWith = openedWith;
+        _mainPage.Hide();
+        page.Show();
+        BackButtonOf(page).GrabFocus();
+    }
+
+    private void GoBack()
+    {
+        if (_openPage == null)
         {
-            button.Disabled = chosen.Count == 1 && button == chosen[0];
+            return;
         }
+
+        GameSettings.Save();
+        _openPage.Hide();
+        _openPage = null;
+        _mainPage.Show();
+        GetNode<TitlePicture>("%TitlePicture").ShowColors();
+        _openedWith?.GrabFocus();
     }
 
     private void StartGame()
     {
-        SaveChoices();
+        GameSettings.Save();
         GetTree().ChangeSceneToFile("res://main.tscn");
     }
 
     private void Quit()
     {
-        SaveChoices();
-        GetTree().Quit();
-    }
-
-    private void SaveChoices()
-    {
-        // Also uses a number that was typed without pressing Enter.
-        _killsToWin.Apply();
-        GameSettings.KillsToWin = (int)_killsToWin.Value;
         GameSettings.Save();
+        GetTree().Quit();
     }
 }

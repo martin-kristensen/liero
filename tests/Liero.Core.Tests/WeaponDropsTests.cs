@@ -38,6 +38,23 @@ public class WeaponDropsTests
     public void Worms_without_weapons_find_the_most_crates_from_the_start(string choice, int expected) =>
         Assert.Equal(expected, CreateWorld(choice, []).Crates.Count);
 
+    [Theory]
+    [InlineData("None", 0, 0)]
+    [InlineData("Rare", 3, 4)]
+    [InlineData("Normal", 4, 6)]
+    [InlineData("Many", 8, 12)]
+    public void Bigger_maps_have_more_crates(string choice, int onMedium, int onLarge)
+    {
+        var drops = WeaponDrops.All.Single(drops => drops.Name == choice);
+
+        Assert.Equal(drops, On(MapSize.Small));
+        Assert.Equal(onMedium, On(MapSize.Medium).MaxCrates);
+        Assert.Equal(onLarge, On(MapSize.Large).MaxCrates);
+        Assert.Equal(drops.Delay / 2, On(MapSize.Large).Delay);
+
+        WeaponDrops On(MapSize size) => drops.On(new Terrain(size.Width, size.Height));
+    }
+
     private static void AssertNextCrateAfter(World world, int seconds)
     {
         var before = world.Crates.Count;

@@ -13,7 +13,7 @@ public sealed class CarriedWeapon(Weapon weapon)
 
     internal bool IsReady => CooldownLeft == 0;
 
-    /// <summary>Cools down one tick. This also happens while the worm holds another weapon.</summary>
+    /// <summary>Cools down one tick. Only happens while the worm holds it, so switching weapons does not hide the wait.</summary>
     internal void Step()
     {
         if (CooldownLeft > 0 && --CooldownLeft == 0)

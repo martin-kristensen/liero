@@ -407,10 +407,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     private Weapon? TryFire(bool firePressed)
     {
-        foreach (var weapon in _weapons)
-        {
-            weapon.Step();
-        }
+        HeldWeapon?.Step();
 
         if (FireCooldown > 0)
         {

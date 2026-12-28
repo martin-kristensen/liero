@@ -16,11 +16,15 @@ public sealed class ProjectileView
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
+    private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
+    private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
         projectile.Weapon == Weapon.Bazooka ? _rocket
         : projectile.Weapon == Weapon.Grenade ? _grenade
         : projectile.Weapon == Weapon.Mine ? _mine
+        : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
+        : projectile.Weapon == Weapon.ClusterGrenade ? _clusterGrenade
         : _bullet;
 
     public static void Place(Projectile projectile, Node3D node)
@@ -34,7 +38,7 @@ public sealed class ProjectileView
             return;
         }
 
-        var angle = projectile.Weapon == Weapon.Grenade
+        var angle = projectile.Weapon.Bounce > 0
             ? -node.Position.X * Roll
             : Mathf.Atan2(-projectile.Velocity.Y, projectile.Velocity.X);
         node.Rotation = new Vector3(0, 0, angle);

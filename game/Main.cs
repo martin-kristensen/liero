@@ -28,6 +28,7 @@ public partial class Main : Node3D
     private Label _winMessage = null!;
     private Effects _effects = null!;
     private GameCamera _camera = null!;
+    private CrateArrows _crateArrows = null!;
     private Sounds _sounds = null!;
 
     private static PlayerSettings[] Players => GameSettings.Players;
@@ -45,6 +46,7 @@ public partial class Main : Node3D
         _effects = GetNode<Effects>("Effects");
         _sounds = GetNode<Sounds>("Sounds");
         _camera = GetNode<GameCamera>("Camera3D");
+        _crateArrows = GetNode<CrateArrows>("Hud/CrateArrows");
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
             this,
@@ -142,6 +144,7 @@ public partial class Main : Node3D
         _terrainView.ShowTerrain(_world.Terrain);
         _projectiles.Show(_world.Projectiles);
         _crates.Show(_world.Crates);
+        _crateArrows.ShowCrates(_world.Crates);
 
         for (var player = 0; player < Players.Length; player++)
         {

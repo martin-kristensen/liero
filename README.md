@@ -45,7 +45,11 @@ the map. Touch one to take the weapon, and keep it until you die. Game settings 
 | Many | 6 | 4 seconds |
 
 If worms start with nothing, the most crates are there from the beginning, and None cannot be chosen. If they start
-with all weapons, there are no weapon crates. The numbers are in `src/Liero.Core/WeaponDrops.cs`.
+with all weapons, there are no weapon crates. The numbers are for the small map. The large map is twice
+as wide, so it gets twice as many, twice as often. They are in `src/Liero.Core/WeaponDrops.cs`.
+
+Arrows at the edge of the screen point to crates outside the picture: yellow for weapons, white with a red cross for
+health.
 
 A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu, where you can also
 turn them off. There is never more than one on the map, and the next
@@ -56,6 +60,9 @@ and then cools down for one second. The shotgun is strong up close and weak far 
 The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past
 worms and explode after two seconds. A mine sticks where it lands, arms itself after a second (it beeps and starts
 to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
+The cluster grenade launcher fires a shell that explodes on impact and throws five small grenades in all directions. It
+takes five seconds to reload.
+Weapons only cool down while the worm holds them, so switching to another one does not hide the wait.
 Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 

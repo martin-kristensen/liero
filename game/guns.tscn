@@ -172,6 +172,38 @@ size = Vector3(0.24, 0.2, 0.05)
 material = SubResource("wood_material")
 size = Vector3(0.05, 0.18, 0.05)
 
+[sub_resource type="CylinderMesh" id="barrel_clusterlauncher"]
+material = SubResource("olive_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.42
+
+[sub_resource type="CylinderMesh" id="muzzle_clusterlauncher"]
+material = SubResource("metal_material")
+top_radius = 0.11
+bottom_radius = 0.11
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="drum_clusterlauncher"]
+material = SubResource("metal_material")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.26
+
+[sub_resource type="CylinderMesh" id="band_clusterlauncher"]
+material = SubResource("brass_material")
+top_radius = 0.176
+bottom_radius = 0.176
+height = 0.05
+
+[sub_resource type="BoxMesh" id="grip_clusterlauncher"]
+material = SubResource("wood_material")
+size = Vector3(0.09, 0.2, 0.08)
+
+[sub_resource type="BoxMesh" id="stock_clusterlauncher"]
+material = SubResource("wood_material")
+size = Vector3(0.26, 0.13, 0.09)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -334,3 +366,35 @@ mesh = SubResource("blade_shovel")
 [node name="Grip" type="MeshInstance3D" parent="Shovel"]
 position = Vector3(-0.15, 0, 0)
 mesh = SubResource("grip_shovel")
+
+[node name="ClusterLauncher" type="Node3D" parent="."]
+position = Vector3(0.2, -0.02, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(0.4, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_clusterlauncher")
+
+[node name="Muzzle" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(0.62, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("muzzle_clusterlauncher")
+
+[node name="Drum" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(0.08, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("drum_clusterlauncher")
+
+[node name="Band" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(0.08, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("band_clusterlauncher")
+
+[node name="Grip" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(0.32, -0.1, 0)
+mesh = SubResource("grip_clusterlauncher")
+
+[node name="Stock" type="MeshInstance3D" parent="ClusterLauncher"]
+position = Vector3(-0.17, -0.03, 0)
+mesh = SubResource("stock_clusterlauncher")

@@ -1,11 +1,12 @@
 namespace Liero.Core;
 
 /// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade or a waiting mine.</summary>
-public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector position, Vector velocity)
+public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector position, Vector velocity, int fuse)
 {
     /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
     private const int MinSpeedToHearBounce = 500;
 
+    private readonly int _fuse = fuse;
     private Worm? _hitWorm;
     private int _age;
     private int _ticksStuck;
@@ -23,6 +24,9 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
 
     public Vector Velocity { get; private set; } = velocity;
 
+    /// <summary>The last place it was outside the ground. A shot that hits rock ends inside it.</summary>
+    internal Vector LastOpenPosition { get; private set; } = position;
+
     /// <summary>Whether it is a mine that reacts to worms.</summary>
     public bool IsArmed => _isStuck && _ticksStuck >= Weapon.ArmDelay;
 
@@ -33,7 +37,7 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
     internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms, List<GameEvent> events)
     {
         _age++;
-        if (_isSetOff || (Weapon.Fuse > 0 && _age >= Weapon.Fuse))
+        if (_isSetOff || (_fuse > 0 && _age >= _fuse))
         {
             return true;
         }
@@ -87,6 +91,7 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
             }
 
             Position = next;
+            LastOpenPosition = hitsGround ? LastOpenPosition : next;
             _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
             if (_hitWorm != null || hitsGround)
             {
@@ -114,6 +119,7 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
         checksum.Add(Velocity.X);
         checksum.Add(Velocity.Y);
         checksum.Add(_age);
+        checksum.Add(_fuse);
         checksum.Add(_ticksStuck);
         checksum.Add(_isStuck ? 1 : 0);
         checksum.Add(_isSetOff ? 1 : 0);

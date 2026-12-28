@@ -269,3 +269,12 @@ for number in (1, 2, 3):
 low_bell = mix((1.0, fade(sweep(0.4, 660, 660), 5)), (0.25, fade(sweep(0.4, 1320, 1320), 8)))
 high_bell = mix((1.0, fade(sweep(0.5, 990, 990), 5)), (0.25, fade(sweep(0.5, 1980, 1980), 8)))
 save("heal", mix((0.7, low_bell), (0.7, later(0.11, high_bell))))
+
+# A hollow "thoonk" from the wide barrel of a grenade launcher, and then the drum clicks round.
+thoonk = mix(
+    (1.0, fade(sweep(0.3, 210, 75), 6)),
+    (0.5, fade(sweep(0.18, 420, 190), 8)),
+    (0.9, fade(soften(thin(noise(0.2, 2400, 500), 150), 2400), 7)),
+)
+click = mix((0.5, fade(noise(0.03, 7000, 3000), 6)), (0.4, fade(sweep(0.03, 2100, 1500), 6)))
+save("cluster_launch", mix((1.0, crunch(thoonk, 2)), (0.3, later(0.32, click)), (0.3, later(0.4, click))))

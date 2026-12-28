@@ -43,7 +43,7 @@ public class HeavyMachineGunTests
     }
 
     [Fact]
-    public void Cools_down_while_another_weapon_is_used()
+    public void Only_cools_down_while_the_worm_holds_it()
     {
         var world = WorldWithGun();
         var heavy = world.Worms[0].HeldWeapon!;
@@ -51,8 +51,15 @@ public class HeavyMachineGunTests
 
         CountShots(world, PlayerInput.NextWeapon, 1);
         Assert.Equal(Weapon.MachineGun, world.Worms[0].Weapon);
-        Assert.True(CountShots(world, PlayerInput.Fire, Gun.Cooldown) > 0);
+        var left = heavy.CooldownLeft;
+        Assert.True(left > 0);
+        Assert.True(CountShots(world, PlayerInput.Fire, Gun.Cooldown * 2) > 0);
+        Assert.Equal(left, heavy.CooldownLeft);
 
+        // It goes on where it stopped when the worm takes it out again.
+        CountShots(world, PlayerInput.NextWeapon, 1);
+        CountShots(world, PlayerInput.None, left);
+        Assert.Equal(0, heavy.CooldownLeft);
         Assert.Equal(Gun.MagazineSize, heavy.Ammo);
     }
 

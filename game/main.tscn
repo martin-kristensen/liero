@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://health_crate.tscn" id="13"]
 [ext_resource type="Script" path="res://GameCamera.cs" id="14"]
+[ext_resource type="Script" path="res://CrateArrows.cs" id="15"]
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
 [ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
@@ -58,6 +59,15 @@ Camera = NodePath("../Camera3D")
 [node name="Sounds" parent="." instance=ExtResource("10")]
 
 [node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="CrateArrows" type="Control" parent="Hud" node_paths=PackedStringArray("Camera")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("15")
+Camera = NodePath("../../Camera3D")
 
 [node name="Score1" type="Label" parent="Hud"]
 offset_left = 12.0

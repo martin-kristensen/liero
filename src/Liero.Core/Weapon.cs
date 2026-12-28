@@ -102,11 +102,40 @@ public sealed record Weapon
         Cooldown = 120,
     };
 
-    /// <summary>Every weapon in the game.</summary>
-    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine];
+    /// <summary>The small grenades from the launcher. They cannot be carried, so they are not in <see cref="All"/>.</summary>
+    public static readonly Weapon ClusterGrenade = new()
+    {
+        Name = "Cluster grenade",
+        FireDelay = 1,
+        Speed = 1700,
+        Gravity = 45,
+        Bounce = 55,
+        Fuse = 60,
+        FuseSpread = 50,
+        BlastRadius = 17,
+        BlastDamage = 45,
+    };
+
+    /// <summary>Flies like a rocket, then throws small grenades in all directions. Takes five seconds to reload.</summary>
+    public static readonly Weapon ClusterLauncher = new()
+    {
+        Name = "Cluster grenade launcher",
+        FireDelay = 1,
+        Speed = 3000,
+        Gravity = 20,
+        Cluster = ClusterGrenade,
+        ClusterSize = 5,
+        BlastRadius = 14,
+        BlastDamage = 40,
+        MagazineSize = 1,
+        Cooldown = 300,
+    };
+
+    /// <summary>Every weapon a worm can carry.</summary>
+    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
-    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine];
+    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher];
 
     /// <summary>What a worm carries when it starts, unless the world is told otherwise.</summary>
     public static readonly ImmutableArray<Weapon> AtStart = [MachineGun];
@@ -123,7 +152,7 @@ public sealed record Weapon
     /// <summary>Shots before the weapon must cool down, or 0 if it never has to.</summary>
     public int MagazineSize { get; init; }
 
-    /// <summary>Ticks it takes an empty weapon to fill up again.</summary>
+    /// <summary>Ticks it takes an empty weapon to fill up again, while the worm holds it.</summary>
     public int Cooldown { get; init; }
 
     /// <summary>How far a shot can stray from the aim, in tenths of a degree.</summary>
@@ -137,6 +166,15 @@ public sealed record Weapon
 
     /// <summary>Ticks until it explodes by itself, or 0 if it never does.</summary>
     public int Fuse { get; init; }
+
+    /// <summary>Up to this many extra ticks on the fuse, so several do not explode at once.</summary>
+    public int FuseSpread { get; init; }
+
+    /// <summary>What it throws in all directions when it explodes, if anything.</summary>
+    public Weapon? Cluster { get; init; }
+
+    /// <summary>How many of them it throws.</summary>
+    public int ClusterSize { get; init; }
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }

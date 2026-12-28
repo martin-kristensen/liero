@@ -20,6 +20,9 @@ public sealed class World
     private const int HealthCrateDelay = 15 * TicksPerSecond;
     private const int CratePlacesToTry = 50;
 
+    /// <summary>In tenths of a degree.</summary>
+    private const int FullCircle = 3600;
+
     private readonly List<Worm> _worms = [];
     private readonly List<Projectile> _projectiles = [];
     private readonly List<Crate> _crates = [];
@@ -68,7 +71,7 @@ public sealed class World
         _killsToWin = killsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
-        _weaponDrops = weaponDrops ?? WeaponDrops.Normal;
+        _weaponDrops = (weaponDrops ?? WeaponDrops.Normal).On(terrain);
         _crateCountdown = _weaponDrops.Delay / 2;
         _random = new SeededRandom(seed);
         Terrain = terrain;
@@ -181,8 +184,7 @@ public sealed class World
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
             var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
-            _projectiles.Add(new Projectile(
-                _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread, weapon.Speed)));
+            Launch(worm, weapon, worm.Center, worm.ShotVelocity(spread, weapon.Speed));
         }
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
@@ -193,6 +195,12 @@ public sealed class World
         {
             placed.First().SetOff();
         }
+    }
+
+    private void Launch(Worm owner, Weapon weapon, Vector position, Vector velocity)
+    {
+        var fuse = weapon.Fuse + (weapon.FuseSpread > 0 ? _random.Next(0, weapon.FuseSpread + 1) : 0);
+        _projectiles.Add(new Projectile(_nextProjectileId++, owner, weapon, position, velocity, fuse));
     }
 
     private void MoveProjectiles()
@@ -217,6 +225,7 @@ public sealed class World
             projectile.Weapon.BlastRadius);
         _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, Amount: removed));
         SetOffMines(projectile);
+        ThrowCluster(projectile);
 
         foreach (var worm in _worms)
         {
@@ -244,6 +253,24 @@ public sealed class World
         {
             Winner = projectile.Owner;
             _events.Add(new GameEvent(GameEventKind.RoundWon, Winner.Center));
+        }
+    }
+
+    /// <summary>Throws the cluster in a circle, and a little back the way the shot came from.</summary>
+    private void ThrowCluster(Projectile shot)
+    {
+        if (shot.Weapon.Cluster is not { } cluster)
+        {
+            return;
+        }
+
+        var between = FullCircle / shot.Weapon.ClusterSize;
+        var firstAngle = _random.Next(0, between);
+        for (var i = 0; i < shot.Weapon.ClusterSize; i++)
+        {
+            var velocity = Vector.FromAngle(firstAngle + i * between, cluster.Speed);
+            var thrown = new Vector(velocity.X - shot.Velocity.X / 4, velocity.Y - shot.Velocity.Y / 4);
+            Launch(shot.Owner, cluster, shot.LastOpenPosition, thrown);
         }
     }
 

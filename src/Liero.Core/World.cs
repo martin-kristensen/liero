@@ -41,8 +41,17 @@ public sealed class World
         ImmutableArray<Weapon>? startingWeapons = null,
         ImmutableArray<Weapon>? crateWeapons = null,
         int healthPerCrate = DefaultHealthPerCrate,
-        WeaponDrops? weaponDrops = null)
-        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons, healthPerCrate, weaponDrops)
+        WeaponDrops? weaponDrops = null,
+        MapSize? mapSize = null)
+        : this(
+            MapGenerator.Create(seed, mapSize ?? MapSize.Small),
+            playerCount,
+            seed,
+            killsToWin,
+            startingWeapons,
+            crateWeapons,
+            healthPerCrate,
+            weaponDrops)
     {
     }
 

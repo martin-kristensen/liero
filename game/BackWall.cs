@@ -8,8 +8,6 @@ public partial class BackWall : MeshInstance3D
 {
     // Twice as big as the terrain's cells, and further away, so it is not mistaken for ground.
     private const float BlockSize = WorldSpace.CellSize * 2;
-    private const int BlocksWide = MapGenerator.Width / 2;
-    private const int BlocksHigh = MapGenerator.Height / 2;
     private const float NearestDepth = 1.5f;
     private const float Roughness = 1.6f;
     private const int Steps = 6;
@@ -21,10 +19,11 @@ public partial class BackWall : MeshInstance3D
 
     public override void _Ready()
     {
+        var size = GameSettings.MapSize;
         var mesh = new MeshBuilder();
-        for (var y = 0; y < BlocksHigh; y++)
+        for (var y = 0; y < size.Height / 2; y++)
         {
-            for (var x = 0; x < BlocksWide; x++)
+            for (var x = 0; x < size.Width / 2; x++)
             {
                 AddBlock(mesh, x, y);
             }

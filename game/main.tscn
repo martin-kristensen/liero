@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://health_crate.tscn" id="13"]
+[ext_resource type="Script" path="res://GameCamera.cs" id="14"]
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
 [ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
@@ -31,9 +32,12 @@ script = ExtResource("2")
 [node name="BackWall" type="MeshInstance3D" parent="."]
 script = ExtResource("12")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." node_paths=PackedStringArray("Sun")]
+physics_interpolation_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -12.5, 48)
 fov = 30.0
+script = ExtResource("14")
+Sun = NodePath("../Sun")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-40, -30, 0)

@@ -27,6 +27,7 @@ public partial class Main : Node3D
     private TerrainView _terrainView = null!;
     private Label _winMessage = null!;
     private Effects _effects = null!;
+    private GameCamera _camera = null!;
     private Sounds _sounds = null!;
 
     private static PlayerSettings[] Players => GameSettings.Players;
@@ -43,6 +44,7 @@ public partial class Main : Node3D
         _winMessage = GetNode<Label>("Hud/WinMessage");
         _effects = GetNode<Effects>("Effects");
         _sounds = GetNode<Sounds>("Sounds");
+        _camera = GetNode<GameCamera>("Camera3D");
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
             this,
@@ -74,13 +76,15 @@ public partial class Main : Node3D
             GameSettings.StartingWeapons,
             GameSettings.CrateWeapons,
             GameSettings.HasHealthCrates ? GameSettings.HealthPerCrate : 0,
-            GameSettings.WeaponDropsInGame);
+            GameSettings.WeaponDropsInGame,
+            GameSettings.MapSize);
 
         _projectiles.Clear();
         _crates.Clear();
 
         ShowWorld();
         _wormViews.ForEach(wormView => wormView.ResetPhysicsInterpolation());
+        _camera.Follow(_wormViews, new Vector2(_world.Terrain.Width, _world.Terrain.Height) * WorldSpace.CellSize);
     }
 
     public override void _PhysicsProcess(double delta)

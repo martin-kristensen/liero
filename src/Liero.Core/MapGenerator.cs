@@ -1,27 +1,27 @@
 namespace Liero.Core;
 
-/// <summary>Creates a map from a seed. The same seed always gives the same map.</summary>
+/// <summary>Creates a map from a seed. The same seed and size always give the same map.</summary>
 public static class MapGenerator
 {
-    public const int Width = 400;
-    public const int Height = 250;
-
     private const int BorderThickness = 3;
-    private const int RockCount = 16;
-    private const int CaveCount = 12;
+
+    /// <summary>Bigger maps get more rocks and caves, so there is one for each this many cells.</summary>
+    private const int CellsPerRock = 6250;
+    private const int CellsPerCave = 8333;
     private const int CaveLength = 45;
 
-    public static Terrain Create(uint seed)
+    public static Terrain Create(uint seed, MapSize size)
     {
         var random = new SeededRandom(seed);
-        var terrain = new Terrain(Width, Height, Cell.Dirt);
+        var terrain = new Terrain(size.Width, size.Height, Cell.Dirt);
+        var cells = size.Width * size.Height;
 
-        for (var i = 0; i < RockCount; i++)
+        for (var i = 0; i < cells / CellsPerRock; i++)
         {
-            terrain.Fill(random.Next(0, Width), random.Next(0, Height), random.Next(4, 11), Cell.Rock);
+            terrain.Fill(random.Next(0, size.Width), random.Next(0, size.Height), random.Next(4, 11), Cell.Rock);
         }
 
-        for (var i = 0; i < CaveCount; i++)
+        for (var i = 0; i < cells / CellsPerCave; i++)
         {
             DigCave(terrain, random);
         }
@@ -32,8 +32,8 @@ public static class MapGenerator
 
     private static void DigCave(Terrain terrain, SeededRandom random)
     {
-        var x = random.Next(0, Width);
-        var y = random.Next(0, Height);
+        var x = random.Next(0, terrain.Width);
+        var y = random.Next(0, terrain.Height);
 
         for (var step = 0; step < CaveLength; step++)
         {

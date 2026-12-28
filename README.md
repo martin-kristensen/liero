@@ -26,7 +26,7 @@ button throws a new rope at any time, also while you hang.
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
-The main screen has three pages with settings. Game settings: how many kills it takes to win, what the players
+The main screen has three pages with settings. Game settings: how many kills it takes to win, the size of the map, what the players
 start with, and which crates drop. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
@@ -90,8 +90,15 @@ looks never change how the game plays.
 
 `game/ProjectileView.cs` picks the model for everything that is fired.
 
+## The camera
+
+`game/GameCamera.cs` keeps both worms in the picture and zooms with the distance between them. Select Camera3D in
+`main.tscn` to change how close it gets, how much space it leaves around the worms and how fast it moves. There is
+no limit to how far it zooms out, so it works for maps of any size.
+
 ## The terrain
 
+The map sizes are in `src/Liero.Core/MapSize.cs`. Bigger maps get more caves and rocks, so they are as open as small ones.
 `game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
 from the start. `game/TerrainView.cs` draws the cells, and `game/BackWall.cs` draws the cave wall behind them.
 

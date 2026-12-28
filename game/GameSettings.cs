@@ -35,6 +35,8 @@ public static class GameSettings
 
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
+    public static MapSize MapSize { get; set; } = MapSize.Small;
+
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
@@ -73,6 +75,7 @@ public static class GameSettings
     {
         var file = new ConfigFile();
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
+        file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(MapSize));
         file.SetValue(GameSection, "start_with", (int)StartWith);
         file.SetValue(GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops));
         file.SetValue(GameSection, "health_crates", HasHealthCrates);
@@ -103,6 +106,7 @@ public static class GameSettings
         }
 
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
+        MapSize = MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(MapSize), MapSize.All.Length)];
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
         WeaponDrops = WeaponDrops.All[
             LoadIndex(file, GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops), WeaponDrops.All.Length)];

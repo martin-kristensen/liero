@@ -1,10 +1,12 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The menu page about the match: how to win, what players start with, and which crates drop.</summary>
+/// <summary>The menu page about the match: how to win, the size of the map, what players start with, and which crates drop.</summary>
 public partial class GamePage : Control
 {
     public override void _Ready()
@@ -27,29 +29,33 @@ public partial class GamePage : Control
             };
         }
 
-        AddWeaponDrops();
+        var mapSizes = GetNode("%MapSize");
+        AddChoices(mapSizes, MapSize.All, size => size.Name, size => GameSettings.MapSize = size);
+        mapSizes.GetChild<Button>(MapSize.All.IndexOf(GameSettings.MapSize)).ButtonPressed = true;
+
+        AddChoices(GetNode("%WeaponDrops"), WeaponDrops.All, drops => drops.Name, drops => GameSettings.WeaponDrops = drops);
+        ShowWeaponDrops();
         ShowHealthChoices();
     }
 
-    private void AddWeaponDrops()
+    /// <summary>Fills a row with one button for each choice, where only one can be down.</summary>
+    private static void AddChoices<T>(Node row, IEnumerable<T> choices, Func<T, string> getName, Action<T> choose)
     {
         var onlyOne = new ButtonGroup();
-        foreach (var drops in WeaponDrops.All)
+        foreach (var choice in choices)
         {
             var button = new Button
             {
-                Name = drops.Name,
-                Text = drops.Name,
+                Name = getName(choice),
+                Text = getName(choice),
                 CustomMinimumSize = new Vector2(0, 46),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
-            button.Pressed += () => GameSettings.WeaponDrops = drops;
-            GetNode("%WeaponDrops").AddChild(button);
+            button.Pressed += () => choose(choice);
+            row.AddChild(button);
         }
-
-        ShowWeaponDrops();
     }
 
     /// <summary>What players start with decides which choices make sense.</summary>

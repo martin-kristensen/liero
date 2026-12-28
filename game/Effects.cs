@@ -23,8 +23,8 @@ public partial class Effects : Node3D
 
     [Export] public Camera3D Camera { get; set; } = null!;
 
-    /// <summary>How far the screen moves in a big blast, in Godot units. Set to 0 to turn it off.</summary>
-    [Export] public float ShakeSize { get; set; } = 0.35f;
+    /// <summary>How far the screen moves in a big blast, as a part of its height. Set to 0 to turn it off.</summary>
+    [Export] public float ShakeSize { get; set; } = 0.014f;
 
     public void Show(GameEvent gameEvent)
     {
@@ -64,7 +64,8 @@ public partial class Effects : Node3D
         _shake = Mathf.Max(0, _shake - (float)delta / ShakeSeconds);
 
         // Squared, so the shake starts hard and dies out softly.
-        var size = _shake * _shake * ShakeSize;
+        var screenHeight = 2 * Camera.Position.Z * Mathf.Tan(Mathf.DegToRad(Camera.Fov / 2));
+        var size = _shake * _shake * ShakeSize * screenHeight;
         Camera.HOffset = (float)GD.RandRange(-1.0, 1.0) * size;
         Camera.VOffset = (float)GD.RandRange(-1.0, 1.0) * size;
     }

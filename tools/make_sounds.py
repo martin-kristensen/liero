@@ -181,6 +181,17 @@ def notes(pitches, seconds):
     return [s for pitch in pitches for s in fade(sweep(seconds, pitch, pitch, square), 3)]
 
 
+def recording(name):
+    """Reads one of the recordings in game/sounds, so it can be used in another sound."""
+    with wave.open(f"game/sounds/{name}.wav") as file:
+        data = file.readframes(file.getnframes())
+    return [s / 32768 for s in struct.unpack(f"<{len(data) // 2}h", data)]
+
+
+def later(seconds, samples):
+    return [0.0] * int(seconds * RATE) + samples
+
+
 def save(name, samples, volume=0.8):
     if len(sys.argv) > 1 and name not in sys.argv[1:]:
         return
@@ -225,3 +236,25 @@ save("rope_attach", mix((0.7, fade(sweep(0.09, 1100, 700), 7)), (0.5, fade(noise
 save("death", mix((0.6, fade(sweep(0.7, 420, 55, square), 3)), (0.6, fade(noise(0.7, 3000, 200), 4))))
 save("respawn", fade(sweep(0.35, 200, 800), 2))
 save("win", notes([523, 659, 784, 1047, 784, 1047], 0.14))
+
+# A deep bang, and then the real pump that also plays for a pickup.
+shotgun_bang = mix(
+    (1.0, gunshot(0.4, brightness=1900, thinness=90, snap=6, grit=14)),
+    (0.9, fade(sweep(0.25, 130, 45), 5)),
+)
+save("shot_shotgun", mix((1.0, shotgun_bang), (0.5, later(0.28, recording("pickup_1")))))
+save("grenade_throw", fade(soften(thin(noise(0.18, 2500, 900), 400), 2500), 3))
+save("grenade_bounce", mix(
+    (0.5, fade(sweep(0.09, 1900, 1800), 8)),
+    (0.3, fade(sweep(0.09, 3100, 3000), 10)),
+    (0.8, fade(noise(0.05, 1500, 500), 8)),
+))
+save("mine_drop", mix((0.8, fade(noise(0.08, 1200, 300), 7)), (0.5, later(0.05, fade(sweep(0.04, 2400, 1600), 6)))))
+save("mine_armed", fade(sweep(0.07, 1500, 1500), 1) + [0.0] * int(0.05 * RATE) + fade(sweep(0.09, 2000, 2000), 2))
+
+# The same idea, but deeper and longer. The pump comes at the end of the two second reload.
+heavy_bang = mix(
+    (1.0, gunshot(0.7, brightness=1500, thinness=50, snap=5, grit=18)),
+    (1.2, fade(sweep(0.45, 105, 32), 4)),
+)
+save("shot_heavy_shotgun", mix((1.0, heavy_bang), (0.5, later(1.5, recording("pickup_2")))))

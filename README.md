@@ -35,7 +35,11 @@ other weapons drop in open spots around the map. Touch one to take the weapon, a
 "All weapons from the start" in the menu gives both players every weapon.
 
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
-and then cools down for one second. The bar above the worm shows
+and then cools down for one second. The shotgun is strong up close and weak far away.
+The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past
+worms and explode after two seconds. A mine sticks where it lands, arms itself after a second (it beeps and starts
+to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
+Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 
 Change the keys in Project > Project Settings > Input Map.
@@ -66,6 +70,8 @@ except the recordings listed in `game/sounds/CREDITS.md`.
 stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.
 
+`game/ProjectileView.cs` picks the model for everything that is fired.
+
 ## The terrain
 
 `game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
@@ -82,6 +88,5 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-- More weapons.
 - More voices to choose from, with their own recordings. Today every voice is the same one at another pitch
   (`game/Voice.cs`).

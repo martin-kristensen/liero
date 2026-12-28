@@ -3,8 +3,6 @@
 [ext_resource type="Script" path="res://Main.cs" id="1"]
 [ext_resource type="Script" path="res://TerrainView.cs" id="2"]
 [ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://rocket.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://bullet.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
 [ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
@@ -23,8 +21,6 @@ ambient_light_energy = 0.5
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 WormScene = ExtResource("3")
-RocketScene = ExtResource("4")
-BulletScene = ExtResource("5")
 CrateScene = ExtResource("6")
 
 [node name="TerrainView" type="Node3D" parent="."]

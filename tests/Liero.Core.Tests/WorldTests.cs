@@ -67,6 +67,31 @@ public class WorldTests
         Assert.NotEqual(new World(1, 1).GetChecksum(), new World(2, 1).GetChecksum());
     }
 
+    [Fact]
+    public void Two_games_with_every_weapon_stay_identical()
+    {
+        var first = new World(seed: 7, playerCount: 2, startingWeapons: Weapon.All);
+        var second = new World(seed: 7, playerCount: 2, startingWeapons: Weapon.All);
+        var buttons = new Random(7);
+        var fired = new HashSet<Weapon?>();
+
+        for (var tick = 0; tick < 3000; tick++)
+        {
+            var one = (PlayerInput)buttons.Next(256);
+            var two = (PlayerInput)buttons.Next(256);
+            first.Step(one, two);
+            second.Step(one, two);
+            fired.UnionWith(first.Events.Where(e => e.Kind == GameEventKind.ShotFired).Select(e => e.Weapon));
+            if (tick % 100 == 0)
+            {
+                Assert.Equal(first.GetChecksum(), second.GetChecksum());
+            }
+        }
+
+        Assert.Equal(first.GetChecksum(), second.GetChecksum());
+        Assert.Equal(Weapon.All.Length, fired.Count);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

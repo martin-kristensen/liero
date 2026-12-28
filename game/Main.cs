@@ -33,10 +33,6 @@ public partial class Main : Node3D
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
-    [Export] public PackedScene RocketScene { get; set; } = null!;
-
-    [Export] public PackedScene BulletScene { get; set; } = null!;
-
     [Export] public PackedScene CrateScene { get; set; } = null!;
 
     public override void _Ready()
@@ -45,11 +41,12 @@ public partial class Main : Node3D
         _winMessage = GetNode<Label>("Hud/WinMessage");
         _effects = GetNode<Effects>("Effects");
         _sounds = GetNode<Sounds>("Sounds");
+        var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
             this,
             projectile => projectile.Id,
-            projectile => projectile.Weapon == Weapon.Bazooka ? RocketScene : BulletScene,
-            PlaceProjectile);
+            projectileView.SceneFor,
+            ProjectileView.Place);
         _crates = new ItemNodes<Crate>(
             this,
             crate => crate.Id,
@@ -153,11 +150,5 @@ public partial class Main : Node3D
                 _winMessage.Modulate = Players[player].Color.Lightened(0.4f);
             }
         }
-    }
-
-    private static void PlaceProjectile(Projectile projectile, Node3D node)
-    {
-        node.Position = WorldSpace.ToGodot(projectile.Position);
-        node.Rotation = new Vector3(0, 0, Mathf.Atan2(-projectile.Velocity.Y, projectile.Velocity.X));
     }
 }

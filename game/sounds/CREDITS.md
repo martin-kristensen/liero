@@ -6,4 +6,6 @@
 | `hurt_1.wav` to `hurt_8.wav` | Numbers 1, 3, 4, 5, 6, 7, 10 and 15 of the same pack | CC0 |
 | `pickup_1.wav` and `pickup_2.wav` | `Rack.mp3` from [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects), the first with only the two clacks | CC0 |
 
+`shot_shotgun.wav` also has `pickup_1.wav` in it, and `shot_heavy_shotgun.wav` has `pickup_2.wav`.
+
 All other sounds are made by `tools/make_sounds.py`.

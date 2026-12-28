@@ -96,11 +96,7 @@ public sealed class World
             var worm = _worms[player];
             if (worm.Step(inputs[player], Terrain, _events))
             {
-                var weapon = worm.Weapon;
-                var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
-                _projectiles.Add(new Projectile(
-                    _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread)));
-                _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
+                Fire(worm);
             }
         }
 
@@ -147,13 +143,33 @@ public sealed class World
         return checksum.Value;
     }
 
+    private void Fire(Worm worm)
+    {
+        var weapon = worm.Weapon;
+        for (var pellet = 0; pellet < weapon.Pellets; pellet++)
+        {
+            var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
+            _projectiles.Add(new Projectile(
+                _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread)));
+        }
+
+        _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
+
+        // The oldest comes first in the list, since new ones are added at the end.
+        var placed = _projectiles.Where(projectile => projectile.Owner == worm && projectile.Weapon == weapon);
+        if (weapon.MaxPlaced > 0 && placed.Count() > weapon.MaxPlaced)
+        {
+            placed.First().SetOff();
+        }
+    }
+
     private void MoveProjectiles()
     {
         // Backwards, so removing one does not shift the ones we have yet to visit.
         for (var i = _projectiles.Count - 1; i >= 0; i--)
         {
             var projectile = _projectiles[i];
-            if (projectile.Step(Terrain, _worms))
+            if (projectile.Step(Terrain, _worms, _events))
             {
                 _projectiles.RemoveAt(i);
                 Explode(projectile);
@@ -168,6 +184,7 @@ public sealed class World
             Units.ToCell(projectile.Position.Y),
             projectile.Weapon.BlastRadius);
         _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, Amount: removed));
+        SetOffMines(projectile);
 
         foreach (var worm in _worms)
         {
@@ -195,6 +212,19 @@ public sealed class World
         {
             Winner = projectile.Owner;
             _events.Add(new GameEvent(GameEventKind.RoundWon, Winner.Center));
+        }
+    }
+
+    /// <summary>A mine goes off when something explodes close to it, so it can be shot from a distance.</summary>
+    private void SetOffMines(Projectile explosion)
+    {
+        var reach = explosion.Weapon.BlastRadius * Units.PerCell;
+        foreach (var other in _projectiles)
+        {
+            if (other.Weapon.TriggerRadius > 0 && other.Position.DistanceTo(explosion.Position) <= reach)
+            {
+                other.SetOff();
+            }
         }
     }
 

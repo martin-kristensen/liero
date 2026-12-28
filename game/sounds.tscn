@@ -28,6 +28,12 @@
 [ext_resource type="AudioStream" path="res://sounds/jump_2.wav" id="jump_2"]
 [ext_resource type="AudioStream" path="res://sounds/jump_3.wav" id="jump_3"]
 [ext_resource type="AudioStream" path="res://sounds/jump_4.wav" id="jump_4"]
+[ext_resource type="AudioStream" path="res://sounds/shot_shotgun.wav" id="shot_shotgun"]
+[ext_resource type="AudioStream" path="res://sounds/shot_heavy_shotgun.wav" id="shot_heavy_shotgun"]
+[ext_resource type="AudioStream" path="res://sounds/grenade_throw.wav" id="grenade_throw"]
+[ext_resource type="AudioStream" path="res://sounds/grenade_bounce.wav" id="grenade_bounce"]
+[ext_resource type="AudioStream" path="res://sounds/mine_drop.wav" id="mine_drop"]
+[ext_resource type="AudioStream" path="res://sounds/mine_armed.wav" id="mine_armed"]
 
 [sub_resource type="AudioStreamRandomizer" id="explosions"]
 streams_count = 3
@@ -131,3 +137,33 @@ max_polyphony = 2
 stream = ExtResource("win")
 volume_db = -8.0
 max_polyphony = 1
+
+[node name="ShotShotgun" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_shotgun")
+volume_db = -9.0
+max_polyphony = 4
+
+[node name="ShotHeavyShotgun" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_heavy_shotgun")
+volume_db = -7.0
+max_polyphony = 2
+
+[node name="GrenadeThrow" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("grenade_throw")
+volume_db = -14.0
+max_polyphony = 2
+
+[node name="GrenadeBounce" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("grenade_bounce")
+volume_db = -15.0
+max_polyphony = 4
+
+[node name="MineDrop" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("mine_drop")
+volume_db = -12.0
+max_polyphony = 2
+
+[node name="MineArmed" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("mine_armed")
+volume_db = -15.0
+max_polyphony = 3

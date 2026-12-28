@@ -1,9 +1,16 @@
 namespace Liero.Core;
 
-/// <summary>A rocket or bullet in the air.</summary>
+/// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade or a waiting mine.</summary>
 public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector position, Vector velocity)
 {
+    /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
+    private const int MinSpeedToHearBounce = 500;
+
     private Worm? _hitWorm;
+    private int _age;
+    private int _ticksStuck;
+    private bool _isStuck;
+    private bool _isSetOff;
 
     /// <summary>Lets the drawing code recognise the same projectile from tick to tick.</summary>
     public int Id { get; } = id;
@@ -16,8 +23,44 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
 
     public Vector Velocity { get; private set; } = velocity;
 
-    /// <summary>Flies one tick. Returns true if it hit something and must explode.</summary>
-    internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms)
+    /// <summary>Whether it is a mine that reacts to worms.</summary>
+    public bool IsArmed => _isStuck && _ticksStuck >= Weapon.ArmDelay;
+
+    /// <summary>Makes it explode on its next step.</summary>
+    internal void SetOff() => _isSetOff = true;
+
+    /// <summary>Moves or waits for one tick. Returns true if it must explode.</summary>
+    internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms, List<GameEvent> events)
+    {
+        _age++;
+        if (_isSetOff || (Weapon.Fuse > 0 && _age >= Weapon.Fuse))
+        {
+            return true;
+        }
+
+        if (_isStuck && TouchesGround(terrain))
+        {
+            return Wait(worms, events);
+        }
+
+        _isStuck = false;
+        return Fly(terrain, worms, events);
+    }
+
+    /// <summary>A mine lies still. It arms itself, and then explodes when a worm comes near.</summary>
+    private bool Wait(IReadOnlyList<Worm> worms, List<GameEvent> events)
+    {
+        _ticksStuck++;
+        if (_ticksStuck == Weapon.ArmDelay)
+        {
+            events.Add(new GameEvent(GameEventKind.MineArmed, Position, Weapon));
+        }
+
+        var reach = Weapon.TriggerRadius * Units.PerCell;
+        return IsArmed && worms.Any(worm => worm.IsAlive && Position.DistanceTo(worm.Center) <= reach);
+    }
+
+    private bool Fly(Terrain terrain, IReadOnlyList<Worm> worms, List<GameEvent> events)
     {
         Velocity = Velocity with { Y = Velocity.Y + Weapon.Gravity };
         var start = Position;
@@ -26,10 +69,26 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
         var steps = Math.Max(Math.Abs(Velocity.X), Math.Abs(Velocity.Y)) / Units.PerCell + 1;
         for (var step = 1; step <= steps; step++)
         {
-            Position = new Vector(start.X + Velocity.X * step / steps, start.Y + Velocity.Y * step / steps);
+            var next = new Vector(start.X + Velocity.X * step / steps, start.Y + Velocity.Y * step / steps);
+            var hitsGround = IsGround(terrain, next);
 
-            _hitWorm = FindHitWorm(worms);
-            if (_hitWorm != null || terrain.IsSolid(Units.ToCell(Position.X), Units.ToCell(Position.Y)))
+            if (hitsGround && Weapon.Bounce > 0)
+            {
+                BounceOff(terrain, next, events);
+                return false;
+            }
+
+            if (hitsGround && Weapon.TriggerRadius > 0)
+            {
+                Velocity = default;
+                _isStuck = true;
+                _ticksStuck = 0;
+                return false;
+            }
+
+            Position = next;
+            _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
+            if (_hitWorm != null || hitsGround)
             {
                 return true;
             }
@@ -54,7 +113,55 @@ public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector positio
         checksum.Add(Position.Y);
         checksum.Add(Velocity.X);
         checksum.Add(Velocity.Y);
+        checksum.Add(_age);
+        checksum.Add(_ticksStuck);
+        checksum.Add(_isStuck ? 1 : 0);
+        checksum.Add(_isSetOff ? 1 : 0);
     }
+
+    /// <summary>Turns around the part of the speed that points into the ground, and slows down.</summary>
+    private void BounceOff(Terrain terrain, Vector next, List<GameEvent> events)
+    {
+        var hitsSide = IsGround(terrain, Position with { X = next.X });
+        var hitsFloorOrCeiling = IsGround(terrain, Position with { Y = next.Y });
+        if (!hitsSide && !hitsFloorOrCeiling)
+        {
+            // Straight into a corner.
+            hitsSide = hitsFloorOrCeiling = true;
+        }
+
+        var impact = Math.Max(hitsSide ? Math.Abs(Velocity.X) : 0, hitsFloorOrCeiling ? Math.Abs(Velocity.Y) : 0);
+        if (impact >= MinSpeedToHearBounce)
+        {
+            events.Add(new GameEvent(GameEventKind.Bounced, Position, Weapon));
+        }
+
+        // Rubbing along the ground slows it down too, but less than the bounce itself.
+        var alongGround = (100 + Weapon.Bounce) / 2;
+        Velocity = new Vector(
+            Velocity.X * (hitsSide ? -Weapon.Bounce : alongGround) / 100,
+            Velocity.Y * (hitsFloorOrCeiling ? -Weapon.Bounce : alongGround) / 100);
+    }
+
+    /// <summary>Whether there is ground in any of the cells around it. If not, a mine falls.</summary>
+    private bool TouchesGround(Terrain terrain)
+    {
+        for (var y = -1; y <= 1; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                if (terrain.IsSolid(Units.ToCell(Position.X) + x, Units.ToCell(Position.Y) + y))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsGround(Terrain terrain, Vector position) =>
+        terrain.IsSolid(Units.ToCell(position.X), Units.ToCell(position.Y));
 
     /// <summary>A shot starts inside its owner, so it flies through that worm.</summary>
     private Worm? FindHitWorm(IReadOnlyList<Worm> worms)

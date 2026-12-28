@@ -4,6 +4,8 @@ public enum GameEventKind
 {
     ShotFired,
     Exploded,
+    Bounced,
+    MineArmed,
     Jumped,
     RopeThrown,
     RopeAttached,
@@ -18,7 +20,7 @@ public enum GameEventKind
 /// Something that happened during one tick, for sounds and effects. Events never change the game,
 /// so they are not part of the checksum.
 /// </summary>
-/// <param name="Weapon">The weapon involved, for shots, explosions and pickups.</param>
+/// <param name="Weapon">The weapon involved, for shots, explosions, bounces and pickups.</param>
 /// <param name="Worm">The worm it happened to, for jumps, wounds and deaths.</param>
 /// <param name="Amount">Cells of dirt removed by an explosion, or health lost by a worm.</param>
 public readonly record struct GameEvent(

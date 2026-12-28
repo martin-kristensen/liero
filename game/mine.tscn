@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="olive_material"]
+albedo_color = Color(0.36, 0.5, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="metal_material"]
+albedo_color = Color(0.55, 0.58, 0.63, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="band_material"]
+albedo_color = Color(1, 0.8, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+albedo_color = Color(1, 0.15, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.1, 0.05, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="CylinderMesh" id="plate_mesh"]
+material = SubResource("metal_material")
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.12
+
+[sub_resource type="SphereMesh" id="light_mesh"]
+material = SubResource("glow_material")
+radius = 0.09
+height = 0.18
+
+[node name="Mine" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("plate_mesh")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("light_mesh")
+

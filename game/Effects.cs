@@ -22,7 +22,7 @@ public partial class Effects : Node3D
 
     [Export] public Camera3D Camera { get; set; } = null!;
 
-    /// <summary>How far the screen moves in a bazooka blast, in Godot units. Set to 0 to turn it off.</summary>
+    /// <summary>How far the screen moves in a big blast, in Godot units. Set to 0 to turn it off.</summary>
     [Export] public float ShakeSize { get; set; } = 0.35f;
 
     public void Show(GameEvent gameEvent)
@@ -32,7 +32,7 @@ public partial class Effects : Node3D
             case GameEventKind.Exploded:
                 // Hitting rock removes nothing, so then no dirt flies.
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 6);
-                if (gameEvent.Weapon == Weapon.Bazooka)
+                if (gameEvent.Weapon is { BlastDamage: > 0 })
                 {
                     AddFlash(gameEvent.Position, gameEvent.Weapon.BlastRadius * WorldSpace.CellSize);
                     _shake = 1;

@@ -84,6 +84,7 @@ public partial class Sounds : Node
         GameEventKind.Exploded => "DirtHit",
         GameEventKind.Bounced => "GrenadeBounce",
         GameEventKind.MineArmed => "MineArmed",
+        GameEventKind.Dug => "Dig",
         GameEventKind.Jumped => "Jump",
         GameEventKind.RopeThrown => "RopeThrow",
         GameEventKind.RopeAttached => "RopeAttach",

@@ -27,6 +27,7 @@ public sealed class World
     private readonly List<GameEvent> _events = [];
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
+    private readonly ImmutableArray<Weapon> _crateWeapons;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
     private int _crateCountdown = FirstCrateDelay;
@@ -35,8 +36,9 @@ public sealed class World
         uint seed,
         int playerCount,
         int killsToWin = DefaultKillsToWin,
-        ImmutableArray<Weapon>? startingWeapons = null)
-        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons)
+        ImmutableArray<Weapon>? startingWeapons = null,
+        ImmutableArray<Weapon>? crateWeapons = null)
+        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons)
     {
     }
 
@@ -45,9 +47,11 @@ public sealed class World
         int playerCount,
         uint seed = 1,
         int killsToWin = DefaultKillsToWin,
-        ImmutableArray<Weapon>? startingWeapons = null)
+        ImmutableArray<Weapon>? startingWeapons = null,
+        ImmutableArray<Weapon>? crateWeapons = null)
     {
         _killsToWin = killsToWin;
+        _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
@@ -57,6 +61,15 @@ public sealed class World
             var x = terrain.Width * (player + 1) / (playerCount + 1);
             var y = terrain.Height / 2;
             _worms.Add(new Worm(DigSpawnCave(x, y), startingWeapons ?? Weapon.AtStart));
+        }
+
+        // Worms without weapons need something to look for right away.
+        if (startingWeapons is { IsEmpty: true })
+        {
+            for (var i = 0; i < MaxCrates; i++)
+            {
+                DropCrate();
+            }
         }
     }
 
@@ -94,9 +107,9 @@ public sealed class World
         for (var player = 0; player < _worms.Count; player++)
         {
             var worm = _worms[player];
-            if (worm.Step(inputs[player], Terrain, _events))
+            if (worm.Step(inputs[player], Terrain, _events) is { } weapon)
             {
-                Fire(worm);
+                Fire(worm, weapon);
             }
         }
 
@@ -143,14 +156,13 @@ public sealed class World
         return checksum.Value;
     }
 
-    private void Fire(Worm worm)
+    private void Fire(Worm worm, Weapon weapon)
     {
-        var weapon = worm.Weapon;
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
             var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
             _projectiles.Add(new Projectile(
-                _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread)));
+                _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread, weapon.Speed)));
         }
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
@@ -257,9 +269,14 @@ public sealed class World
         }
 
         _crateCountdown = CrateDelay;
-        if (FindCratePlace() is { } position)
+        DropCrate();
+    }
+
+    private void DropCrate()
+    {
+        if (_crateWeapons.Length > 0 && FindCratePlace() is { } position)
         {
-            var weapon = Weapon.InCrates[_random.Next(0, Weapon.InCrates.Length)];
+            var weapon = _crateWeapons[_random.Next(0, _crateWeapons.Length)];
             _crates.Add(new Crate(_nextCrateId++, weapon, position));
         }
     }

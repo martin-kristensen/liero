@@ -41,12 +41,12 @@ public class CrateTests
         var worm = world.Worms[0];
         worm.PickUp(Weapon.Bazooka);
         world.Step(PlayerInput.Fire);
-        Assert.True(worm.HeldWeapon.CooldownLeft > 0);
+        Assert.True(worm.HeldWeapon!.CooldownLeft > 0);
 
         worm.PickUp(Weapon.Bazooka);
 
-        Assert.Equal(1, worm.HeldWeapon.Ammo);
-        Assert.Equal(0, worm.HeldWeapon.CooldownLeft);
+        Assert.Equal(1, worm.HeldWeapon!.Ammo);
+        Assert.Equal(0, worm.HeldWeapon!.CooldownLeft);
     }
 
     [Fact]

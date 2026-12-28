@@ -28,6 +28,7 @@ public partial class WormView : Node3D
     private Node3D _hook = null!;
     private Rope? _shownRope;
     private bool _facesRight = true;
+    private bool _hasBeenShown;
 
     public override void _Ready()
     {
@@ -75,12 +76,13 @@ public partial class WormView : Node3D
         ShowAmmo(worm.HeldWeapon);
 
         // Not when a worm first appears or comes back, only when it switches or picks something up.
-        if (worm.HeldWeapon != _shownWeapon && _shownWeapon != null && !cameBack)
+        if (worm.HeldWeapon is { } held && held != _shownWeapon && _hasBeenShown && !cameBack)
         {
-            ShowWeaponName(worm.Weapon.Name);
+            ShowWeaponName(held.Weapon.Name);
         }
 
         _shownWeapon = worm.HeldWeapon;
+        _hasBeenShown = true;
         ShowRope(worm);
 
         if (cameBack)
@@ -109,10 +111,10 @@ public partial class WormView : Node3D
     }
 
     /// <summary>The bar shrinks as the shots are used, then grows back while the weapon cools down.</summary>
-    private void ShowAmmo(CarriedWeapon held)
+    private void ShowAmmo(CarriedWeapon? held)
     {
-        _ammoBar.Visible = held.Weapon.MagazineSize > 0;
-        if (!_ammoBar.Visible)
+        _ammoBar.Visible = held?.Weapon.MagazineSize > 0;
+        if (held == null || !_ammoBar.Visible)
         {
             return;
         }

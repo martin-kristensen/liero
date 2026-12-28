@@ -258,3 +258,9 @@ heavy_bang = mix(
     (1.2, fade(sweep(0.45, 105, 32), 4)),
 )
 save("shot_heavy_shotgun", mix((1.0, heavy_bang), (0.5, later(1.5, recording("pickup_2")))))
+
+# A shovel pushed into the ground: a scrape that rises and falls, then a few loose stones.
+for number in (1, 2, 3):
+    scrape = soften(thin(noise(0.16, 2600, 1200), 350), 2600)
+    scrape = [s * math.sin(math.pi * i / len(scrape)) for i, s in enumerate(scrape)]
+    save(f"dig_{number}", mix((1.0, scrape), (0.35, later(0.09, gravel(pebbles=6, seconds=0.12, low=700, high=2800)))))

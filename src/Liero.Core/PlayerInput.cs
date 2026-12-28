@@ -24,4 +24,5 @@ public enum PlayerInput : ushort
 
     /// <summary>Held to climb the rope with AimUp and AimDown.</summary>
     Climb = 256,
+    Dig = 512,
 }

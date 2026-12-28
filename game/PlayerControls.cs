@@ -20,6 +20,7 @@ public sealed class PlayerControls(int playerNumber)
         ($"p{playerNumber}_next_weapon", PlayerInput.NextWeapon),
         ($"p{playerNumber}_rope", PlayerInput.Rope),
         ($"p{playerNumber}_climb", PlayerInput.Climb),
+        ($"p{playerNumber}_dig", PlayerInput.Dig),
     ];
 
     public PlayerInput Read()

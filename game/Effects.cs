@@ -40,6 +40,10 @@ public partial class Effects : Node3D
 
                 break;
 
+            case GameEventKind.Dug:
+                AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
+                break;
+
             case GameEventKind.WormHurt:
                 AddDebris(gameEvent.Position, BloodColor, 2 + gameEvent.Amount / 3);
                 break;

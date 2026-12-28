@@ -77,8 +77,8 @@ public class WorldTests
 
         for (var tick = 0; tick < 3000; tick++)
         {
-            var one = (PlayerInput)buttons.Next(256);
-            var two = (PlayerInput)buttons.Next(256);
+            var one = (PlayerInput)buttons.Next(1024);
+            var two = (PlayerInput)buttons.Next(1024);
             first.Step(one, two);
             second.Step(one, two);
             fired.UnionWith(first.Events.Where(e => e.Kind == GameEventKind.ShotFired).Select(e => e.Weapon));

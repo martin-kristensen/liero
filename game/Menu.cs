@@ -1,14 +1,16 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The first screen: both players choose how they look and sound, then start the game.</summary>
+/// <summary>The first screen: choose the players and the weapons, then start the game.</summary>
 public partial class Menu : Control
 {
     private Sounds _sounds = null!;
     private SpinBox _killsToWin = null!;
-    private CheckBox _allWeapons = null!;
+    private readonly Dictionary<Weapon, Button> _weapons = [];
 
     public override void _Ready()
     {
@@ -19,8 +21,8 @@ public partial class Menu : Control
         _killsToWin.MaxValue = GameSettings.MostKillsToWin;
         _killsToWin.Value = GameSettings.KillsToWin;
 
-        _allWeapons = GetNode<CheckBox>("%AllWeapons");
-        _allWeapons.ButtonPressed = GameSettings.StartWithAllWeapons;
+        ShowStartChoices();
+        ShowWeapons();
 
         var start = GetNode<Button>("%Start");
         start.Pressed += StartGame;
@@ -45,6 +47,60 @@ public partial class Menu : Control
         setups[1].BlockColor(players[0].ColorIndex);
     }
 
+    private void ShowStartChoices()
+    {
+        var buttons = GetNode("%StartWith").GetChildren().Cast<Button>().ToArray();
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var choice = (StartWith)i;
+            buttons[i].ButtonPressed = GameSettings.StartWith == choice;
+            buttons[i].Pressed += () => GameSettings.StartWith = choice;
+        }
+    }
+
+    private void ShowWeapons()
+    {
+        foreach (var weapon in Weapon.All)
+        {
+            var button = new Button
+            {
+                Name = weapon.Name.Replace(" ", ""),
+                Text = weapon.Name,
+                ToggleMode = true,
+                ButtonPressed = !GameSettings.WeaponsLeftOut.Contains(weapon),
+            };
+            button.Toggled += isOn => ChooseWeapon(weapon, isOn);
+            _weapons.Add(weapon, button);
+            GetNode("%Weapons").AddChild(button);
+        }
+
+        KeepOneWeapon();
+    }
+
+    private void ChooseWeapon(Weapon weapon, bool isOn)
+    {
+        if (isOn)
+        {
+            GameSettings.WeaponsLeftOut.Remove(weapon);
+        }
+        else
+        {
+            GameSettings.WeaponsLeftOut.Add(weapon);
+        }
+
+        KeepOneWeapon();
+    }
+
+    /// <summary>The last weapon cannot be turned off, since nobody could win without any.</summary>
+    private void KeepOneWeapon()
+    {
+        var chosen = _weapons.Values.Where(button => button.ButtonPressed).ToList();
+        foreach (var button in _weapons.Values)
+        {
+            button.Disabled = chosen.Count == 1 && button == chosen[0];
+        }
+    }
+
     private void StartGame()
     {
         SaveChoices();
@@ -62,7 +118,6 @@ public partial class Menu : Control
         // Also uses a number that was typed without pressing Enter.
         _killsToWin.Apply();
         GameSettings.KillsToWin = (int)_killsToWin.Value;
-        GameSettings.StartWithAllWeapons = _allWeapons.ButtonPressed;
         GameSettings.Save();
     }
 }

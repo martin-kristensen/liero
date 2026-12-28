@@ -13,8 +13,8 @@ public partial class Main : Node3D
 {
     private static readonly string[] Keys =
     [
-        "A/D run   W/S aim   Space jump, rope   F fire   G weapon   Shift+W/S climb",
-        "Arrows run, aim   Enter jump, rope   . fire   , weapon   N+Up/Down climb",
+        "A/D run   W/S aim   Space jump, rope   F fire   E dig   G weapon   Shift+W/S climb",
+        "Arrows run, aim   Enter jump, rope   . fire   - dig   , weapon   N+Up/Down climb",
     ];
 
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
@@ -65,10 +65,12 @@ public partial class Main : Node3D
     {
         var seed = GD.Randi();
         GD.Print($"Map seed: {seed}");
-        var startingWeapons = GameSettings.StartWithAllWeapons
-            ? Weapon.AtStart.AddRange(Weapon.InCrates)
-            : Weapon.AtStart;
-        _world = new World(seed, Players.Length, GameSettings.KillsToWin, startingWeapons);
+        _world = new World(
+            seed,
+            Players.Length,
+            GameSettings.KillsToWin,
+            GameSettings.StartingWeapons,
+            GameSettings.CrateWeapons);
 
         _projectiles.Clear();
         _crates.Clear();
@@ -133,7 +135,7 @@ public partial class Main : Node3D
             var worm = _world.Worms[player];
             _wormViews[player].ShowWorm(worm);
             _scores[player].Text =
-                $"{Players[player].Name}   Health {worm.Health}   Kills {worm.Kills}/{GameSettings.KillsToWin}   {worm.Weapon.Name}\n{Keys[player]}";
+                $"{Players[player].Name}   Health {worm.Health}   Kills {worm.Kills}/{GameSettings.KillsToWin}   {worm.Weapon?.Name ?? "No weapon"}\n{Keys[player]}";
         }
 
         ShowWinner();

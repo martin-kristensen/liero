@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://sounds.tscn" id="3"]
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 
+[sub_resource type="ButtonGroup" id="start_with"]
+
 [node name="Menu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -27,10 +29,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rows" type="VBoxContainer" parent="Center"]
-theme_override_constants/separation = 28
+theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Center/Rows"]
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 52
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 text = "Liero 2.5D"
 horizontal_alignment = 1
@@ -62,9 +64,38 @@ alignment = 1
 [node name="Space" type="Control" parent="Center/Rows/Options"]
 custom_minimum_size = Vector2(24, 0)
 
-[node name="AllWeapons" type="CheckBox" parent="Center/Rows/Options"]
+[node name="StartLabel" type="Label" parent="Center/Rows/Options"]
+text = "Start with"
+
+[node name="StartWith" type="HBoxContainer" parent="Center/Rows/Options"]
 unique_name_in_owner = true
-text = "All weapons from the start"
+theme_override_constants/separation = 8
+
+[node name="Nothing" type="Button" parent="Center/Rows/Options/StartWith"]
+toggle_mode = true
+button_group = SubResource("start_with")
+text = "Nothing, dig for crates"
+
+[node name="LightMachineGun" type="Button" parent="Center/Rows/Options/StartWith"]
+toggle_mode = true
+button_group = SubResource("start_with")
+text = "Light machine gun"
+
+[node name="AllWeapons" type="Button" parent="Center/Rows/Options/StartWith"]
+toggle_mode = true
+button_group = SubResource("start_with")
+text = "All weapons"
+
+[node name="WeaponRow" type="HBoxContainer" parent="Center/Rows"]
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="WeaponsLabel" type="Label" parent="Center/Rows/WeaponRow"]
+text = "Weapons"
+
+[node name="Weapons" type="HBoxContainer" parent="Center/Rows/WeaponRow"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Rows"]
 theme_override_constants/separation = 16

@@ -83,14 +83,14 @@ public sealed class Terrain
 
     /// <summary>
     /// Removes the dirt in a circle, and small pieces it cuts loose. Rock survives. Returns the
-    /// number of cells removed from the circle.
+    /// number of cells removed from the circle. Cells from the floor down are kept, if there is one.
     /// </summary>
-    public int Blast(int centerX, int centerY, int radius)
+    public int Blast(int centerX, int centerY, int radius, int floorY = int.MaxValue)
     {
         var removed = 0;
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
-            if (this[x, y] == Cell.Dirt)
+            if (y < floorY && this[x, y] == Cell.Dirt)
             {
                 this[x, y] = Cell.Air;
                 removed++;

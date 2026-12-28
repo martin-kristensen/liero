@@ -6,6 +6,7 @@ public enum GameEventKind
     Exploded,
     Bounced,
     MineArmed,
+    Dug,
     Jumped,
     RopeThrown,
     RopeAttached,
@@ -22,7 +23,7 @@ public enum GameEventKind
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, explosions, bounces and pickups.</param>
 /// <param name="Worm">The worm it happened to, for jumps, wounds and deaths.</param>
-/// <param name="Amount">Cells of dirt removed by an explosion, or health lost by a worm.</param>
+/// <param name="Amount">Cells of dirt removed by an explosion or by digging, or health lost by a worm.</param>
 public readonly record struct GameEvent(
     GameEventKind Kind,
     Vector Position,

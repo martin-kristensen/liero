@@ -15,7 +15,7 @@ public class HeavyMachineGunTests
     public void Sprays_one_magazine_then_cools_down_before_it_fires_again()
     {
         var world = WorldWithGun();
-        var held = world.Worms[0].HeldWeapon;
+        var held = world.Worms[0].HeldWeapon!;
 
         // Three seconds of fire empties it.
         Assert.Equal(3 * World.TicksPerSecond, Gun.MagazineSize * Gun.FireDelay);
@@ -34,19 +34,19 @@ public class HeavyMachineGunTests
     {
         var world = WorldWithGun();
         CountShots(world, PlayerInput.Fire, 20);
-        var ammo = world.Worms[0].HeldWeapon.Ammo;
+        var ammo = world.Worms[0].HeldWeapon!.Ammo;
         Assert.InRange(ammo, 1, Gun.MagazineSize - 1);
 
         CountShots(world, PlayerInput.None, 100);
 
-        Assert.Equal(ammo, world.Worms[0].HeldWeapon.Ammo);
+        Assert.Equal(ammo, world.Worms[0].HeldWeapon!.Ammo);
     }
 
     [Fact]
     public void Cools_down_while_another_weapon_is_used()
     {
         var world = WorldWithGun();
-        var heavy = world.Worms[0].HeldWeapon;
+        var heavy = world.Worms[0].HeldWeapon!;
         CountShots(world, PlayerInput.Fire, Gun.MagazineSize * Gun.FireDelay);
 
         CountShots(world, PlayerInput.NextWeapon, 1);

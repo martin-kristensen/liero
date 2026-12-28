@@ -251,6 +251,20 @@ size = Vector3(0.28, 0.24, 0.16)
 material = SubResource("wood_material")
 size = Vector3(0.26, 0.17, 0.12)
 
+[sub_resource type="CylinderMesh" id="handle_shovel"]
+material = SubResource("wood_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.6
+
+[sub_resource type="BoxMesh" id="blade_shovel"]
+material = SubResource("metal_material")
+size = Vector3(0.24, 0.2, 0.05)
+
+[sub_resource type="BoxMesh" id="grip_shovel"]
+material = SubResource("wood_material")
+size = Vector3(0.05, 0.18, 0.05)
+
 [node name="Worm" type="Node3D"]
 script = ExtResource("1")
 
@@ -453,6 +467,22 @@ mesh = SubResource("frame_heavyshotgun")
 [node name="Stock" type="MeshInstance3D" parent="AimPivot/Guns/HeavyShotgun"]
 position = Vector3(-0.22, -0.05, 0)
 mesh = SubResource("stock_heavyshotgun")
+
+[node name="Shovel" type="Node3D" parent="AimPivot/Guns"]
+visible = false
+
+[node name="Handle" type="MeshInstance3D" parent="AimPivot/Guns/Shovel"]
+position = Vector3(0.15, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("handle_shovel")
+
+[node name="Blade" type="MeshInstance3D" parent="AimPivot/Guns/Shovel"]
+position = Vector3(0.55, 0, 0)
+mesh = SubResource("blade_shovel")
+
+[node name="Grip" type="MeshInstance3D" parent="AimPivot/Guns/Shovel"]
+position = Vector3(-0.15, 0, 0)
+mesh = SubResource("grip_shovel")
 
 [node name="Crosshair" type="MeshInstance3D" parent="AimPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)

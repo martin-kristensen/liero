@@ -1,8 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using Godot;
 using Liero.Core;
 
 namespace Liero.Game;
+
+public enum StartWith
+{
+    Nothing,
+    LightMachineGun,
+    AllWeapons,
+}
 
 /// <summary>Everything chosen in the menu. It is saved to a file, so it is still there next time.</summary>
 public static class GameSettings
@@ -22,14 +32,32 @@ public static class GameSettings
 
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
-    /// <summary>Both players carry every weapon from the start, instead of finding them in crates.</summary>
-    public static bool StartWithAllWeapons { get; set; } = true;
+    /// <summary>What both players carry at the start, and when they come back after dying.</summary>
+    public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
+
+    /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
+    public static HashSet<Weapon> WeaponsLeftOut { get; } = [];
+
+    public static ImmutableArray<Weapon> StartingWeapons => StartWith switch
+    {
+        StartWith.Nothing => [],
+        StartWith.LightMachineGun => Weapon.AtStart,
+        _ => ChosenWeapons,
+    };
+
+    /// <summary>A weapon everyone always has, and that never runs out, would only waste a crate.</summary>
+    public static ImmutableArray<Weapon> CrateWeapons => StartWith == StartWith.LightMachineGun
+        ? ChosenWeapons.Remove(Weapon.MachineGun)
+        : ChosenWeapons;
+
+    private static ImmutableArray<Weapon> ChosenWeapons => Weapon.All.RemoveAll(WeaponsLeftOut.Contains);
 
     public static void Save()
     {
         var file = new ConfigFile();
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
-        file.SetValue(GameSection, "start_with_all_weapons", StartWithAllWeapons);
+        file.SetValue(GameSection, "start_with", (int)StartWith);
+        file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
         {
             var section = SectionOf(player);
@@ -55,7 +83,9 @@ public static class GameSettings
         }
 
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
-        StartWithAllWeapons = file.GetValue(GameSection, "start_with_all_weapons", StartWithAllWeapons).AsBool();
+        StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
+        var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();
+        WeaponsLeftOut.UnionWith(Weapon.All.Where(weapon => leftOut.Contains(weapon.Name)));
         for (var player = 0; player < Players.Length; player++)
         {
             var section = SectionOf(player);

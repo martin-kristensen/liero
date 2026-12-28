@@ -631,6 +631,14 @@ p2_climb={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":78), Object(InputEventJoypadButton,"device":1,"button_index":9)]
 }
+p1_dig={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":69), Object(InputEventJoypadButton,"device":0,"button_index":10)]
+}
+p2_dig={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":47), Object(InputEventJoypadButton,"device":1,"button_index":10)]
+}
 
 [physics]
 

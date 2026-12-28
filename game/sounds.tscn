@@ -34,6 +34,15 @@
 [ext_resource type="AudioStream" path="res://sounds/grenade_bounce.wav" id="grenade_bounce"]
 [ext_resource type="AudioStream" path="res://sounds/mine_drop.wav" id="mine_drop"]
 [ext_resource type="AudioStream" path="res://sounds/mine_armed.wav" id="mine_armed"]
+[ext_resource type="AudioStream" path="res://sounds/dig_1.wav" id="dig_1"]
+[ext_resource type="AudioStream" path="res://sounds/dig_2.wav" id="dig_2"]
+[ext_resource type="AudioStream" path="res://sounds/dig_3.wav" id="dig_3"]
+
+[sub_resource type="AudioStreamRandomizer" id="digs"]
+streams_count = 3
+stream_0/stream = ExtResource("dig_1")
+stream_1/stream = ExtResource("dig_2")
+stream_2/stream = ExtResource("dig_3")
 
 [sub_resource type="AudioStreamRandomizer" id="explosions"]
 streams_count = 3
@@ -166,4 +175,9 @@ max_polyphony = 2
 [node name="MineArmed" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("mine_armed")
 volume_db = -15.0
+max_polyphony = 3
+
+[node name="Dig" type="AudioStreamPlayer" parent="."]
+stream = SubResource("digs")
+volume_db = -16.0
 max_polyphony = 3

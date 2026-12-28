@@ -103,12 +103,12 @@ public sealed record Weapon
     };
 
     /// <summary>Every weapon in the game.</summary>
-    public static readonly ImmutableArray<Weapon> All = [Bazooka, MachineGun, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine];
+    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine];
 
-    /// <summary>The weapons that can be in a crate.</summary>
+    /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
     public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine];
 
-    /// <summary>What a worm carries when it starts, and when it comes back after dying.</summary>
+    /// <summary>What a worm carries when it starts, unless the world is told otherwise.</summary>
     public static readonly ImmutableArray<Weapon> AtStart = [MachineGun];
 
     public required string Name { get; init; }

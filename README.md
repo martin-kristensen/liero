@@ -12,6 +12,7 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 | Aim | W / S | Up / Down | Left stick or D-pad |
 | Jump, then rope in the air | Space | Enter | A |
 | Fire | F | . (period) | X |
+| Dig | E | - (right of period) | Right shoulder |
 | Throw rope directly | H | M | B |
 | Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
@@ -30,9 +31,12 @@ to win. The choices are saved in `settings.cfg` in the game's user folder (Proje
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
-Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. Crates with
-other weapons drop in open spots around the map. Touch one to take the weapon, and keep it until you die.
-"All weapons from the start" in the menu gives both players every weapon.
+Dig where you aim, through dirt but not rock. Without a weapon, the fire button digs too.
+
+Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
+start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
+the map. Touch one to take the weapon, and keep it until you die. If worms start with nothing, three crates are
+there from the beginning.
 
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
 and then cools down for one second. The shotgun is strong up close and weak far away.

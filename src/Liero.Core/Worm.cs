@@ -24,6 +24,11 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     /// <summary>How many cells a worm on a rope can slide aside in one tick to get past a bump.</summary>
     private const int MaxSlide = 3;
 
+    // Digging makes a round hole a little ahead of the worm, where it aims.
+    private const int DigDelay = 14;
+    private const int DigReach = 4 * Units.PerCell;
+    private const int DigRadius = 7;
+
     private const int RespawnDelay = 120;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
@@ -43,10 +48,13 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     /// <summary>Ticks left until the worm can fire again.</summary>
     public int FireCooldown { get; private set; }
 
-    /// <summary>The weapon in the worm's hands, with its ammo.</summary>
-    public CarriedWeapon HeldWeapon => _weapons[_weaponIndex];
+    /// <summary>Ticks left until the worm can dig again.</summary>
+    public int DigCooldown { get; private set; }
 
-    public Weapon Weapon => HeldWeapon.Weapon;
+    /// <summary>The weapon in the worm's hands, with its ammo, or null if it has no weapons.</summary>
+    public CarriedWeapon? HeldWeapon => _weapons.Count == 0 ? null : _weapons[_weaponIndex];
+
+    public Weapon? Weapon => HeldWeapon?.Weapon;
 
     public int Health { get; private set; } = MaxHealth;
 
@@ -77,13 +85,13 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         _weaponIndex = _weapons.Count - 1;
     }
 
-    /// <summary>Moves the worm one tick. Returns true if it fires.</summary>
-    internal bool Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
+    /// <summary>Moves the worm one tick. Returns the weapon it fires, if any.</summary>
+    internal Weapon? Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
     {
         if (!IsAlive)
         {
             RespawnCountdown--;
-            return false;
+            return null;
         }
 
         var direction = (input.HasFlag(PlayerInput.Right) ? 1 : 0) - (input.HasFlag(PlayerInput.Left) ? 1 : 0);
@@ -97,7 +105,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             FacesRight = direction > 0;
         }
 
-        if (pressed.HasFlag(PlayerInput.NextWeapon))
+        if (pressed.HasFlag(PlayerInput.NextWeapon) && _weapons.Count > 0)
         {
             _weaponIndex = (_weaponIndex + 1) % _weapons.Count;
         }
@@ -113,11 +121,16 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
         UseRope(pressed, terrain, events);
         Move(direction, jumpPressed, terrain, events);
-        return TryFire(input.HasFlag(PlayerInput.Fire));
+
+        // Without a weapon, the fire button digs too.
+        var fires = input.HasFlag(PlayerInput.Fire);
+        var digs = input.HasFlag(PlayerInput.Dig) || (fires && HeldWeapon == null);
+        Dig(digs, terrain, events);
+        return TryFire(fires && !digs);
     }
 
     /// <summary>The direction and speed of a shot fired now.</summary>
-    internal Vector ShotVelocity(int spread) => Vector.FromAngle(AimAngle + spread, Weapon.Speed);
+    internal Vector ShotVelocity(int spread, int speed) => Vector.FromAngle(AimAngle + spread, speed);
 
     internal bool Contains(Vector point) =>
         Math.Abs(point.X - Position.X) <= Width / 2 && point.Y <= Position.Y && point.Y >= Position.Y - Height;
@@ -138,6 +151,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         Velocity = default;
         Aim = 0;
         FireCooldown = 0;
+        DigCooldown = 0;
         Health = MaxHealth;
 
         // Weapons from crates are lost when the worm dies.
@@ -155,6 +169,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         checksum.Add(FacesRight ? 1 : 0);
         checksum.Add(Aim);
         checksum.Add(FireCooldown);
+        checksum.Add(DigCooldown);
         checksum.Add((int)_previousInput);
         checksum.Add(_weaponIndex);
         foreach (var weapon in _weapons)
@@ -357,7 +372,32 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
     }
 
-    private bool TryFire(bool firePressed)
+    private void Dig(bool digPressed, Terrain terrain, List<GameEvent> events)
+    {
+        if (DigCooldown > 0)
+        {
+            DigCooldown--;
+        }
+
+        if (!digPressed || DigCooldown > 0)
+        {
+            return;
+        }
+
+        DigCooldown = DigDelay;
+        var reach = Vector.FromAngle(AimAngle, DigReach);
+        var hole = new Vector(Center.X + reach.X, Center.Y + reach.Y);
+
+        // Leaves the ground it stands on unless it aims down, so a tunnel straight ahead stays level.
+        var floorY = Aim < 0 ? int.MaxValue : Units.ToCell(Position.Y);
+        var removed = terrain.Blast(Units.ToCell(hole.X), Units.ToCell(hole.Y), DigRadius, floorY);
+        if (removed > 0)
+        {
+            events.Add(new GameEvent(GameEventKind.Dug, hole, Amount: removed));
+        }
+    }
+
+    private Weapon? TryFire(bool firePressed)
     {
         foreach (var weapon in _weapons)
         {
@@ -369,14 +409,14 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             FireCooldown--;
         }
 
-        if (!firePressed || FireCooldown > 0 || !HeldWeapon.IsReady)
+        if (!firePressed || FireCooldown > 0 || HeldWeapon is not { IsReady: true } held)
         {
-            return false;
+            return null;
         }
 
-        FireCooldown = Weapon.FireDelay;
-        HeldWeapon.UseShot();
-        return true;
+        FireCooldown = held.Weapon.FireDelay;
+        held.UseShot();
+        return held.Weapon;
     }
 
     private bool IsOnGround(Terrain terrain) =>

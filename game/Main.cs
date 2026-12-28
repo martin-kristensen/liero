@@ -13,8 +13,8 @@ public partial class Main : Node3D
 {
     private static readonly (string Name, Color Color, string Keys)[] Players =
     [
-        ("Green", new Color(0.48f, 0.85f, 0.3f), "A/D run   W/S aim   Space jump   F fire   G weapon   H rope   Shift+W/S climb"),
-        ("Blue", new Color(0.3f, 0.6f, 1f), "Arrows run, aim   Enter jump   . fire   , weapon   M rope   N+Up/Down climb"),
+        ("Green", new Color(0.48f, 0.85f, 0.3f), "A/D run   W/S aim   Space jump, rope   F fire   G weapon   Shift+W/S climb"),
+        ("Blue", new Color(0.3f, 0.6f, 1f), "Arrows run, aim   Enter jump, rope   . fire   , weapon   N+Up/Down climb"),
     ];
 
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];

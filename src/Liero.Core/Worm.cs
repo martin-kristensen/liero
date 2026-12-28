@@ -165,14 +165,20 @@ public sealed class Worm(Vector position)
     /// <summary>The aim as a full circle angle, which also depends on the way the worm faces.</summary>
     private int AimAngle => FacesRight ? Aim : 1800 - Aim;
 
-    /// <summary>The rope button throws a new rope, the jump button lets go.</summary>
+    /// <summary>
+    /// Jumping in the air throws a rope, and jumping again lets go of it. The rope button always
+    /// throws a new one.
+    /// </summary>
     private void UseRope(PlayerInput pressed, Terrain terrain)
     {
-        if (pressed.HasFlag(PlayerInput.Rope))
+        var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
+        var jumpedInAir = jumpPressed && Rope == null && !IsOnGround(terrain);
+
+        if (pressed.HasFlag(PlayerInput.Rope) || jumpedInAir)
         {
             Rope = new Rope(Center, Vector.FromAngle(AimAngle, Rope.ThrowSpeed));
         }
-        else if (pressed.HasFlag(PlayerInput.Jump))
+        else if (jumpPressed)
         {
             Rope = null;
         }

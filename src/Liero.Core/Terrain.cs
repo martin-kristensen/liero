@@ -13,6 +13,9 @@ public sealed class Terrain
     /// <summary>The map is drawn in square chunks, so a blast only redraws the chunks it touched.</summary>
     public const int ChunkSize = 25;
 
+    /// <summary>Loose pieces of dirt with fewer cells than this disappear. A worm covers 60 cells.</summary>
+    public const int MinLoosePiece = 60;
+
     private readonly Cell[] _cells;
     private readonly int[] _chunkRevisions;
 
@@ -78,7 +81,7 @@ public sealed class Terrain
     /// <summary>Goes up each time the look of the chunk may have changed.</summary>
     public int ChunkRevision(int chunkX, int chunkY) => _chunkRevisions[chunkY * ChunksWide + chunkX];
 
-    /// <summary>Removes the dirt in a circle. Rock survives.</summary>
+    /// <summary>Removes the dirt in a circle, and small pieces it cuts loose. Rock survives.</summary>
     public void Blast(int centerX, int centerY, int radius)
     {
         foreach (var (x, y) in Circle(centerX, centerY, radius))
@@ -86,6 +89,28 @@ public sealed class Terrain
             if (this[x, y] == Cell.Dirt)
             {
                 this[x, y] = Cell.Air;
+            }
+        }
+
+        RemoveLoosePieces(centerX, centerY, radius);
+    }
+
+    /// <summary>
+    /// Removes small pieces of dirt that no longer touch any other ground. Only looks around the
+    /// circle that was just dug, since nothing else can have come loose.
+    /// </summary>
+    internal void RemoveLoosePieces(int centerX, int centerY, int radius)
+    {
+        var attached = new HashSet<(int X, int Y)>();
+
+        for (var y = centerY - radius - 1; y <= centerY + radius + 1; y++)
+        {
+            for (var x = centerX - radius - 1; x <= centerX + radius + 1; x++)
+            {
+                if (this[x, y] == Cell.Dirt && !attached.Contains((x, y)))
+                {
+                    RemoveIfLoose(x, y, attached);
+                }
             }
         }
     }
@@ -111,6 +136,44 @@ public sealed class Terrain
                     yield return (centerX + dx, centerY + dy);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Spreads out from one cell to find the piece it belongs to. Stops as soon as the piece turns
+    /// out to be big enough or fastened to rock, and remembers those cells as attached.
+    /// </summary>
+    private void RemoveIfLoose(int startX, int startY, HashSet<(int X, int Y)> attached)
+    {
+        var piece = new HashSet<(int X, int Y)> { (startX, startY) };
+        var toVisit = new Queue<(int X, int Y)>(piece);
+
+        while (toVisit.TryDequeue(out var cell))
+        {
+            (int X, int Y)[] neighbours =
+                [(cell.X - 1, cell.Y), (cell.X + 1, cell.Y), (cell.X, cell.Y - 1), (cell.X, cell.Y + 1)];
+
+            foreach (var next in neighbours)
+            {
+                var ground = this[next.X, next.Y];
+                if (ground == Cell.Air || !piece.Add(next))
+                {
+                    continue;
+                }
+
+                if (ground == Cell.Rock || attached.Contains(next) || piece.Count >= MinLoosePiece)
+                {
+                    attached.UnionWith(piece);
+                    return;
+                }
+
+                toVisit.Enqueue(next);
+            }
+        }
+
+        foreach (var (x, y) in piece)
+        {
+            this[x, y] = Cell.Air;
         }
     }
 

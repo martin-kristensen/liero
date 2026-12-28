@@ -268,6 +268,7 @@ public sealed class World
     private Vector DigSpawnCave(int x, int y)
     {
         Terrain.Fill(x, y, SpawnRadius, Cell.Air);
+        Terrain.RemoveLoosePieces(x, y, SpawnRadius);
         return ToPosition(x, y);
     }
 

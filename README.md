@@ -10,20 +10,23 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 | --- | --- | --- | --- |
 | Run | A / D | Left / Right | Left stick or D-pad |
 | Aim | W / S | Up / Down | Left stick or D-pad |
-| Jump | Space | Enter | A |
+| Jump, then rope in the air | Space | Enter | A |
 | Fire | F | . (period) | X |
-| Throw rope | H | M | B |
+| Throw rope directly | H | M | B |
 | Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
 
 The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
 
-The rope flies where you aim and holds you, but does not pull you in. Hold the climb
-button and press up or down to climb. Jump lets go, and throwing again moves the hook.
+Press jump in the air to throw the rope, and again to let go. It flies where you aim and holds you, but does not pull you in. Hold the climb
+button and press up or down to climb. The rope
+button throws a new rope at any time, also while you hang.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Select the Main node in
 `main.tscn` to change the number of kills.
+
+Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. Crates with
 other weapons drop in open spots around the map. Touch one to take the weapon, and keep it until you die.

@@ -74,6 +74,31 @@ public class RopeTests
     }
 
     [Fact]
+    public void Jump_jumps_on_the_ground_throws_in_the_air_and_then_lets_go()
+    {
+        var world = CreateWorld();
+        var worm = world.Worms[0];
+        Run(world, PlayerInput.AimUp, 60);
+
+        // Holding the button is one press, so it only jumps.
+        Run(world, PlayerInput.Jump, 10);
+        Assert.True(worm.Position.Y < FloorY * Units.PerCell);
+        Assert.Null(worm.Rope);
+
+        Run(world, PlayerInput.None, 1);
+        Run(world, PlayerInput.Jump, 1);
+        Assert.NotNull(worm.Rope);
+
+        // It catches the ceiling and keeps the worm from falling back to the floor.
+        Run(world, PlayerInput.None, 200);
+        Assert.True(worm.Rope!.IsAttached);
+        Assert.True(worm.Position.Y < FloorY * Units.PerCell);
+
+        Run(world, PlayerInput.Jump, 1);
+        Assert.Null(worm.Rope);
+    }
+
+    [Fact]
     public void Breaks_loose_when_the_ground_around_the_hook_is_blasted_away()
     {
         var world = HangingWorld();

@@ -60,6 +60,12 @@ into sound, flying dirt, flashes and shake. Change volumes in `sounds.tscn`, and
 Effects node in `main.tscn`. The sound files are made by `tools/make_sounds.py`,
 except the recordings listed in `game/sounds/CREDITS.md`.
 
+## The worm
+
+`worm.tscn` holds the worm's body and its guns, built from simple shapes. `game/WormModel.cs` makes the body wiggle,
+stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
+looks never change how the game plays.
+
 ## Rules that keep online play possible
 
 The same seed and the same inputs must always give the same game, on every computer. In `Liero.Core`:
@@ -71,6 +77,6 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-- More weapons, smoother terrain and real worm models.
+- More weapons and smoother terrain.
 - More voices to choose from, with their own recordings. Today every voice is the same one at another pitch
   (`game/Voice.cs`).

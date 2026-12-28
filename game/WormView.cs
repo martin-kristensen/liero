@@ -16,6 +16,8 @@ public partial class WormView : Node3D
     private const float NameShownSeconds = 1f;
     private const float NameFadeSeconds = 0.5f;
 
+    private WormModel _model = null!;
+    private GunView _guns = null!;
     private Node3D _aimPivot = null!;
     private Node3D _healthBar = null!;
     private MeshInstance3D _ammoBar = null!;
@@ -29,6 +31,8 @@ public partial class WormView : Node3D
 
     public override void _Ready()
     {
+        _model = GetNode<WormModel>("Model");
+        _guns = GetNode<GunView>("AimPivot/Guns");
         _aimPivot = GetNode<Node3D>("AimPivot");
         _healthBar = GetNode<Node3D>("HealthBar");
         _ammoBar = GetNode<MeshInstance3D>("AmmoBar");
@@ -37,8 +41,7 @@ public partial class WormView : Node3D
         _hook = GetNode<Node3D>("Hook");
     }
 
-    public void SetColor(Color color) =>
-        GetNode<MeshInstance3D>("Body").MaterialOverride = new StandardMaterial3D { AlbedoColor = color };
+    public void SetColor(Color color) => _model.SetColor(color);
 
     public void ShowWorm(Worm worm)
     {
@@ -49,7 +52,14 @@ public partial class WormView : Node3D
             return;
         }
 
+        if (cameBack)
+        {
+            _model.Reset();
+        }
+
         Position = WorldSpace.ToGodot(worm.Position);
+        _model.ShowWorm(worm);
+        _guns.ShowWorm(worm);
 
         var degrees = worm.Aim / 10f;
         _aimPivot.RotationDegrees = new Vector3(0, 0, worm.FacesRight ? degrees : 180 - degrees);

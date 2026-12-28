@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Liero.Core;
+
+namespace Liero.Game;
+
+/// <summary>
+/// The worm's body. The segments wiggle when it runs, stretch when it jumps and squash when it lands.
+/// This is only for show: the rules always see the worm as the same box.
+/// </summary>
+public partial class WormModel : Node3D
+{
+    // Turned a little towards the camera, so both eyes can be seen.
+    private const float RightAngle = -0.6f;
+    private const float LeftAngle = -Mathf.Pi - RightAngle;
+    private const float TurnSpeed = 0.25f;
+
+    private const float RunSpeed = 1000f;
+    private const float FallSpeed = 3000f;
+    private const float WiggleHeight = 0.05f;
+    private const float RunLean = 0.2f;
+    private const int BlinkEveryTicks = 200;
+    private const int BlinkTicks = 8;
+
+    private readonly StandardMaterial3D _skin = new() { Roughness = 0.55f, EmissionEnabled = true };
+
+    private Node3D[] _segments = null!;
+    private Vector3[] _restingPlaces = null!;
+    private Node3D _head = null!;
+    private Node3D _eyes = null!;
+
+    private int _ticks;
+    private float _wigglePhase;
+    private float _stretch;
+    private float _stretchSpeed;
+    private float _hurtGlow;
+    private float _previousFall;
+    private int _previousHealth;
+
+    public override void _Ready()
+    {
+        _head = GetNode<Node3D>("Head");
+        _eyes = GetNode<Node3D>("Head/Eyes");
+        _segments = GetChildren().Cast<Node3D>().ToArray();
+        _restingPlaces = _segments.Select(segment => segment.Position).ToArray();
+        foreach (var skin in SkinParts())
+        {
+            skin.MaterialOverride = _skin;
+        }
+
+        Reset();
+    }
+
+    public void SetColor(Color color) => _skin.AlbedoColor = color;
+
+    /// <summary>Forgets all movement, for a worm that appears in a new place.</summary>
+    public void Reset()
+    {
+        _stretch = 1;
+        _stretchSpeed = 0;
+        _hurtGlow = 0;
+        _previousFall = 0;
+        _previousHealth = Worm.MaxHealth;
+    }
+
+    public void ShowWorm(Worm worm)
+    {
+        _ticks++;
+        var run = Mathf.Clamp(Mathf.Abs(worm.Velocity.X) / RunSpeed, 0, 1);
+
+        Turn(worm, run);
+        Wiggle(run);
+        Stretch(worm.Velocity.Y / FallSpeed);
+        GlowWhenHurt(worm.Health);
+
+        _head.Rotation = new Vector3(0, 0, Mathf.DegToRad(worm.Aim / 10f) * 0.4f);
+        _eyes.Scale = new Vector3(1, _ticks % BlinkEveryTicks < BlinkTicks ? 0.1f : 1, 1);
+    }
+
+    private void Turn(Worm worm, float run)
+    {
+        var angle = Mathf.Lerp(Rotation.Y, worm.FacesRight ? RightAngle : LeftAngle, TurnSpeed);
+        Rotation = new Vector3(0, angle, -RunLean * run);
+    }
+
+    /// <summary>A wave that travels through the body from the tail to the head.</summary>
+    private void Wiggle(float run)
+    {
+        _wigglePhase += 0.1f + 0.4f * run;
+        for (var i = 0; i < _segments.Length; i++)
+        {
+            var height = WiggleHeight * (0.15f + 0.85f * run);
+            var wave = Mathf.Max(0, Mathf.Sin(_wigglePhase - i));
+            _segments[i].Position = _restingPlaces[i] + new Vector3(0, wave * height, 0);
+        }
+    }
+
+    /// <summary>Behaves like a spring, so the worm bounces a little after a jump or a landing.</summary>
+    private void Stretch(float fall)
+    {
+        var landed = _previousFall > 0.2f && fall <= 0;
+        if (landed)
+        {
+            _stretchSpeed -= 0.25f * _previousFall;
+        }
+
+        var wanted = 1 + 0.25f * Mathf.Min(Mathf.Abs(fall), 1);
+        _stretchSpeed = (_stretchSpeed + (wanted - _stretch) * 0.2f) * 0.75f;
+        _stretch = Mathf.Clamp(_stretch + _stretchSpeed, 0.6f, 1.3f);
+        _previousFall = fall;
+
+        // Thinner when longer, so the worm always looks like the same amount of worm.
+        var thickness = 1 / Mathf.Sqrt(_stretch);
+        Scale = new Vector3(thickness, _stretch, thickness);
+    }
+
+    private void GlowWhenHurt(int health)
+    {
+        _hurtGlow = health < _previousHealth ? 1 : _hurtGlow * 0.85f;
+        _previousHealth = health;
+        _skin.Emission = new Color(_hurtGlow, _hurtGlow * 0.6f, _hurtGlow * 0.6f);
+    }
+
+    private IEnumerable<MeshInstance3D> SkinParts() =>
+        _segments.OfType<MeshInstance3D>().Append(GetNode<MeshInstance3D>("Head/Skin"));
+}

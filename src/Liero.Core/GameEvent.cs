@@ -28,10 +28,12 @@ public enum GameEventKind
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, attempts to fire, explosions, bounces and pickups.</param>
 /// <param name="Worm">The worm it happened to, for jumps, wounds, healing and deaths.</param>
-/// <param name="Amount">Cells of dirt removed by an explosion or by digging, or health lost or won back by a worm.</param>
+/// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, or health lost or won back by a worm.</param>
+/// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>
 public readonly record struct GameEvent(
     GameEventKind Kind,
     Vector Position,
     Weapon? Weapon = null,
     Worm? Worm = null,
-    int Amount = 0);
+    int Amount = 0,
+    Vector? BeamEnd = null);

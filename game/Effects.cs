@@ -4,12 +4,16 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>Shows flying dirt, blood, explosion flashes and screen shake for each game event.</summary>
+/// <summary>Shows flying dirt, blood, explosion flashes, beams and screen shake for each game event.</summary>
 public partial class Effects : Node3D
 {
     private const int MaxDebris = 80;
     private const float FlashSeconds = 0.2f;
     private const float ShakeSeconds = 0.35f;
+    private const float BeamSeconds = 0.45f;
+
+    /// <summary>How far in front of the worm a beam starts, so it comes out of the gun.</summary>
+    private const float GunLength = 0.9f;
 
     private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
     private static readonly Color BloodColor = new(0.8f, 0.08f, 0.08f);
@@ -21,6 +25,8 @@ public partial class Effects : Node3D
 
     [Export] public PackedScene FlashScene { get; set; } = null!;
 
+    [Export] public PackedScene BeamScene { get; set; } = null!;
+
     [Export] public Camera3D Camera { get; set; } = null!;
 
     /// <summary>How far the screen moves in a big blast, as a part of its height. Set to 0 to turn it off.</summary>
@@ -30,6 +36,12 @@ public partial class Effects : Node3D
     {
         switch (gameEvent.Kind)
         {
+            case GameEventKind.ShotFired when gameEvent.BeamEnd is { } end:
+                AddBeam(gameEvent.Position, end);
+                AddDebris(end, DirtColor, gameEvent.Amount / 6);
+                _shake = Mathf.Max(_shake, 0.6f);
+                break;
+
             case GameEventKind.Exploded:
                 // Hitting rock removes nothing, so then no dirt flies.
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 6);
@@ -95,6 +107,27 @@ public partial class Effects : Node3D
         tween.TweenProperty(flash, "scale", Vector3.One * radius, FlashSeconds);
         tween.TweenProperty(flash, "transparency", 1f, FlashSeconds);
         tween.Chain().TweenCallback(Callable.From(flash.QueueFree));
+    }
+
+    /// <summary>A bright line that gets thinner until it is gone.</summary>
+    private void AddBeam(Vector start, Vector end)
+    {
+        var line = WorldSpace.ToGodot(end) - WorldSpace.ToGodot(start);
+        var length = line.Length() - GunLength;
+        if (length <= 0)
+        {
+            return;
+        }
+
+        var beam = BeamScene.Instantiate<Node3D>();
+        AddAt(beam, end);
+        beam.Position -= line.Normalized() * length / 2;
+        beam.Rotation = new Vector3(0, 0, Mathf.Atan2(line.Y, line.X));
+        beam.Scale = new Vector3(length, 1, 1);
+
+        var tween = beam.CreateTween();
+        tween.TweenProperty(beam, "scale", new Vector3(length, 0.01f, 0.01f), BeamSeconds);
+        tween.TweenCallback(Callable.From(beam.QueueFree));
     }
 
     private void AddAt(Node3D node, Vector position)

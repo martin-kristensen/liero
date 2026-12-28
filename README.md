@@ -62,6 +62,9 @@ worms and explode after two seconds. A mine sticks where it lands, arms itself a
 to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
 The cluster grenade launcher fires a shell that explodes on impact and throws five small grenades in all directions. It
 takes five seconds to reload.
+The rail gun fires a beam that hits at once, straight across the map. It drills a thin tunnel through up to 80 cells of
+dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm with 5 health. It takes three seconds to
+reload.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
 Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows

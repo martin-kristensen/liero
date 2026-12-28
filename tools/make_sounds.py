@@ -278,3 +278,13 @@ thoonk = mix(
 )
 click = mix((0.5, fade(noise(0.03, 7000, 3000), 6)), (0.4, fade(sweep(0.03, 2100, 1500), 6)))
 save("cluster_launch", mix((1.0, crunch(thoonk, 2)), (0.3, later(0.32, click)), (0.3, later(0.4, click))))
+
+# A crack of electricity with a thump under it, and a hum that slides down as the rail gun loses its charge.
+crack = crunch(fade(thin(noise(0.12, 15000, 5000), 1200), 6), 3)
+hum = [a * (0.6 + 0.4 * b) for a, b in zip(sweep(0.7, 1500, 130, square), sweep(0.7, 90, 45), strict=True)]
+save("shot_rail", mix(
+    (1.0, crack),
+    (0.9, fade(sweep(0.25, 170, 45), 5)),
+    (0.45, fade(soften(hum, 3500), 5)),
+    (0.25, fade(sweep(0.5, 5200, 700), 6)),
+))

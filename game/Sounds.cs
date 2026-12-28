@@ -83,6 +83,7 @@ public partial class Sounds : Node
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Grenade => "GrenadeThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Mine => "MineDrop",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.ClusterLauncher => "ClusterLaunch",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.RailGun => "ShotRail",
         GameEventKind.ShotFired => "ShotLight",
         GameEventKind.TriedToFire => "EmptyClick",
         GameEventKind.Exploded when gameEvent.Weapon is { BlastDamage: > 0 } => "Explosion",

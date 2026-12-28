@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
 [ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://beam.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
 [ext_resource type="Script" path="res://BackWall.cs" id="12"]
@@ -54,6 +55,7 @@ environment = SubResource("env")
 script = ExtResource("7")
 DebrisScene = ExtResource("8")
 FlashScene = ExtResource("9")
+BeamScene = ExtResource("16")
 Camera = NodePath("../Camera3D")
 
 [node name="Sounds" parent="." instance=ExtResource("10")]

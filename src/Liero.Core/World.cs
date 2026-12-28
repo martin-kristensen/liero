@@ -20,6 +20,9 @@ public sealed class World
     private const int HealthCrateDelay = 15 * TicksPerSecond;
     private const int CratePlacesToTry = 50;
 
+    /// <summary>How close to a mine a beam must pass to set it off.</summary>
+    private const int BeamReachToMines = 3 * Units.PerCell;
+
     /// <summary>In tenths of a degree.</summary>
     private const int FullCircle = 3600;
 
@@ -125,10 +128,24 @@ public sealed class World
             return;
         }
 
+        // Everyone moves before anyone fires, so two worms that fire beams at once can hit each other.
+        var shots = new List<(Worm Worm, Weapon Weapon)>();
         for (var player = 0; player < _worms.Count; player++)
         {
             var worm = _worms[player];
             if (worm.Step(inputs[player], Terrain, _events) is { } weapon)
+            {
+                shots.Add((worm, weapon));
+            }
+        }
+
+        foreach (var (worm, weapon) in shots)
+        {
+            if (weapon.BeamDepth > 0)
+            {
+                FireBeam(worm, weapon);
+            }
+            else
             {
                 Fire(worm, weapon);
             }
@@ -197,6 +214,38 @@ public sealed class World
         }
     }
 
+    private void FireBeam(Worm owner, Weapon weapon)
+    {
+        var path = Beam.Trace(Terrain, owner, weapon.BeamDepth);
+
+        // Find all the ground first, since each hole also removes a bit of what comes next.
+        var removed = 0;
+        foreach (var point in path.Where(IsInGround).ToList())
+        {
+            removed += Terrain.Blast(Units.ToCell(point.X), Units.ToCell(point.Y), weapon.BlastRadius);
+        }
+
+        _events.Add(new GameEvent(GameEventKind.ShotFired, owner.Center, weapon, Amount: removed, BeamEnd: path[^1]));
+
+        foreach (var mine in _projectiles.Where(projectile => projectile.Weapon.TriggerRadius > 0))
+        {
+            if (path.Any(point => point.DistanceTo(mine.Position) <= BeamReachToMines))
+            {
+                mine.SetOff();
+            }
+        }
+
+        foreach (var worm in _worms.Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
+        {
+            Hurt(worm, weapon.HitDamage, weapon, owner);
+        }
+
+        EndRoundIfWon(owner);
+    }
+
+    private bool IsInGround(Vector position) =>
+        Terrain.IsSolid(Units.ToCell(position.X), Units.ToCell(position.Y));
+
     private void Launch(Worm owner, Weapon weapon, Vector position, Vector velocity)
     {
         var fuse = weapon.Fuse + (weapon.FuseSpread > 0 ? _random.Next(0, weapon.FuseSpread + 1) : 0);
@@ -227,7 +276,8 @@ public sealed class World
         SetOffMines(projectile);
         ThrowCluster(projectile);
 
-        foreach (var worm in _worms)
+        // The owner last, so killing both worms at once gives the same kills no matter who fired.
+        foreach (var worm in _worms.OrderBy(worm => worm == projectile.Owner))
         {
             if (!worm.IsAlive)
             {
@@ -240,18 +290,28 @@ public sealed class World
                 continue;
             }
 
-            worm.TakeDamage(damage);
-            _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, projectile.Weapon, worm, damage));
-            if (!worm.IsAlive)
-            {
-                _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm));
-                projectile.Owner.Kills += worm == projectile.Owner ? -1 : 1;
-            }
+            Hurt(worm, damage, projectile.Weapon, projectile.Owner);
         }
 
-        if (Winner == null && projectile.Owner.Kills >= _killsToWin)
+        EndRoundIfWon(projectile.Owner);
+    }
+
+    private void Hurt(Worm worm, int damage, Weapon weapon, Worm attacker)
+    {
+        worm.TakeDamage(damage);
+        _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, weapon, worm, damage));
+        if (!worm.IsAlive)
         {
-            Winner = projectile.Owner;
+            _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm));
+            attacker.Kills = worm == attacker ? Math.Max(0, attacker.Kills - 1) : attacker.Kills + 1;
+        }
+    }
+
+    private void EndRoundIfWon(Worm worm)
+    {
+        if (Winner == null && worm.Kills >= _killsToWin)
+        {
+            Winner = worm;
             _events.Add(new GameEvent(GameEventKind.RoundWon, Winner.Center));
         }
     }

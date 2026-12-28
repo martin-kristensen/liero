@@ -131,11 +131,28 @@ public sealed record Weapon
         Cooldown = 300,
     };
 
+    /// <summary>
+    /// A beam that hits at once, however far away. It drills a thin tunnel through dirt and goes through worms, but
+    /// rock stops it.
+    /// </summary>
+    public static readonly Weapon RailGun = new()
+    {
+        Name = "Rail gun",
+        FireDelay = 1,
+        Speed = 0,
+        Gravity = 0,
+        BeamDepth = 80,
+        BlastRadius = 1,
+        HitDamage = 95,
+        MagazineSize = 1,
+        Cooldown = 180,
+    };
+
     /// <summary>Every weapon a worm can carry.</summary>
-    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher];
+    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
-    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher];
+    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun];
 
     /// <summary>What a worm carries when it starts, unless the world is told otherwise.</summary>
     public static readonly ImmutableArray<Weapon> AtStart = [MachineGun];
@@ -175,6 +192,12 @@ public sealed record Weapon
 
     /// <summary>How many of them it throws.</summary>
     public int ClusterSize { get; init; }
+
+    /// <summary>
+    /// How many cells of dirt its beam can go through in total, or 0 if it does not fire a beam. A beam hits
+    /// everything on its way at once, so it has no speed.
+    /// </summary>
+    public int BeamDepth { get; init; }
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }

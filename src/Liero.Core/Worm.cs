@@ -70,7 +70,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     /// <summary>Ticks left until a dead worm comes back.</summary>
     public int RespawnCountdown { get; private set; }
 
-    /// <summary>Worms this player has killed, minus the times it killed itself.</summary>
+    /// <summary>Worms this player has killed, minus the times it killed itself. Never below zero.</summary>
     public int Kills { get; internal set; }
 
     public Vector Center => Position with { Y = Position.Y - Height / 2 };

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.25, 0.7, 1, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="core_material"]
+shading_mode = 0
+albedo_color = Color(0.9, 0.98, 1, 1)
+
+[sub_resource type="BoxMesh" id="glow_mesh"]
+material = SubResource("glow_material")
+size = Vector3(1, 0.26, 0.26)
+
+[sub_resource type="BoxMesh" id="core_mesh"]
+material = SubResource("core_material")
+size = Vector3(1, 0.09, 0.09)
+
+[node name="Beam" type="Node3D"]
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("glow_mesh")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("core_mesh")

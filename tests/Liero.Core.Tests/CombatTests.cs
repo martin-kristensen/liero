@@ -48,10 +48,13 @@ public class CombatTests
         Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
     }
 
-    [Fact]
-    public void Killing_yourself_costs_a_point()
+    [Theory]
+    [InlineData(3, 2)]
+    [InlineData(0, 0)]
+    public void Killing_yourself_costs_a_point_if_you_have_one(int killsBefore, int killsAfter)
     {
         var world = TwoWormsOnRock();
+        world.Worms[0].Kills = killsBefore;
         Run(world, PlayerInput.AimDown, 60);
 
         for (var tick = 0; tick < 200 && world.Worms[0].IsAlive; tick++)
@@ -60,8 +63,32 @@ public class CombatTests
         }
 
         Assert.False(world.Worms[0].IsAlive);
-        Assert.Equal(-1, world.Worms[0].Kills);
+        Assert.Equal(killsAfter, world.Worms[0].Kills);
         Assert.Equal(0, world.Worms[1].Kills);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Killing_both_worms_at_once_gives_no_kills_no_matter_who_fired(int shooter)
+    {
+        // A blast so wide that it reaches both worms.
+        var world = new World(
+            TestMaps.RockFloor(width: 60, height: 100, floorY: 80),
+            playerCount: 2,
+            startingWeapons: [Weapon.Bazooka with { BlastRadius = 200, BlastDamage = 1000 }],
+            healthPerCrate: 0);
+        Run(world, PlayerInput.None, 120);
+
+        for (var tick = 0; tick < 100 && world.Worms[0].IsAlive; tick++)
+        {
+            world.Step(
+                shooter == 0 ? PlayerInput.Fire : PlayerInput.None,
+                shooter == 1 ? PlayerInput.Fire : PlayerInput.None);
+        }
+
+        Assert.All(world.Worms, worm => Assert.False(worm.IsAlive));
+        Assert.All(world.Worms, worm => Assert.Equal(0, worm.Kills));
     }
 
     [Fact]

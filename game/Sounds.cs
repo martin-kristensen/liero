@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Liero.Core;
 
@@ -56,11 +57,13 @@ public partial class Sounds : Node
         _voices[(player, "Hurt")].Play();
     }
 
-    /// <param name="player">The player whose worm it happened to, or null when it is not about a worm's voice.</param>
+    /// <param name="player">The player whose worm it happened to, or null when it is not about a worm.</param>
     public void Play(GameEvent gameEvent, int? player)
     {
         var sound = SoundFor(gameEvent);
-        var speaker = player is { } number ? _voices[(number, sound)] : GetNode<AudioStreamPlayer>(sound);
+        var speaker = player is { } number && VoiceSounds.Contains(sound)
+            ? _voices[(number, sound)]
+            : GetNode<AudioStreamPlayer>(sound);
 
         // Machine guns hurt many times a second, so let each grunt finish before the next one.
         if (gameEvent.Kind == GameEventKind.WormHurt && speaker.Playing)
@@ -89,6 +92,7 @@ public partial class Sounds : Node
         GameEventKind.RopeThrown => "RopeThrow",
         GameEventKind.RopeAttached => "RopeAttach",
         GameEventKind.WeaponPickedUp => "Pickup",
+        GameEventKind.HealthPickedUp => "Heal",
         GameEventKind.WormHurt => "Hurt",
         GameEventKind.WormDied => "Death",
         GameEventKind.WormRespawned => "Respawn",

@@ -70,7 +70,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.1)
 cast_shadow = 0
 mesh = SubResource("ammo_mesh")
 
-[node name="WeaponName" type="Label3D" parent="."]
+[node name="Text" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.1)
 modulate = Color(1, 1, 1, 0)
 outline_modulate = Color(0, 0, 0, 0)

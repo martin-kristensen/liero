@@ -26,8 +26,8 @@ button throws a new rope at any time, also while you hang.
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
-The main screen has three pages with settings. Game settings: how many kills it takes to win, and what the players
-start with. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
+The main screen has three pages with settings. Game settings: how many kills it takes to win, what the players
+start with, and health crates. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
@@ -36,7 +36,11 @@ Dig where you aim, through dirt but not rock. Without a weapon, the fire button 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
 the map. Touch one to take the weapon, and keep it until you die. If worms start with nothing, three crates are
-there from the beginning.
+there from the beginning, and if they start with all weapons, there are no weapon crates.
+
+A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu, where you can also
+turn them off. There is never more than one on the map, and the next
+comes 15 seconds after the last was taken. Worms with full health leave it alone.
 
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
 and then cools down for one second. The shotgun is strong up close and weak far away.

@@ -98,11 +98,11 @@ public class DigTests
     }
 
     [Fact]
-    public void There_are_no_crates_when_no_weapons_are_chosen()
+    public void There_are_no_weapon_crates_when_no_weapons_are_chosen()
     {
         var world = new World(seed: 1, playerCount: 1, startingWeapons: [], crateWeapons: []);
         Run(world, PlayerInput.None, 1000);
-        Assert.Empty(world.Crates);
+        Assert.DoesNotContain(world.Crates, crate => crate.Weapon != null);
     }
 
     /// <summary>One worm in its small cave, with ground everywhere around it.</summary>

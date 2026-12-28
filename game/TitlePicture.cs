@@ -16,7 +16,8 @@ public partial class TitlePicture : SubViewportContainer
         new Terrain(120, 60, Cell.Rock),
         GameSettings.Players.Length,
         startingWeapons: [Weapon.Bazooka],
-        crateWeapons: []);
+        crateWeapons: [],
+        healthPerCrate: 0);
 
     public override void _Ready()
     {

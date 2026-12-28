@@ -145,6 +145,14 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
     }
 
+    /// <summary>Gives health back, but never above the maximum. Returns how much it became.</summary>
+    internal int Heal(int amount)
+    {
+        var healed = Math.Min(amount, MaxHealth - Health);
+        Health += healed;
+        return healed;
+    }
+
     internal void Respawn(Vector position)
     {
         Position = position;

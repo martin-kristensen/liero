@@ -19,6 +19,9 @@ public static class GameSettings
 {
     public const int MostKillsToWin = 50;
 
+    public const int LeastHealthPerCrate = 25;
+    public const int MostHealthPerCrate = Worm.MaxHealth;
+
     private const string File = "user://settings.cfg";
     private const string GameSection = "game";
 
@@ -35,6 +38,11 @@ public static class GameSettings
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
+    public static bool HasHealthCrates { get; set; } = true;
+
+    /// <summary>How much a health crate heals. Kept while they are turned off, for when they are turned on again.</summary>
+    public static int HealthPerCrate { get; set; } = World.DefaultHealthPerCrate;
+
     /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
     public static HashSet<Weapon> WeaponsLeftOut { get; } = [];
 
@@ -45,10 +53,8 @@ public static class GameSettings
         _ => ChosenWeapons,
     };
 
-    /// <summary>A weapon everyone always has, and that never runs out, would only waste a crate.</summary>
-    public static ImmutableArray<Weapon> CrateWeapons => StartWith == StartWith.LightMachineGun
-        ? ChosenWeapons.Remove(Weapon.MachineGun)
-        : ChosenWeapons;
+    /// <summary>Only weapons that players do not already start with.</summary>
+    public static ImmutableArray<Weapon> CrateWeapons => ChosenWeapons.RemoveRange(StartingWeapons);
 
     private static ImmutableArray<Weapon> ChosenWeapons => Weapon.All.RemoveAll(WeaponsLeftOut.Contains);
 
@@ -57,6 +63,8 @@ public static class GameSettings
         var file = new ConfigFile();
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "start_with", (int)StartWith);
+        file.SetValue(GameSection, "health_crates", HasHealthCrates);
+        file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
         {
@@ -84,6 +92,11 @@ public static class GameSettings
 
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
+        HasHealthCrates = file.GetValue(GameSection, "health_crates", HasHealthCrates).AsBool();
+        HealthPerCrate = Math.Clamp(
+            file.GetValue(GameSection, "health_per_crate", HealthPerCrate).AsInt32(),
+            LeastHealthPerCrate,
+            MostHealthPerCrate);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();
         WeaponsLeftOut.UnionWith(Weapon.All.Where(weapon => leftOut.Contains(weapon.Name)));
         for (var player = 0; player < Players.Length; player++)

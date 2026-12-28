@@ -37,17 +37,20 @@ theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 text = "Game settings"
 horizontal_alignment = 1
 
-[node name="Card" type="PanelContainer" parent="Center/Rows"]
+[node name="Cards" type="HBoxContainer" parent="Center/Rows"]
+theme_override_constants/separation = 28
+
+[node name="MatchCard" type="PanelContainer" parent="Center/Rows/Cards"]
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Rows" type="VBoxContainer" parent="Center/Rows/Card"]
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/MatchCard"]
 theme_override_constants/separation = 12
 
-[node name="KillsLabel" type="Label" parent="Center/Rows/Card/Rows"]
+[node name="KillsLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
 text = "Kills to win"
 
-[node name="KillsToWin" type="SpinBox" parent="Center/Rows/Card/Rows"]
+[node name="KillsToWin" type="SpinBox" parent="Center/Rows/Cards/MatchCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 46)
 size_flags_horizontal = 0
@@ -56,34 +59,65 @@ max_value = 50.0
 value = 10.0
 alignment = 1
 
-[node name="Space" type="Control" parent="Center/Rows/Card/Rows"]
+[node name="Space" type="Control" parent="Center/Rows/Cards/MatchCard/Rows"]
 custom_minimum_size = Vector2(0, 6)
 
-[node name="StartLabel" type="Label" parent="Center/Rows/Card/Rows"]
+[node name="StartLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
 text = "Start with"
 
-[node name="StartWith" type="VBoxContainer" parent="Center/Rows/Card/Rows"]
+[node name="StartWith" type="VBoxContainer" parent="Center/Rows/Cards/MatchCard/Rows"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="Nothing" type="Button" parent="Center/Rows/Card/Rows/StartWith"]
+[node name="Nothing" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/StartWith"]
 custom_minimum_size = Vector2(320, 46)
 toggle_mode = true
 button_group = SubResource("start_with")
 text = "Nothing, dig for crates"
 
-[node name="LightMachineGun" type="Button" parent="Center/Rows/Card/Rows/StartWith"]
+[node name="LightMachineGun" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/StartWith"]
 custom_minimum_size = Vector2(320, 46)
 toggle_mode = true
 button_group = SubResource("start_with")
 text = "Light machine gun"
 
-[node name="AllWeapons" type="Button" parent="Center/Rows/Card/Rows/StartWith"]
+[node name="AllWeapons" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/StartWith"]
 custom_minimum_size = Vector2(320, 46)
 toggle_mode = true
 button_group = SubResource("start_with")
 text = "All weapons in the game"
+
+[node name="HealthCard" type="PanelContainer" parent="Center/Rows/Cards"]
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/HealthCard"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Center/Rows/Cards/HealthCard/Rows"]
+theme_override_font_sizes/font_size = 24
+text = "Health"
+
+[node name="HealthCrates" type="CheckBox" parent="Center/Rows/Cards/HealthCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 46)
+text = "Drop health crates"
+
+[node name="HealthAmountRows" type="VBoxContainer" parent="Center/Rows/Cards/HealthCard/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="HealthAmount" type="Label" parent="Center/Rows/Cards/HealthCard/Rows/HealthAmountRows"]
+unique_name_in_owner = true
+text = "Heals 50 health"
+
+[node name="HealthPerCrate" type="HSlider" parent="Center/Rows/Cards/HealthCard/Rows/HealthAmountRows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+min_value = 25.0
+step = 5.0
+value = 50.0
 
 [node name="Back" type="Button" parent="Center/Rows"]
 unique_name_in_owner = true

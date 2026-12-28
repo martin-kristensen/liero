@@ -13,16 +13,16 @@ public partial class WormView : Node3D
         AlbedoColor = new Color(0.65f, 0.65f, 0.7f),
     };
 
-    private const float NameShownSeconds = 1f;
-    private const float NameFadeSeconds = 0.5f;
+    private const float TextShownSeconds = 1f;
+    private const float TextFadeSeconds = 0.5f;
 
     private WormModel _model = null!;
     private GunView _guns = null!;
     private Node3D _aimPivot = null!;
     private Node3D _healthBar = null!;
     private MeshInstance3D _ammoBar = null!;
-    private Label3D _weaponName = null!;
-    private Tween? _nameFade;
+    private Label3D _text = null!;
+    private Tween? _textFade;
     private CarriedWeapon? _shownWeapon;
     private Node3D _rope = null!;
     private Node3D _hook = null!;
@@ -37,7 +37,7 @@ public partial class WormView : Node3D
         _aimPivot = GetNode<Node3D>("AimPivot");
         _healthBar = GetNode<Node3D>("HealthBar");
         _ammoBar = GetNode<MeshInstance3D>("AmmoBar");
-        _weaponName = GetNode<Label3D>("WeaponName");
+        _text = GetNode<Label3D>("Text");
         _rope = GetNode<Node3D>("Rope");
         _hook = GetNode<Node3D>("Hook");
     }
@@ -78,7 +78,7 @@ public partial class WormView : Node3D
         // Not when a worm first appears or comes back, only when it switches or picks something up.
         if (worm.HeldWeapon is { } held && held != _shownWeapon && _hasBeenShown && !cameBack)
         {
-            ShowWeaponName(held.Weapon.Name);
+            ShowText(held.Weapon.Name);
         }
 
         _shownWeapon = worm.HeldWeapon;
@@ -92,22 +92,24 @@ public partial class WormView : Node3D
         }
     }
 
-    /// <summary>Shows the name above the worm for a moment, then fades it away.</summary>
-    private void ShowWeaponName(string name)
-    {
-        _nameFade?.Kill();
-        _weaponName.Text = name;
-        SetNameOpacity(1);
+    public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
-        _nameFade = CreateTween();
-        _nameFade.TweenInterval(NameShownSeconds);
-        _nameFade.TweenMethod(Callable.From<float>(SetNameOpacity), 1f, 0f, NameFadeSeconds);
+    /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>
+    private void ShowText(string text)
+    {
+        _textFade?.Kill();
+        _text.Text = text;
+        SetTextOpacity(1);
+
+        _textFade = CreateTween();
+        _textFade.TweenInterval(TextShownSeconds);
+        _textFade.TweenMethod(Callable.From<float>(SetTextOpacity), 1f, 0f, TextFadeSeconds);
     }
 
-    private void SetNameOpacity(float opacity)
+    private void SetTextOpacity(float opacity)
     {
-        _weaponName.Modulate = _weaponName.Modulate with { A = opacity };
-        _weaponName.OutlineModulate = _weaponName.OutlineModulate with { A = opacity };
+        _text.Modulate = _text.Modulate with { A = opacity };
+        _text.OutlineModulate = _text.OutlineModulate with { A = opacity };
     }
 
     /// <summary>The bar shrinks as the shots are used, then grows back while the weapon cools down.</summary>

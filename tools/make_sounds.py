@@ -264,3 +264,8 @@ for number in (1, 2, 3):
     scrape = soften(thin(noise(0.16, 2600, 1200), 350), 2600)
     scrape = [s * math.sin(math.pi * i / len(scrape)) for i, s in enumerate(scrape)]
     save(f"dig_{number}", mix((1.0, scrape), (0.35, later(0.09, gravel(pebbles=6, seconds=0.12, low=700, high=2800)))))
+
+# Two soft bells, the second one higher, so it is easy to tell from picking up a weapon.
+low_bell = mix((1.0, fade(sweep(0.4, 660, 660), 5)), (0.25, fade(sweep(0.4, 1320, 1320), 8)))
+high_bell = mix((1.0, fade(sweep(0.5, 990, 990), 5)), (0.25, fade(sweep(0.5, 1980, 1980), 8)))
+save("heal", mix((0.7, low_bell), (0.7, later(0.11, high_bell))))

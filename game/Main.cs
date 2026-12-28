@@ -35,6 +35,8 @@ public partial class Main : Node3D
 
     [Export] public PackedScene CrateScene { get; set; } = null!;
 
+    [Export] public PackedScene HealthCrateScene { get; set; } = null!;
+
     public override void _Ready()
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
@@ -50,7 +52,7 @@ public partial class Main : Node3D
         _crates = new ItemNodes<Crate>(
             this,
             crate => crate.Id,
-            _ => CrateScene,
+            crate => crate.Weapon == null ? HealthCrateScene : CrateScene,
             (crate, node) => node.Position = WorldSpace.ToGodot(crate.Position));
 
         for (var player = 0; player < Players.Length; player++)
@@ -70,7 +72,8 @@ public partial class Main : Node3D
             Players.Length,
             GameSettings.KillsToWin,
             GameSettings.StartingWeapons,
-            GameSettings.CrateWeapons);
+            GameSettings.CrateWeapons,
+            GameSettings.HasHealthCrates ? GameSettings.HealthPerCrate : 0);
 
         _projectiles.Clear();
         _crates.Clear();
@@ -93,7 +96,12 @@ public partial class Main : Node3D
         foreach (var gameEvent in _world.Events)
         {
             _effects.Show(gameEvent);
-            _sounds.Play(gameEvent, PlayerOf(gameEvent.Worm));
+            var player = PlayerOf(gameEvent.Worm);
+            _sounds.Play(gameEvent, player);
+            if (gameEvent.Kind == GameEventKind.HealthPickedUp && player is { } healed)
+            {
+                _wormViews[healed].ShowHealing(gameEvent.Amount);
+            }
         }
     }
 

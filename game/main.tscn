@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://TerrainView.cs" id="2"]
 [ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://health_crate.tscn" id="13"]
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
 [ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
@@ -22,6 +23,7 @@ ambient_light_energy = 0.5
 script = ExtResource("1")
 WormScene = ExtResource("3")
 CrateScene = ExtResource("6")
+HealthCrateScene = ExtResource("13")
 
 [node name="TerrainView" type="Node3D" parent="."]
 script = ExtResource("2")

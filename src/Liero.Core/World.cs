@@ -11,6 +11,7 @@ public sealed class World
 {
     public const int TicksPerSecond = 60;
     public const int DefaultKillsToWin = 10;
+    public const int DefaultHealthPerCrate = Worm.MaxHealth / 2;
 
     private const int SpawnRadius = 16;
     private const int SpawnMargin = 20;
@@ -18,7 +19,8 @@ public sealed class World
 
     private const int FirstCrateDelay = 5 * TicksPerSecond;
     private const int CrateDelay = 10 * TicksPerSecond;
-    private const int MaxCrates = 3;
+    private const int MaxWeaponCrates = 3;
+    private const int HealthCrateDelay = 15 * TicksPerSecond;
     private const int CratePlacesToTry = 50;
 
     private readonly List<Worm> _worms = [];
@@ -28,17 +30,20 @@ public sealed class World
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
     private readonly ImmutableArray<Weapon> _crateWeapons;
+    private readonly int _healthPerCrate;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
     private int _crateCountdown = FirstCrateDelay;
+    private int _healthCrateCountdown = HealthCrateDelay;
 
     public World(
         uint seed,
         int playerCount,
         int killsToWin = DefaultKillsToWin,
         ImmutableArray<Weapon>? startingWeapons = null,
-        ImmutableArray<Weapon>? crateWeapons = null)
-        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons)
+        ImmutableArray<Weapon>? crateWeapons = null,
+        int healthPerCrate = DefaultHealthPerCrate)
+        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons, healthPerCrate)
     {
     }
 
@@ -48,10 +53,12 @@ public sealed class World
         uint seed = 1,
         int killsToWin = DefaultKillsToWin,
         ImmutableArray<Weapon>? startingWeapons = null,
-        ImmutableArray<Weapon>? crateWeapons = null)
+        ImmutableArray<Weapon>? crateWeapons = null,
+        int healthPerCrate = DefaultHealthPerCrate)
     {
         _killsToWin = killsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
+        _healthPerCrate = healthPerCrate;
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
@@ -66,9 +73,9 @@ public sealed class World
         // Worms without weapons need something to look for right away.
         if (startingWeapons is { IsEmpty: true })
         {
-            for (var i = 0; i < MaxCrates; i++)
+            for (var i = 0; i < MaxWeaponCrates; i++)
             {
-                DropCrate();
+                DropWeaponCrate();
             }
         }
     }
@@ -116,6 +123,7 @@ public sealed class World
         MoveProjectiles();
         MoveCrates();
         DropCrates();
+        DropHealthCrates();
         RespawnWorms();
         Tick++;
     }
@@ -128,6 +136,7 @@ public sealed class World
         checksum.Add(_nextProjectileId);
         checksum.Add(_nextCrateId);
         checksum.Add(_crateCountdown);
+        checksum.Add(_healthCrateCountdown);
         checksum.Add((int)_random.State);
         checksum.Add(Winner == null ? -1 : _worms.IndexOf(Winner));
 
@@ -249,10 +258,9 @@ public sealed class World
 
             foreach (var worm in _worms)
             {
-                if (worm.IsAlive && crate.Touches(worm))
+                if (worm.IsAlive && crate.Touches(worm) && crate.IsUsefulTo(worm))
                 {
-                    worm.PickUp(crate.Weapon);
-                    _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon));
+                    Open(crate, worm);
                     _crates.RemoveAt(i);
                     break;
                 }
@@ -260,19 +268,50 @@ public sealed class World
         }
     }
 
+    private void Open(Crate crate, Worm worm)
+    {
+        if (crate.Weapon != null)
+        {
+            worm.PickUp(crate.Weapon);
+            _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon));
+        }
+        else
+        {
+            var healed = worm.Heal(_healthPerCrate);
+            _events.Add(new GameEvent(GameEventKind.HealthPickedUp, worm.Center, Worm: worm, Amount: healed));
+        }
+    }
+
     private void DropCrates()
     {
         // The clock stands still while the map is full of crates.
-        if (_crates.Count >= MaxCrates || --_crateCountdown > 0)
+        if (_crates.Count(crate => crate.Weapon != null) >= MaxWeaponCrates || --_crateCountdown > 0)
         {
             return;
         }
 
         _crateCountdown = CrateDelay;
-        DropCrate();
+        DropWeaponCrate();
     }
 
-    private void DropCrate()
+    /// <summary>
+    /// One at a time, and none if they would not heal. The clock for the next one starts when the last one is taken.
+    /// </summary>
+    private void DropHealthCrates()
+    {
+        if (_healthPerCrate == 0 || _crates.Any(crate => crate.Weapon == null) || --_healthCrateCountdown > 0)
+        {
+            return;
+        }
+
+        _healthCrateCountdown = HealthCrateDelay;
+        if (FindCratePlace() is { } position)
+        {
+            _crates.Add(new Crate(_nextCrateId++, weapon: null, position));
+        }
+    }
+
+    private void DropWeaponCrate()
     {
         if (_crateWeapons.Length > 0 && FindCratePlace() is { } position)
         {

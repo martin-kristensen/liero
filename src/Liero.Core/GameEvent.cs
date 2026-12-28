@@ -4,7 +4,7 @@ public enum GameEventKind
 {
     ShotFired,
 
-    /// <summary>A player pressed fire while the weapon was cooling down.</summary>
+    /// <summary>A player pressed or held fire while the weapon was cooling down.</summary>
     TriedToFire,
 
     Exploded,

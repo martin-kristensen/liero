@@ -63,7 +63,7 @@ to blink) and explodes when any worm comes near, also the one who placed it. Sho
 The cluster grenade launcher fires a shell that explodes on impact and throws five small grenades in all directions. It
 takes five seconds to reload.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
-fire during the wait only gives a click.
+fire during the wait only gives a click, and holding it keeps clicking.
 Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 

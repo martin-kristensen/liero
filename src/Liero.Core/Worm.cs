@@ -29,11 +29,15 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int DigReach = 4 * Units.PerCell;
     private const int DigRadius = 7;
 
+    /// <summary>Ticks between two clicks when the player holds the fire button on an empty weapon.</summary>
+    private const int ClickDelay = 12;
+
     private const int RespawnDelay = 120;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
     private PlayerInput _previousInput;
     private int _weaponIndex;
+    private int _clickCountdown;
 
     /// <summary>The middle of the worm's feet.</summary>
     public Vector Position { get; private set; } = position;
@@ -126,13 +130,18 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         var fires = input.HasFlag(PlayerInput.Fire);
         var digs = input.HasFlag(PlayerInput.Dig) || (fires && HeldWeapon == null);
         Dig(digs, terrain, events);
-        if (pressed.HasFlag(PlayerInput.Fire) && !digs && HeldWeapon is { IsReady: false } empty)
+        var fired = TryFire(fires && !digs);
+        if (fires && !digs && fired == null && HeldWeapon is { IsReady: false } empty)
         {
-            // Only when the button goes down, so holding it stays quiet.
-            events.Add(new GameEvent(GameEventKind.TriedToFire, Center, empty.Weapon));
+            Click(empty.Weapon, pressed.HasFlag(PlayerInput.Fire), events);
+        }
+        else
+        {
+            // A weapon that fires many shots in a row clicks when the next shot would have come.
+            _clickCountdown = fired is { MagazineSize: > 1 } ? fired.FireDelay : ClickDelay;
         }
 
-        return TryFire(fires && !digs);
+        return fired;
     }
 
     /// <summary>The direction and speed of a shot fired now.</summary>
@@ -428,6 +437,17 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         FireCooldown = held.Weapon.FireDelay;
         held.UseShot();
         return held.Weapon;
+    }
+
+    /// <summary>Clicks at once when the button goes down, and then again and again while it is held.</summary>
+    private void Click(Weapon weapon, bool firePressed, List<GameEvent> events)
+    {
+        _clickCountdown--;
+        if (firePressed || _clickCountdown == 0)
+        {
+            events.Add(new GameEvent(GameEventKind.TriedToFire, Center, weapon));
+            _clickCountdown = ClickDelay;
+        }
     }
 
     private bool IsOnGround(Terrain terrain) =>

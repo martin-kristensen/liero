@@ -3,18 +3,49 @@ namespace Liero.Core.Tests;
 public class TriedToFireTests
 {
     [Fact]
-    public void Each_press_while_cooling_down_is_one_attempt()
+    public void Each_press_while_cooling_down_counts_at_once()
     {
         var world = CreateWorld(Weapon.Bazooka);
         Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 1));
 
-        // Still holding the button after the shot is not a new attempt.
+        // Still holding the button right after the shot does not count yet.
         Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 10));
 
         CountAttempts(world, PlayerInput.None, 1);
         Assert.Equal(1, CountAttempts(world, PlayerInput.Fire, 10));
         CountAttempts(world, PlayerInput.None, 1);
         Assert.Equal(1, CountAttempts(world, PlayerInput.Fire, 10));
+    }
+
+    [Fact]
+    public void A_full_auto_weapon_counts_as_soon_as_it_is_empty_and_then_again_and_again()
+    {
+        var world = CreateWorld(Weapon.HeavyMachineGun);
+        while (world.Worms[0].HeldWeapon!.Ammo > 0)
+        {
+            Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 1));
+        }
+
+        // The first one comes when the next shot would have.
+        Assert.Equal(1, CountAttempts(world, PlayerInput.Fire, Weapon.HeavyMachineGun.FireDelay));
+
+        // Then five times a second, until the weapon is ready and fires again.
+        Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 11));
+        Assert.Equal(1, CountAttempts(world, PlayerInput.Fire, 1));
+        Assert.Equal(13, CountAttempts(world, PlayerInput.Fire, Weapon.HeavyMachineGun.Cooldown - 15));
+
+        Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 1));
+        Assert.Contains(world.Events, e => e.Kind == GameEventKind.ShotFired);
+    }
+
+    [Fact]
+    public void A_single_shot_weapon_waits_before_it_counts()
+    {
+        var world = CreateWorld(Weapon.Bazooka);
+        world.Step(PlayerInput.Fire);
+
+        Assert.Equal(0, CountAttempts(world, PlayerInput.Fire, 11));
+        Assert.Equal(1, CountAttempts(world, PlayerInput.Fire, 1));
     }
 
     [Fact]

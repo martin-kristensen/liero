@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://rocket.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://bullet.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
+[ext_resource type="Script" path="res://Effects.cs" id="7"]
+[ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -28,6 +32,7 @@ WormScene = ExtResource("3")
 RocketScene = ExtResource("4")
 BulletScene = ExtResource("5")
 CrateScene = ExtResource("6")
+StartWithAllWeapons = true
 
 [node name="TerrainView" type="Node3D" parent="."]
 script = ExtResource("2")
@@ -48,6 +53,14 @@ directional_shadow_max_distance = 80.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
+
+[node name="Effects" type="Node3D" parent="." node_paths=PackedStringArray("Camera")]
+script = ExtResource("7")
+DebrisScene = ExtResource("8")
+FlashScene = ExtResource("9")
+Camera = NodePath("../Camera3D")
+
+[node name="Sounds" parent="." instance=ExtResource("10")]
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

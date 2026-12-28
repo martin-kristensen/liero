@@ -26,6 +26,8 @@ public partial class Main : Node3D
     private ItemNodes<Crate> _crates = null!;
     private TerrainView _terrainView = null!;
     private Label _winMessage = null!;
+    private Effects _effects = null!;
+    private Sounds _sounds = null!;
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
@@ -37,10 +39,15 @@ public partial class Main : Node3D
 
     [Export] public int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
+    /// <summary>For testing: both players carry every weapon from the start.</summary>
+    [Export] public bool StartWithAllWeapons { get; set; }
+
     public override void _Ready()
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
         _winMessage = GetNode<Label>("Hud/WinMessage");
+        _effects = GetNode<Effects>("Effects");
+        _sounds = GetNode<Sounds>("Sounds");
         _projectiles = new ItemNodes<Projectile>(
             this,
             projectile => projectile.Id,
@@ -64,7 +71,8 @@ public partial class Main : Node3D
     {
         var seed = GD.Randi();
         GD.Print($"Map seed: {seed}");
-        _world = new World(seed, Players.Length, KillsToWin);
+        var startingWeapons = StartWithAllWeapons ? Weapon.AtStart.AddRange(Weapon.InCrates) : Weapon.AtStart;
+        _world = new World(seed, Players.Length, KillsToWin, startingWeapons);
 
         _projectiles.Clear();
         _crates.Clear();
@@ -83,6 +91,12 @@ public partial class Main : Node3D
 
         _world.Step(_controls.Select(controls => controls.Read()).ToArray());
         ShowWorld();
+
+        foreach (var gameEvent in _world.Events)
+        {
+            _effects.Show(gameEvent);
+            _sounds.Play(gameEvent);
+        }
     }
 
     private void AddPlayer(int player)

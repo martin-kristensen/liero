@@ -1,7 +1,9 @@
+using System.Collections.Immutable;
+
 namespace Liero.Core;
 
 /// <summary>A player's worm. Change the constants here to change how it feels to play.</summary>
-public sealed class Worm(Vector position)
+public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons)
 {
     public const int MaxHealth = 100;
     public const int Width = 6 * Units.PerCell;
@@ -20,7 +22,7 @@ public sealed class Worm(Vector position)
     private const int MaxStepHeight = 3;
     private const int RespawnDelay = 120;
 
-    private readonly List<CarriedWeapon> _weapons = [new(Weapon.MachineGun)];
+    private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
     private PlayerInput _previousInput;
     private int _weaponIndex;
 
@@ -72,7 +74,7 @@ public sealed class Worm(Vector position)
     }
 
     /// <summary>Moves the worm one tick. Returns true if it fires.</summary>
-    internal bool Step(PlayerInput input, Terrain terrain)
+    internal bool Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
     {
         if (!IsAlive)
         {
@@ -105,8 +107,8 @@ public sealed class Worm(Vector position)
             Aim = Math.Clamp(Aim + upOrDown * AimSpeed, -MaxAim, MaxAim);
         }
 
-        UseRope(pressed, terrain);
-        Move(direction, jumpPressed, terrain);
+        UseRope(pressed, terrain, events);
+        Move(direction, jumpPressed, terrain, events);
         return TryFire(input.HasFlag(PlayerInput.Fire));
     }
 
@@ -136,7 +138,7 @@ public sealed class Worm(Vector position)
 
         // Weapons from crates are lost when the worm dies.
         _weapons.Clear();
-        _weapons.Add(new CarriedWeapon(Weapon.MachineGun));
+        _weapons.AddRange(startingWeapons.Select(weapon => new CarriedWeapon(weapon)));
         _weaponIndex = 0;
     }
 
@@ -169,7 +171,7 @@ public sealed class Worm(Vector position)
     /// Jumping in the air throws a rope, and jumping again lets go of it. The rope button always
     /// throws a new one.
     /// </summary>
-    private void UseRope(PlayerInput pressed, Terrain terrain)
+    private void UseRope(PlayerInput pressed, Terrain terrain, List<GameEvent> events)
     {
         var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
         var jumpedInAir = jumpPressed && Rope == null && !IsOnGround(terrain);
@@ -177,21 +179,33 @@ public sealed class Worm(Vector position)
         if (pressed.HasFlag(PlayerInput.Rope) || jumpedInAir)
         {
             Rope = new Rope(Center, Vector.FromAngle(AimAngle, Rope.ThrowSpeed));
+            events.Add(new GameEvent(GameEventKind.RopeThrown, Center));
         }
         else if (jumpPressed)
         {
             Rope = null;
         }
 
+        var wasAttached = Rope?.IsAttached == true;
         if (Rope?.Step(terrain, Center) == false)
         {
             Rope = null;
         }
+
+        if (!wasAttached && Rope?.IsAttached == true)
+        {
+            events.Add(new GameEvent(GameEventKind.RopeAttached, Rope.Position));
+        }
     }
 
-    private void Move(int direction, bool jumpPressed, Terrain terrain)
+    private void Move(int direction, bool jumpPressed, Terrain terrain, List<GameEvent> events)
     {
         var onGround = IsOnGround(terrain);
+        if (onGround && jumpPressed)
+        {
+            events.Add(new GameEvent(GameEventKind.Jumped, Position));
+        }
+
         var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
         var speedX = (onGround ? RunOnGround(direction) : SteerInAir(direction)) + pull.X;

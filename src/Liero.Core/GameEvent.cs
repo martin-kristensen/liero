@@ -1,0 +1,23 @@
+namespace Liero.Core;
+
+public enum GameEventKind
+{
+    ShotFired,
+    Exploded,
+    Jumped,
+    RopeThrown,
+    RopeAttached,
+    WeaponPickedUp,
+    WormHurt,
+    WormDied,
+    WormRespawned,
+    RoundWon,
+}
+
+/// <summary>
+/// Something that happened during one tick, for sounds and effects. Events never change the game,
+/// so they are not part of the checksum.
+/// </summary>
+/// <param name="Weapon">The weapon involved, for shots, explosions and pickups.</param>
+/// <param name="Amount">Cells of dirt removed by an explosion, or health lost by a worm.</param>
+public readonly record struct GameEvent(GameEventKind Kind, Vector Position, Weapon? Weapon = null, int Amount = 0);

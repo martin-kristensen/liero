@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Sounds.cs" id="script"]
+[ext_resource type="AudioStream" path="res://sounds/shot_light.wav" id="shot_light"]
+[ext_resource type="AudioStream" path="res://sounds/shot_heavy.wav" id="shot_heavy"]
+[ext_resource type="AudioStream" path="res://sounds/rocket_launch.wav" id="rocket_launch"]
+[ext_resource type="AudioStream" path="res://sounds/explosion.wav" id="explosion"]
+[ext_resource type="AudioStream" path="res://sounds/explosion_far.wav" id="explosion_far"]
+[ext_resource type="AudioStream" path="res://sounds/explosion_huge.wav" id="explosion_huge"]
+[ext_resource type="AudioStream" path="res://sounds/dirt_hit.wav" id="dirt_hit"]
+[ext_resource type="AudioStream" path="res://sounds/dirt_hit_long.wav" id="dirt_hit_long"]
+[ext_resource type="AudioStream" path="res://sounds/rope_throw.wav" id="rope_throw"]
+[ext_resource type="AudioStream" path="res://sounds/rope_attach.wav" id="rope_attach"]
+[ext_resource type="AudioStream" path="res://sounds/pickup_1.wav" id="pickup_1"]
+[ext_resource type="AudioStream" path="res://sounds/pickup_2.wav" id="pickup_2"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_1.wav" id="hurt_1"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_2.wav" id="hurt_2"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_3.wav" id="hurt_3"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_4.wav" id="hurt_4"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_5.wav" id="hurt_5"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_6.wav" id="hurt_6"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_7.wav" id="hurt_7"]
+[ext_resource type="AudioStream" path="res://sounds/hurt_8.wav" id="hurt_8"]
+[ext_resource type="AudioStream" path="res://sounds/death.wav" id="death"]
+[ext_resource type="AudioStream" path="res://sounds/respawn.wav" id="respawn"]
+[ext_resource type="AudioStream" path="res://sounds/win.wav" id="win"]
+[ext_resource type="AudioStream" path="res://sounds/jump_1.wav" id="jump_1"]
+[ext_resource type="AudioStream" path="res://sounds/jump_2.wav" id="jump_2"]
+[ext_resource type="AudioStream" path="res://sounds/jump_3.wav" id="jump_3"]
+[ext_resource type="AudioStream" path="res://sounds/jump_4.wav" id="jump_4"]
+
+[sub_resource type="AudioStreamRandomizer" id="explosions"]
+streams_count = 3
+stream_0/stream = ExtResource("explosion")
+stream_1/stream = ExtResource("explosion_far")
+stream_2/stream = ExtResource("explosion_huge")
+
+[sub_resource type="AudioStreamRandomizer" id="dirt_hits"]
+streams_count = 2
+stream_0/stream = ExtResource("dirt_hit")
+stream_1/stream = ExtResource("dirt_hit_long")
+
+[sub_resource type="AudioStreamRandomizer" id="jumps"]
+streams_count = 4
+stream_0/stream = ExtResource("jump_1")
+stream_1/stream = ExtResource("jump_2")
+stream_2/stream = ExtResource("jump_3")
+stream_3/stream = ExtResource("jump_4")
+
+[sub_resource type="AudioStreamRandomizer" id="hurts"]
+streams_count = 8
+stream_0/stream = ExtResource("hurt_1")
+stream_1/stream = ExtResource("hurt_2")
+stream_2/stream = ExtResource("hurt_3")
+stream_3/stream = ExtResource("hurt_4")
+stream_4/stream = ExtResource("hurt_5")
+stream_5/stream = ExtResource("hurt_6")
+stream_6/stream = ExtResource("hurt_7")
+stream_7/stream = ExtResource("hurt_8")
+
+[sub_resource type="AudioStreamRandomizer" id="pickups"]
+streams_count = 2
+stream_0/stream = ExtResource("pickup_1")
+stream_1/stream = ExtResource("pickup_2")
+
+[node name="Sounds" type="Node"]
+script = ExtResource("script")
+
+[node name="ShotLight" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_light")
+volume_db = -15.0
+max_polyphony = 8
+
+[node name="ShotHeavy" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_heavy")
+volume_db = -14.0
+max_polyphony = 8
+
+[node name="RocketLaunch" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rocket_launch")
+volume_db = -10.0
+max_polyphony = 4
+
+[node name="Explosion" type="AudioStreamPlayer" parent="."]
+stream = SubResource("explosions")
+volume_db = -7.0
+max_polyphony = 4
+
+[node name="DirtHit" type="AudioStreamPlayer" parent="."]
+stream = SubResource("dirt_hits")
+volume_db = -23.0
+max_polyphony = 8
+
+[node name="Jump" type="AudioStreamPlayer" parent="."]
+stream = SubResource("jumps")
+volume_db = -16.0
+pitch_scale = 1.5
+max_polyphony = 2
+
+[node name="RopeThrow" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rope_throw")
+volume_db = -14.0
+max_polyphony = 2
+
+[node name="RopeAttach" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rope_attach")
+volume_db = -12.0
+max_polyphony = 2
+
+[node name="Pickup" type="AudioStreamPlayer" parent="."]
+stream = SubResource("pickups")
+volume_db = -8.0
+max_polyphony = 2
+
+[node name="Hurt" type="AudioStreamPlayer" parent="."]
+stream = SubResource("hurts")
+volume_db = -14.0
+pitch_scale = 1.5
+
+[node name="Death" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("death")
+volume_db = -6.0
+max_polyphony = 2
+
+[node name="Respawn" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("respawn")
+volume_db = -14.0
+max_polyphony = 2
+
+[node name="Win" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("win")
+volume_db = -8.0
+max_polyphony = 1

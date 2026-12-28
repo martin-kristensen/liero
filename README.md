@@ -30,6 +30,7 @@ Small pieces of dirt disappear when a blast cuts them off from the rest of the g
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. Crates with
 other weapons drop in open spots around the map. Touch one to take the weapon, and keep it until you die.
+For testing, Start With All Weapons on the Main node in `main.tscn` gives both players every weapon.
 
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
 and then cools down for one second. The bar above the worm shows
@@ -50,6 +51,13 @@ Run the tests with `dotnet test tests/Liero.Core.Tests`.
 
 Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.Core/Worm.cs`.
 
+## Sounds and effects
+
+The rules report what happened each tick in `World.Events`. `game/Sounds.cs` and `game/Effects.cs` turn that
+into sound, flying dirt, flashes and shake. Change volumes in `sounds.tscn`, and the screen shake on the
+Effects node in `main.tscn`. The sound files are made by `tools/make_sounds.py`,
+except the recordings listed in `game/sounds/CREDITS.md`.
+
 ## Rules that keep online play possible
 
 The same seed and the same inputs must always give the same game, on every computer. In `Liero.Core`:
@@ -61,4 +69,6 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-More weapons, sound, smoother terrain and real worm models.
+- More weapons, smoother terrain and real worm models.
+- A main menu with a "customize player" page: pick a name, a color and a voice. A voice is a set of jump, hurt
+  and death sounds, or the same set at another pitch.

@@ -74,6 +74,30 @@ public class CrateTests
     }
 
     [Fact]
+    public void Starting_weapons_can_be_chosen_and_come_back_after_dying()
+    {
+        var world = new World(seed: 1, playerCount: 1, startingWeapons: [Weapon.MachineGun, Weapon.Bazooka]);
+        var worm = world.Worms[0];
+        world.Step(PlayerInput.NextWeapon);
+        Assert.Equal(Weapon.Bazooka, worm.Weapon);
+
+        for (var tick = 0; tick < 2000 && worm.IsAlive; tick++)
+        {
+            world.Step(PlayerInput.AimDown | PlayerInput.Fire);
+        }
+
+        Assert.False(worm.IsAlive);
+        while (!worm.IsAlive)
+        {
+            world.Step(PlayerInput.None);
+        }
+
+        Assert.Equal(Weapon.MachineGun, worm.Weapon);
+        world.Step(PlayerInput.NextWeapon);
+        Assert.Equal(Weapon.Bazooka, worm.Weapon);
+    }
+
+    [Fact]
     public void There_are_never_more_than_three_crates()
     {
         // The worm stands still in its cave, so crates pile up elsewhere.

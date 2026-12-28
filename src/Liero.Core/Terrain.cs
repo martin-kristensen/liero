@@ -81,18 +81,24 @@ public sealed class Terrain
     /// <summary>Goes up each time the look of the chunk may have changed.</summary>
     public int ChunkRevision(int chunkX, int chunkY) => _chunkRevisions[chunkY * ChunksWide + chunkX];
 
-    /// <summary>Removes the dirt in a circle, and small pieces it cuts loose. Rock survives.</summary>
-    public void Blast(int centerX, int centerY, int radius)
+    /// <summary>
+    /// Removes the dirt in a circle, and small pieces it cuts loose. Rock survives. Returns the
+    /// number of cells removed from the circle.
+    /// </summary>
+    public int Blast(int centerX, int centerY, int radius)
     {
+        var removed = 0;
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
             if (this[x, y] == Cell.Dirt)
             {
                 this[x, y] = Cell.Air;
+                removed++;
             }
         }
 
         RemoveLoosePieces(centerX, centerY, radius);
+        return removed;
     }
 
     /// <summary>

@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Liero.Core;
 
 /// <summary>
@@ -22,18 +24,28 @@ public sealed class World
     private readonly List<Worm> _worms = [];
     private readonly List<Projectile> _projectiles = [];
     private readonly List<Crate> _crates = [];
+    private readonly List<GameEvent> _events = [];
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
     private int _crateCountdown = FirstCrateDelay;
 
-    public World(uint seed, int playerCount, int killsToWin = DefaultKillsToWin)
-        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin)
+    public World(
+        uint seed,
+        int playerCount,
+        int killsToWin = DefaultKillsToWin,
+        ImmutableArray<Weapon>? startingWeapons = null)
+        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons)
     {
     }
 
-    public World(Terrain terrain, int playerCount, uint seed = 1, int killsToWin = DefaultKillsToWin)
+    public World(
+        Terrain terrain,
+        int playerCount,
+        uint seed = 1,
+        int killsToWin = DefaultKillsToWin,
+        ImmutableArray<Weapon>? startingWeapons = null)
     {
         _killsToWin = killsToWin;
         _random = new SeededRandom(seed);
@@ -44,7 +56,7 @@ public sealed class World
             // Spread the worms evenly across the map, each in its own small cave.
             var x = terrain.Width * (player + 1) / (playerCount + 1);
             var y = terrain.Height / 2;
-            _worms.Add(new Worm(DigSpawnCave(x, y)));
+            _worms.Add(new Worm(DigSpawnCave(x, y), startingWeapons ?? Weapon.AtStart));
         }
     }
 
@@ -61,6 +73,9 @@ public sealed class World
 
     public IReadOnlyList<Crate> Crates => _crates;
 
+    /// <summary>What happened during the last tick, for sounds and effects.</summary>
+    public IReadOnlyList<GameEvent> Events => _events;
+
     /// <summary>Moves the game forward one tick (1/60 second), with one input per worm.
     /// Once there is a winner, the world stands still.</summary>
     public void Step(params ReadOnlySpan<PlayerInput> inputs)
@@ -70,6 +85,7 @@ public sealed class World
             throw new ArgumentException($"Expected {_worms.Count} inputs but got {inputs.Length}.", nameof(inputs));
         }
 
+        _events.Clear();
         if (Winner != null)
         {
             return;
@@ -78,12 +94,13 @@ public sealed class World
         for (var player = 0; player < _worms.Count; player++)
         {
             var worm = _worms[player];
-            if (worm.Step(inputs[player], Terrain))
+            if (worm.Step(inputs[player], Terrain, _events))
             {
                 var weapon = worm.Weapon;
                 var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
                 _projectiles.Add(new Projectile(
                     _nextProjectileId++, worm, weapon, worm.Center, worm.ShotVelocity(spread)));
+                _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
             }
         }
 
@@ -146,10 +163,11 @@ public sealed class World
 
     private void Explode(Projectile projectile)
     {
-        Terrain.Blast(
+        var removed = Terrain.Blast(
             Units.ToCell(projectile.Position.X),
             Units.ToCell(projectile.Position.Y),
             projectile.Weapon.BlastRadius);
+        _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, removed));
 
         foreach (var worm in _worms)
         {
@@ -158,16 +176,25 @@ public sealed class World
                 continue;
             }
 
-            worm.TakeDamage(projectile.DamageTo(worm));
+            var damage = projectile.DamageTo(worm);
+            if (damage == 0)
+            {
+                continue;
+            }
+
+            worm.TakeDamage(damage);
+            _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, projectile.Weapon, damage));
             if (!worm.IsAlive)
             {
+                _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center));
                 projectile.Owner.Kills += worm == projectile.Owner ? -1 : 1;
             }
         }
 
-        if (projectile.Owner.Kills >= _killsToWin)
+        if (Winner == null && projectile.Owner.Kills >= _killsToWin)
         {
-            Winner ??= projectile.Owner;
+            Winner = projectile.Owner;
+            _events.Add(new GameEvent(GameEventKind.RoundWon, Winner.Center));
         }
     }
 
@@ -183,6 +210,7 @@ public sealed class World
                 if (worm.IsAlive && crate.Touches(worm))
                 {
                     worm.PickUp(crate.Weapon);
+                    _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon));
                     _crates.RemoveAt(i);
                     break;
                 }
@@ -228,6 +256,7 @@ public sealed class World
             if (!worm.IsAlive && worm.RespawnCountdown <= 0)
             {
                 worm.Respawn(FindSpawn());
+                _events.Add(new GameEvent(GameEventKind.WormRespawned, worm.Center));
             }
         }
     }

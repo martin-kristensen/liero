@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("material")
+size = Vector3(0.16, 0.16, 0.16)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Debris" type="CPUParticles3D"]
+emitting = false
+cast_shadow = 0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+lifetime = 0.7
+mesh = SubResource("mesh")
+direction = Vector3(0, 1, 0.2)
+spread = 80.0
+gravity = Vector3(0, -22, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("shrink")

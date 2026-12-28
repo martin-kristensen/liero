@@ -1,0 +1,96 @@
+using System;
+using Godot;
+using Liero.Core;
+
+namespace Liero.Game;
+
+/// <summary>Shows flying dirt, blood, explosion flashes and screen shake for each game event.</summary>
+public partial class Effects : Node3D
+{
+    private const int MaxDebris = 80;
+    private const float FlashSeconds = 0.2f;
+    private const float ShakeSeconds = 0.35f;
+
+    private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
+    private static readonly Color BloodColor = new(0.8f, 0.08f, 0.08f);
+
+    private float _shake;
+
+    [Export] public PackedScene DebrisScene { get; set; } = null!;
+
+    [Export] public PackedScene FlashScene { get; set; } = null!;
+
+    [Export] public Camera3D Camera { get; set; } = null!;
+
+    /// <summary>How far the screen moves in a bazooka blast, in Godot units. Set to 0 to turn it off.</summary>
+    [Export] public float ShakeSize { get; set; } = 0.35f;
+
+    public void Show(GameEvent gameEvent)
+    {
+        switch (gameEvent.Kind)
+        {
+            case GameEventKind.Exploded:
+                // Hitting rock removes nothing, so then no dirt flies.
+                AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 6);
+                if (gameEvent.Weapon == Weapon.Bazooka)
+                {
+                    AddFlash(gameEvent.Position, gameEvent.Weapon.BlastRadius * WorldSpace.CellSize);
+                    _shake = 1;
+                }
+
+                break;
+
+            case GameEventKind.WormHurt:
+                AddDebris(gameEvent.Position, BloodColor, 2 + gameEvent.Amount / 3);
+                break;
+
+            case GameEventKind.WormDied:
+                AddDebris(gameEvent.Position, BloodColor, 50);
+                break;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        _shake = Mathf.Max(0, _shake - (float)delta / ShakeSeconds);
+
+        // Squared, so the shake starts hard and dies out softly.
+        var size = _shake * _shake * ShakeSize;
+        Camera.HOffset = (float)GD.RandRange(-1.0, 1.0) * size;
+        Camera.VOffset = (float)GD.RandRange(-1.0, 1.0) * size;
+    }
+
+    private void AddDebris(Vector position, Color color, int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        var debris = DebrisScene.Instantiate<CpuParticles3D>();
+        debris.Amount = Math.Min(amount, MaxDebris);
+        debris.Color = color;
+        debris.Finished += debris.QueueFree;
+        AddAt(debris, position);
+        debris.Emitting = true;
+    }
+
+    private void AddFlash(Vector position, float radius)
+    {
+        var flash = FlashScene.Instantiate<MeshInstance3D>();
+        AddAt(flash, position);
+        flash.Scale = Vector3.One * radius * 0.4f;
+
+        var tween = flash.CreateTween().SetParallel();
+        tween.TweenProperty(flash, "scale", Vector3.One * radius, FlashSeconds);
+        tween.TweenProperty(flash, "transparency", 1f, FlashSeconds);
+        tween.Chain().TweenCallback(Callable.From(flash.QueueFree));
+    }
+
+    private void AddAt(Node3D node, Vector position)
+    {
+        node.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        node.Position = WorldSpace.ToGodot(position);
+        AddChild(node);
+    }
+}

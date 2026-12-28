@@ -43,11 +43,14 @@ public sealed record Weapon
         Cooldown = 180,
     };
 
-    /// <summary>Every weapon in the game. Worms start with only the machine gun.</summary>
+    /// <summary>Every weapon in the game.</summary>
     public static readonly ImmutableArray<Weapon> All = [Bazooka, MachineGun, HeavyMachineGun];
 
     /// <summary>The weapons that can be in a crate.</summary>
     public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun];
+
+    /// <summary>What a worm carries when it starts, and when it comes back after dying.</summary>
+    public static readonly ImmutableArray<Weapon> AtStart = [MachineGun];
 
     public required string Name { get; init; }
 

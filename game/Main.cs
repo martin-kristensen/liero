@@ -20,9 +20,10 @@ public partial class Main : Node3D
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
     private readonly List<WormView> _wormViews = [];
     private readonly List<Label> _scores = [];
-    private readonly Dictionary<int, Node3D> _projectiles = [];
 
     private World _world = null!;
+    private ItemNodes<Projectile> _projectiles = null!;
+    private ItemNodes<Crate> _crates = null!;
     private TerrainView _terrainView = null!;
     private Label _winMessage = null!;
 
@@ -32,12 +33,25 @@ public partial class Main : Node3D
 
     [Export] public PackedScene BulletScene { get; set; } = null!;
 
+    [Export] public PackedScene CrateScene { get; set; } = null!;
+
     [Export] public int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
     public override void _Ready()
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
         _winMessage = GetNode<Label>("Hud/WinMessage");
+        _projectiles = new ItemNodes<Projectile>(
+            this,
+            projectile => projectile.Id,
+            projectile => projectile.Weapon == Weapon.Bazooka ? RocketScene : BulletScene,
+            PlaceProjectile);
+        _crates = new ItemNodes<Crate>(
+            this,
+            crate => crate.Id,
+            _ => CrateScene,
+            (crate, node) => node.Position = WorldSpace.ToGodot(crate.Position));
+
         for (var player = 0; player < Players.Length; player++)
         {
             AddPlayer(player);
@@ -52,13 +66,8 @@ public partial class Main : Node3D
         GD.Print($"Map seed: {seed}");
         _world = new World(seed, Players.Length, KillsToWin);
 
-        // Projectile ids start over in a new world, so drop the ones left from the last round.
-        foreach (var node in _projectiles.Values)
-        {
-            node.QueueFree();
-        }
-
         _projectiles.Clear();
+        _crates.Clear();
 
         ShowWorld();
         _wormViews.ForEach(wormView => wormView.ResetPhysicsInterpolation());
@@ -92,7 +101,8 @@ public partial class Main : Node3D
     private void ShowWorld()
     {
         _terrainView.ShowTerrain(_world.Terrain);
-        ShowProjectiles();
+        _projectiles.Show(_world.Projectiles);
+        _crates.Show(_world.Crates);
 
         for (var player = 0; player < Players.Length; player++)
         {
@@ -118,33 +128,9 @@ public partial class Main : Node3D
         }
     }
 
-    private void ShowProjectiles()
+    private static void PlaceProjectile(Projectile projectile, Node3D node)
     {
-        foreach (var projectile in _world.Projectiles)
-        {
-            var isNew = !_projectiles.TryGetValue(projectile.Id, out var node);
-            if (isNew)
-            {
-                node = (projectile.Weapon == Weapon.Bazooka ? RocketScene : BulletScene).Instantiate<Node3D>();
-                _projectiles.Add(projectile.Id, node);
-                AddChild(node);
-            }
-
-            node!.Position = WorldSpace.ToGodot(projectile.Position);
-            node.Rotation = new Vector3(0, 0, Mathf.Atan2(-projectile.Velocity.Y, projectile.Velocity.X));
-
-            if (isNew)
-            {
-                // Start here, instead of sliding in from the corner of the map.
-                node.ResetPhysicsInterpolation();
-            }
-        }
-
-        var alive = _world.Projectiles.Select(projectile => projectile.Id).ToHashSet();
-        foreach (var id in _projectiles.Keys.Where(id => !alive.Contains(id)).ToList())
-        {
-            _projectiles[id].QueueFree();
-            _projectiles.Remove(id);
-        }
+        node.Position = WorldSpace.ToGodot(projectile.Position);
+        node.Rotation = new Vector3(0, 0, Mathf.Atan2(-projectile.Velocity.Y, projectile.Velocity.X));
     }
 }

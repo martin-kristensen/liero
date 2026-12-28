@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood_material"]
+albedo_color = Color(0.95, 0.75, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="box_mesh"]
+material = SubResource("wood_material")
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="band_material"]
+albedo_color = Color(0.85, 0.2, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="band_mesh"]
+material = SubResource("band_material")
+size = Vector3(0.82, 0.2, 0.82)
+
+[node name="Crate" type="Node3D"]
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.4)
+mesh = SubResource("box_mesh")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.4)
+mesh = SubResource("band_mesh")

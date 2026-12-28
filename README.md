@@ -25,8 +25,12 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Select the Main node in
 `main.tscn` to change the number of kills.
 
-Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. The bazooka
-will come from pickups, which do not exist yet.
+Weapons are defined in `src/Liero.Core/Weapon.cs`. Worms start with the light machine gun. Crates with
+other weapons drop in open spots around the map. Touch one to take the weapon, and keep it until you die.
+
+The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
+and then cools down for one second. The bar above the worm shows
+the shots left (yellow), or how far it has cooled down (grey).
 
 Change the keys in Project > Project Settings > Input Map.
 
@@ -54,4 +58,4 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-Weapon pickups, more weapons, sound, smoother terrain and real worm models.
+More weapons, sound, smoother terrain and real worm models.

@@ -156,7 +156,7 @@ public class CombatTests
         for (var i = 0; i < rockets; i++)
         {
             Run(world, PlayerInput.Fire, 1);
-            Run(world, PlayerInput.None, i == rockets - 1 ? 30 : 45);
+            Run(world, PlayerInput.None, i == rockets - 1 ? 30 : Weapon.Bazooka.Cooldown);
         }
     }
 

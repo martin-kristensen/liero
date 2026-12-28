@@ -20,7 +20,7 @@ public sealed class Worm(Vector position)
     private const int MaxStepHeight = 3;
     private const int RespawnDelay = 120;
 
-    private readonly List<Weapon> _weapons = [Weapon.MachineGun];
+    private readonly List<CarriedWeapon> _weapons = [new(Weapon.MachineGun)];
     private PlayerInput _previousInput;
     private int _weaponIndex;
 
@@ -37,7 +37,10 @@ public sealed class Worm(Vector position)
     /// <summary>Ticks left until the worm can fire again.</summary>
     public int FireCooldown { get; private set; }
 
-    public Weapon Weapon => _weapons[_weaponIndex];
+    /// <summary>The weapon in the worm's hands, with its ammo.</summary>
+    public CarriedWeapon HeldWeapon => _weapons[_weaponIndex];
+
+    public Weapon Weapon => HeldWeapon.Weapon;
 
     public int Health { get; private set; } = MaxHealth;
 
@@ -54,15 +57,18 @@ public sealed class Worm(Vector position)
 
     public Vector Center => Position with { Y = Position.Y - Height / 2 };
 
-    /// <summary>Adds a weapon, if the worm does not have it yet, and switches to it.</summary>
+    /// <summary>Switches to this weapon, fully loaded. Adds it if the worm does not have it yet.</summary>
     public void PickUp(Weapon weapon)
     {
-        if (!_weapons.Contains(weapon))
+        _weaponIndex = _weapons.FindIndex(carried => carried.Weapon == weapon);
+        if (_weaponIndex >= 0)
         {
-            _weapons.Add(weapon);
+            _weapons[_weaponIndex] = new CarriedWeapon(weapon);
+            return;
         }
 
-        _weaponIndex = _weapons.IndexOf(weapon);
+        _weapons.Add(new CarriedWeapon(weapon));
+        _weaponIndex = _weapons.Count - 1;
     }
 
     /// <summary>Moves the worm one tick. Returns true if it fires.</summary>
@@ -127,6 +133,11 @@ public sealed class Worm(Vector position)
         Aim = 0;
         FireCooldown = 0;
         Health = MaxHealth;
+
+        // Weapons from crates are lost when the worm dies.
+        _weapons.Clear();
+        _weapons.Add(new CarriedWeapon(Weapon.MachineGun));
+        _weaponIndex = 0;
     }
 
     internal void AddTo(ref Checksum checksum)
@@ -142,7 +153,7 @@ public sealed class Worm(Vector position)
         checksum.Add(_weaponIndex);
         foreach (var weapon in _weapons)
         {
-            checksum.Add(Weapon.All.IndexOf(weapon));
+            weapon.AddTo(ref checksum);
         }
 
         checksum.Add(Health);
@@ -288,41 +299,28 @@ public sealed class Worm(Vector position)
 
     private bool TryFire(bool firePressed)
     {
+        foreach (var weapon in _weapons)
+        {
+            weapon.Step();
+        }
+
         if (FireCooldown > 0)
         {
             FireCooldown--;
         }
 
-        if (!firePressed || FireCooldown > 0)
+        if (!firePressed || FireCooldown > 0 || !HeldWeapon.IsReady)
         {
             return false;
         }
 
         FireCooldown = Weapon.FireDelay;
+        HeldWeapon.UseShot();
         return true;
     }
 
     private bool IsOnGround(Terrain terrain) =>
         Velocity.Y >= 0 && !HasRoom(Position with { Y = Position.Y + 1 }, terrain);
 
-    private static bool HasRoom(Vector feet, Terrain terrain)
-    {
-        var left = Units.ToCell(feet.X - Width / 2);
-        var right = Units.ToCell(feet.X + Width / 2 - 1);
-        var top = Units.ToCell(feet.Y - Height);
-        var bottom = Units.ToCell(feet.Y - 1);
-
-        for (var y = top; y <= bottom; y++)
-        {
-            for (var x = left; x <= right; x++)
-            {
-                if (terrain.IsSolid(x, y))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
+    private static bool HasRoom(Vector feet, Terrain terrain) => terrain.HasRoom(feet, Width, Height);
 }

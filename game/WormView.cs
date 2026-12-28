@@ -6,8 +6,22 @@ namespace Liero.Game;
 /// <summary>Draws one worm. It only looks at the worm, it never changes it.</summary>
 public partial class WormView : Node3D
 {
+    /// <summary>The ammo bar turns grey while the weapon cools down.</summary>
+    private static readonly StandardMaterial3D CooldownMaterial = new()
+    {
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        AlbedoColor = new Color(0.65f, 0.65f, 0.7f),
+    };
+
+    private const float NameShownSeconds = 1f;
+    private const float NameFadeSeconds = 0.5f;
+
     private Node3D _aimPivot = null!;
     private Node3D _healthBar = null!;
+    private MeshInstance3D _ammoBar = null!;
+    private Label3D _weaponName = null!;
+    private Tween? _nameFade;
+    private CarriedWeapon? _shownWeapon;
     private Node3D _rope = null!;
     private Node3D _hook = null!;
     private Rope? _shownRope;
@@ -17,6 +31,8 @@ public partial class WormView : Node3D
     {
         _aimPivot = GetNode<Node3D>("AimPivot");
         _healthBar = GetNode<Node3D>("HealthBar");
+        _ammoBar = GetNode<MeshInstance3D>("AmmoBar");
+        _weaponName = GetNode<Label3D>("WeaponName");
         _rope = GetNode<Node3D>("Rope");
         _hook = GetNode<Node3D>("Hook");
     }
@@ -46,6 +62,15 @@ public partial class WormView : Node3D
         }
 
         _healthBar.Scale = new Vector3((float)worm.Health / Worm.MaxHealth, 1, 1);
+        ShowAmmo(worm.HeldWeapon);
+
+        // Not when a worm first appears or comes back, only when it switches or picks something up.
+        if (worm.HeldWeapon != _shownWeapon && _shownWeapon != null && !cameBack)
+        {
+            ShowWeaponName(worm.Weapon.Name);
+        }
+
+        _shownWeapon = worm.HeldWeapon;
         ShowRope(worm);
 
         if (cameBack)
@@ -53,6 +78,43 @@ public partial class WormView : Node3D
             // Appear at the new place, instead of sliding over from where it died.
             ResetPhysicsInterpolation();
         }
+    }
+
+    /// <summary>Shows the name above the worm for a moment, then fades it away.</summary>
+    private void ShowWeaponName(string name)
+    {
+        _nameFade?.Kill();
+        _weaponName.Text = name;
+        SetNameOpacity(1);
+
+        _nameFade = CreateTween();
+        _nameFade.TweenInterval(NameShownSeconds);
+        _nameFade.TweenMethod(Callable.From<float>(SetNameOpacity), 1f, 0f, NameFadeSeconds);
+    }
+
+    private void SetNameOpacity(float opacity)
+    {
+        _weaponName.Modulate = _weaponName.Modulate with { A = opacity };
+        _weaponName.OutlineModulate = _weaponName.OutlineModulate with { A = opacity };
+    }
+
+    /// <summary>The bar shrinks as the shots are used, then grows back while the weapon cools down.</summary>
+    private void ShowAmmo(CarriedWeapon held)
+    {
+        _ammoBar.Visible = held.Weapon.MagazineSize > 0;
+        if (!_ammoBar.Visible)
+        {
+            return;
+        }
+
+        var isCoolingDown = held.CooldownLeft > 0;
+        var filled = isCoolingDown
+            ? 1 - (float)held.CooldownLeft / held.Weapon.Cooldown
+            : (float)held.Ammo / held.Weapon.MagazineSize;
+
+        // Never exactly zero, because Godot cannot draw something without a size.
+        _ammoBar.Scale = new Vector3(Mathf.Max(filled, 0.01f), 1, 1);
+        _ammoBar.MaterialOverride = isCoolingDown ? CooldownMaterial : null;
     }
 
     /// <summary>Stretches a one unit long box from the worm to the hook.</summary>

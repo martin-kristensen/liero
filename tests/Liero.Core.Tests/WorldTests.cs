@@ -34,7 +34,8 @@ public class WorldTests
             ids.UnionWith(world.Projectiles.Select(projectile => projectile.Id));
         }
 
-        Assert.Equal(3, ids.Count);
+        // One at once, and one more after the cooldown of 60 ticks.
+        Assert.Equal(2, ids.Count);
     }
 
     [Fact]
@@ -44,6 +45,8 @@ public class WorldTests
         var second = new World(seed: 42, playerCount: 2);
         first.Worms[0].PickUp(Weapon.Bazooka);
         second.Worms[0].PickUp(Weapon.Bazooka);
+        first.Worms[1].PickUp(Weapon.HeavyMachineGun);
+        second.Worms[1].PickUp(Weapon.HeavyMachineGun);
         var random = new SeededRandom(7);
 
         for (var tick = 0; tick < 1800; tick++)
@@ -72,6 +75,7 @@ public class WorldTests
     {
         var world = new World(seed, playerCount: 2);
         world.Worms[0].PickUp(Weapon.Bazooka);
+        world.Worms[1].PickUp(Weapon.HeavyMachineGun);
         var random = new SeededRandom(seed);
 
         for (var tick = 0; tick < 3600 && world.Winner == null; tick++)
@@ -82,6 +86,9 @@ public class WorldTests
             {
                 Assert.False(IsInsideGround(worm, world.Terrain), $"Tick {tick}, at {worm.Position}");
             }
+
+            Assert.All(world.Crates, crate =>
+                Assert.True(world.Terrain.HasRoom(crate.Position, Crate.Size, Crate.Size)));
         }
     }
 

@@ -50,6 +50,31 @@ public sealed class Terrain
 
     public bool IsSolid(int x, int y) => this[x, y] != Cell.Air;
 
+    /// <summary>
+    /// Whether a box of this size fits here without touching ground. The position is the middle of
+    /// the box's bottom edge.
+    /// </summary>
+    public bool HasRoom(Vector position, int width, int height)
+    {
+        var left = Units.ToCell(position.X - width / 2);
+        var right = Units.ToCell(position.X + width / 2 - 1);
+        var top = Units.ToCell(position.Y - height);
+        var bottom = Units.ToCell(position.Y - 1);
+
+        for (var y = top; y <= bottom; y++)
+        {
+            for (var x = left; x <= right; x++)
+            {
+                if (IsSolid(x, y))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Goes up each time the look of the chunk may have changed.</summary>
     public int ChunkRevision(int chunkX, int chunkY) => _chunkRevisions[chunkY * ChunksWide + chunkX];
 

@@ -5,14 +5,17 @@ namespace Liero.Core;
 /// <summary>What makes one weapon different from another. Add a weapon by adding it to <see cref="All"/>.</summary>
 public sealed record Weapon
 {
+    /// <summary>One big blast, then a second to reload.</summary>
     public static readonly Weapon Bazooka = new()
     {
         Name = "Bazooka",
-        FireDelay = 40,
+        FireDelay = 1,
         Speed = 3000,
         Gravity = 20,
-        BlastRadius = 14,
+        BlastRadius = 21,
         BlastDamage = 60,
+        MagazineSize = 1,
+        Cooldown = 60,
     };
 
     public static readonly Weapon MachineGun = new()
@@ -22,12 +25,29 @@ public sealed record Weapon
         Speed = 5000,
         Gravity = 5,
         Spread = 20,
-        BlastRadius = 3,
+        BlastRadius = 4,
         HitDamage = 6,
     };
 
+    /// <summary>Sprays bullets for three seconds, then has to cool down for three.</summary>
+    public static readonly Weapon HeavyMachineGun = new()
+    {
+        Name = "Heavy machine gun",
+        FireDelay = 2,
+        Speed = 5000,
+        Gravity = 5,
+        Spread = 60,
+        BlastRadius = MachineGun.BlastRadius,
+        HitDamage = 4,
+        MagazineSize = 90,
+        Cooldown = 180,
+    };
+
     /// <summary>Every weapon in the game. Worms start with only the machine gun.</summary>
-    public static readonly ImmutableArray<Weapon> All = [Bazooka, MachineGun];
+    public static readonly ImmutableArray<Weapon> All = [Bazooka, MachineGun, HeavyMachineGun];
+
+    /// <summary>The weapons that can be in a crate.</summary>
+    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun];
 
     public required string Name { get; init; }
 
@@ -37,6 +57,12 @@ public sealed record Weapon
     public required int Speed { get; init; }
 
     public required int Gravity { get; init; }
+
+    /// <summary>Shots before the weapon must cool down, or 0 if it never has to.</summary>
+    public int MagazineSize { get; init; }
+
+    /// <summary>Ticks it takes an empty weapon to fill up again.</summary>
+    public int Cooldown { get; init; }
 
     /// <summary>How far a shot can stray from the aim, in tenths of a degree.</summary>
     public int Spread { get; init; }

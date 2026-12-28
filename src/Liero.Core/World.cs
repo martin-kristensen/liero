@@ -14,11 +14,19 @@ public sealed class World
     private const int SpawnMargin = 20;
     private const int SpawnCandidates = 10;
 
+    private const int FirstCrateDelay = 5 * TicksPerSecond;
+    private const int CrateDelay = 10 * TicksPerSecond;
+    private const int MaxCrates = 3;
+    private const int CratePlacesToTry = 50;
+
     private readonly List<Worm> _worms = [];
     private readonly List<Projectile> _projectiles = [];
+    private readonly List<Crate> _crates = [];
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
     private int _nextProjectileId = 1;
+    private int _nextCrateId = 1;
+    private int _crateCountdown = FirstCrateDelay;
 
     public World(uint seed, int playerCount, int killsToWin = DefaultKillsToWin)
         : this(MapGenerator.Create(seed), playerCount, seed, killsToWin)
@@ -51,6 +59,8 @@ public sealed class World
 
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
+    public IReadOnlyList<Crate> Crates => _crates;
+
     /// <summary>Moves the game forward one tick (1/60 second), with one input per worm.
     /// Once there is a winner, the world stands still.</summary>
     public void Step(params ReadOnlySpan<PlayerInput> inputs)
@@ -78,6 +88,8 @@ public sealed class World
         }
 
         MoveProjectiles();
+        MoveCrates();
+        DropCrates();
         RespawnWorms();
         Tick++;
     }
@@ -88,6 +100,8 @@ public sealed class World
         var checksum = new Checksum();
         checksum.Add(Tick);
         checksum.Add(_nextProjectileId);
+        checksum.Add(_nextCrateId);
+        checksum.Add(_crateCountdown);
         checksum.Add((int)_random.State);
         checksum.Add(Winner == null ? -1 : _worms.IndexOf(Winner));
 
@@ -101,6 +115,11 @@ public sealed class World
             projectile.AddTo(ref checksum);
             checksum.Add(_worms.IndexOf(projectile.Owner));
             checksum.Add(Weapon.All.IndexOf(projectile.Weapon));
+        }
+
+        foreach (var crate in _crates)
+        {
+            crate.AddTo(ref checksum);
         }
 
         foreach (var cell in Terrain.Cells)
@@ -150,6 +169,56 @@ public sealed class World
         {
             Winner ??= projectile.Owner;
         }
+    }
+
+    private void MoveCrates()
+    {
+        for (var i = _crates.Count - 1; i >= 0; i--)
+        {
+            var crate = _crates[i];
+            crate.Step(Terrain);
+
+            foreach (var worm in _worms)
+            {
+                if (worm.IsAlive && crate.Touches(worm))
+                {
+                    worm.PickUp(crate.Weapon);
+                    _crates.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void DropCrates()
+    {
+        // The clock stands still while the map is full of crates.
+        if (_crates.Count >= MaxCrates || --_crateCountdown > 0)
+        {
+            return;
+        }
+
+        _crateCountdown = CrateDelay;
+        if (FindCratePlace() is { } position)
+        {
+            var weapon = Weapon.InCrates[_random.Next(0, Weapon.InCrates.Length)];
+            _crates.Add(new Crate(_nextCrateId++, weapon, position));
+        }
+    }
+
+    /// <summary>A random place in the open, or null if none of the places it tries has room.</summary>
+    private Vector? FindCratePlace()
+    {
+        for (var i = 0; i < CratePlacesToTry; i++)
+        {
+            var position = ToPosition(_random.Next(0, Terrain.Width), _random.Next(0, Terrain.Height));
+            if (Terrain.HasRoom(position, Crate.Size, Crate.Size))
+            {
+                return position;
+            }
+        }
+
+        return null;
     }
 
     private void RespawnWorms()

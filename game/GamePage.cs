@@ -1,9 +1,10 @@
 using System.Linq;
 using Godot;
+using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The menu page about the match: how to win, what players start with, and health crates.</summary>
+/// <summary>The menu page about the match: how to win, what players start with, and which crates drop.</summary>
 public partial class GamePage : Control
 {
     public override void _Ready()
@@ -19,10 +20,51 @@ public partial class GamePage : Control
         {
             var choice = (StartWith)i;
             startButtons[i].ButtonPressed = GameSettings.StartWith == choice;
-            startButtons[i].Pressed += () => GameSettings.StartWith = choice;
+            startButtons[i].Pressed += () =>
+            {
+                GameSettings.StartWith = choice;
+                ShowWeaponDrops();
+            };
         }
 
+        AddWeaponDrops();
         ShowHealthChoices();
+    }
+
+    private void AddWeaponDrops()
+    {
+        var onlyOne = new ButtonGroup();
+        foreach (var drops in WeaponDrops.All)
+        {
+            var button = new Button
+            {
+                Name = drops.Name,
+                Text = drops.Name,
+                CustomMinimumSize = new Vector2(0, 46),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ToggleMode = true,
+                ButtonGroup = onlyOne,
+            };
+            button.Pressed += () => GameSettings.WeaponDrops = drops;
+            GetNode("%WeaponDrops").AddChild(button);
+        }
+
+        ShowWeaponDrops();
+    }
+
+    /// <summary>What players start with decides which choices make sense.</summary>
+    private void ShowWeaponDrops()
+    {
+        var hasAll = GameSettings.StartWith == StartWith.AllWeapons;
+        GetNode<Control>("%WeaponCard").Modulate = new Color(1, 1, 1, hasAll ? 0.35f : 1);
+
+        var buttons = GetNode("%WeaponDrops").GetChildren().Cast<Button>().ToArray();
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var drops = WeaponDrops.All[i];
+            buttons[i].SetPressedNoSignal(drops == GameSettings.WeaponDropsInGame);
+            buttons[i].Disabled = hasAll || (drops == WeaponDrops.None && GameSettings.StartWith == StartWith.Nothing);
+        }
     }
 
     private void ShowHealthChoices()

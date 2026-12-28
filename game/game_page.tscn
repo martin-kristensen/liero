@@ -88,31 +88,48 @@ toggle_mode = true
 button_group = SubResource("start_with")
 text = "All weapons in the game"
 
-[node name="HealthCard" type="PanelContainer" parent="Center/Rows/Cards"]
-size_flags_vertical = 0
+[node name="Crates" type="VBoxContainer" parent="Center/Rows/Cards"]
+theme_override_constants/separation = 24
+
+[node name="WeaponCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
+unique_name_in_owner = true
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/HealthCard"]
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/WeaponCard"]
 theme_override_constants/separation = 12
 
-[node name="Heading" type="Label" parent="Center/Rows/Cards/HealthCard/Rows"]
+[node name="Heading" type="Label" parent="Center/Rows/Cards/Crates/WeaponCard/Rows"]
 theme_override_font_sizes/font_size = 24
-text = "Health"
+text = "Weapon crates"
 
-[node name="HealthCrates" type="CheckBox" parent="Center/Rows/Cards/HealthCard/Rows"]
+[node name="WeaponDrops" type="HBoxContainer" parent="Center/Rows/Cards/Crates/WeaponCard/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="HealthCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/HealthCard"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
+theme_override_font_sizes/font_size = 24
+text = "Health crates"
+
+[node name="HealthCrates" type="CheckBox" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 46)
 text = "Drop health crates"
 
-[node name="HealthAmountRows" type="VBoxContainer" parent="Center/Rows/Cards/HealthCard/Rows"]
+[node name="HealthAmountRows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
 unique_name_in_owner = true
 theme_override_constants/separation = 6
 
-[node name="HealthAmount" type="Label" parent="Center/Rows/Cards/HealthCard/Rows/HealthAmountRows"]
+[node name="HealthAmount" type="Label" parent="Center/Rows/Cards/Crates/HealthCard/Rows/HealthAmountRows"]
 unique_name_in_owner = true
 text = "Heals 50 health"
 
-[node name="HealthPerCrate" type="HSlider" parent="Center/Rows/Cards/HealthCard/Rows/HealthAmountRows"]
+[node name="HealthPerCrate" type="HSlider" parent="Center/Rows/Cards/Crates/HealthCard/Rows/HealthAmountRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 min_value = 25.0

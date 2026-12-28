@@ -38,6 +38,17 @@ public static class GameSettings
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
+    /// <summary>What was chosen in the menu. See <see cref="WeaponDropsInGame"/> for what it comes to.</summary>
+    public static WeaponDrops WeaponDrops { get; set; } = WeaponDrops.Normal;
+
+    /// <summary>There is nothing to drop when everyone has it all, and without any weapons nobody could win.</summary>
+    public static WeaponDrops WeaponDropsInGame => StartWith switch
+    {
+        StartWith.AllWeapons => WeaponDrops.None,
+        StartWith.Nothing when WeaponDrops == WeaponDrops.None => WeaponDrops.Rare,
+        _ => WeaponDrops,
+    };
+
     public static bool HasHealthCrates { get; set; } = true;
 
     /// <summary>How much a health crate heals. Kept while they are turned off, for when they are turned on again.</summary>
@@ -63,6 +74,7 @@ public static class GameSettings
         var file = new ConfigFile();
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "start_with", (int)StartWith);
+        file.SetValue(GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops));
         file.SetValue(GameSection, "health_crates", HasHealthCrates);
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
@@ -92,6 +104,8 @@ public static class GameSettings
 
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
+        WeaponDrops = WeaponDrops.All[
+            LoadIndex(file, GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops), WeaponDrops.All.Length)];
         HasHealthCrates = file.GetValue(GameSection, "health_crates", HasHealthCrates).AsBool();
         HealthPerCrate = Math.Clamp(
             file.GetValue(GameSection, "health_per_crate", HealthPerCrate).AsInt32(),

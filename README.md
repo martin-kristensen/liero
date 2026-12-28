@@ -27,7 +27,7 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
 The main screen has three pages with settings. Game settings: how many kills it takes to win, what the players
-start with, and health crates. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
+start with, and which crates drop. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
@@ -35,8 +35,17 @@ Dig where you aim, through dirt but not rock. Without a weapon, the fire button 
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
-the map. Touch one to take the weapon, and keep it until you die. If worms start with nothing, three crates are
-there from the beginning, and if they start with all weapons, there are no weapon crates.
+the map. Touch one to take the weapon, and keep it until you die. Game settings decide how many there are:
+
+| Weapon crates | Most at once | A new one every |
+| --- | --- | --- |
+| None | 0 | - |
+| Rare | 2 | 20 seconds |
+| Normal | 3 | 10 seconds |
+| Many | 6 | 4 seconds |
+
+If worms start with nothing, the most crates are there from the beginning, and None cannot be chosen. If they start
+with all weapons, there are no weapon crates. The numbers are in `src/Liero.Core/WeaponDrops.cs`.
 
 A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu, where you can also
 turn them off. There is never more than one on the map, and the next

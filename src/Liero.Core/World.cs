@@ -17,9 +17,6 @@ public sealed class World
     private const int SpawnMargin = 20;
     private const int SpawnCandidates = 10;
 
-    private const int FirstCrateDelay = 5 * TicksPerSecond;
-    private const int CrateDelay = 10 * TicksPerSecond;
-    private const int MaxWeaponCrates = 3;
     private const int HealthCrateDelay = 15 * TicksPerSecond;
     private const int CratePlacesToTry = 50;
 
@@ -31,9 +28,10 @@ public sealed class World
     private readonly int _killsToWin;
     private readonly ImmutableArray<Weapon> _crateWeapons;
     private readonly int _healthPerCrate;
+    private readonly WeaponDrops _weaponDrops;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
-    private int _crateCountdown = FirstCrateDelay;
+    private int _crateCountdown;
     private int _healthCrateCountdown = HealthCrateDelay;
 
     public World(
@@ -42,8 +40,9 @@ public sealed class World
         int killsToWin = DefaultKillsToWin,
         ImmutableArray<Weapon>? startingWeapons = null,
         ImmutableArray<Weapon>? crateWeapons = null,
-        int healthPerCrate = DefaultHealthPerCrate)
-        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons, healthPerCrate)
+        int healthPerCrate = DefaultHealthPerCrate,
+        WeaponDrops? weaponDrops = null)
+        : this(MapGenerator.Create(seed), playerCount, seed, killsToWin, startingWeapons, crateWeapons, healthPerCrate, weaponDrops)
     {
     }
 
@@ -54,11 +53,14 @@ public sealed class World
         int killsToWin = DefaultKillsToWin,
         ImmutableArray<Weapon>? startingWeapons = null,
         ImmutableArray<Weapon>? crateWeapons = null,
-        int healthPerCrate = DefaultHealthPerCrate)
+        int healthPerCrate = DefaultHealthPerCrate,
+        WeaponDrops? weaponDrops = null)
     {
         _killsToWin = killsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
+        _weaponDrops = weaponDrops ?? WeaponDrops.Normal;
+        _crateCountdown = _weaponDrops.Delay / 2;
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
@@ -73,7 +75,7 @@ public sealed class World
         // Worms without weapons need something to look for right away.
         if (startingWeapons is { IsEmpty: true })
         {
-            for (var i = 0; i < MaxWeaponCrates; i++)
+            for (var i = 0; i < _weaponDrops.MaxCrates; i++)
             {
                 DropWeaponCrate();
             }
@@ -285,12 +287,12 @@ public sealed class World
     private void DropCrates()
     {
         // The clock stands still while the map is full of crates.
-        if (_crates.Count(crate => crate.Weapon != null) >= MaxWeaponCrates || --_crateCountdown > 0)
+        if (_crates.Count(crate => crate.Weapon != null) >= _weaponDrops.MaxCrates || --_crateCountdown > 0)
         {
             return;
         }
 
-        _crateCountdown = CrateDelay;
+        _crateCountdown = _weaponDrops.Delay;
         DropWeaponCrate();
     }
 

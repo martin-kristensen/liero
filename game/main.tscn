@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
+[ext_resource type="Script" path="res://BackWall.cs" id="12"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -18,14 +19,6 @@ background_color = Color(0.05, 0.05, 0.08, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.8, 1, 1)
 ambient_light_energy = 0.5
-
-[sub_resource type="StandardMaterial3D" id="wall_material"]
-albedo_color = Color(0.2, 0.15, 0.13, 1)
-roughness = 1.0
-
-[sub_resource type="QuadMesh" id="wall_mesh"]
-material = SubResource("wall_material")
-size = Vector2(40, 25)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -38,8 +31,7 @@ CrateScene = ExtResource("6")
 script = ExtResource("2")
 
 [node name="BackWall" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -12.5, -1.5)
-mesh = SubResource("wall_mesh")
+script = ExtResource("12")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -12.5, 48)
@@ -49,6 +41,7 @@ fov = 30.0
 rotation_degrees = Vector3(-40, -30, 0)
 light_energy = 1.2
 shadow_enabled = true
+shadow_opacity = 0.75
 directional_shadow_max_distance = 80.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

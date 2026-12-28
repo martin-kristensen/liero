@@ -8,9 +8,7 @@ public partial class TerrainView : Node3D
 {
     private const float Size = WorldSpace.CellSize;
     private const float Depth = 1.5f;
-
-    private static readonly Color DirtColor = new(0.55f, 0.35f, 0.2f);
-    private static readonly Color RockColor = new(0.5f, 0.52f, 0.56f);
+    private const float MaxBladeHeight = 0.14f;
 
     private readonly StandardMaterial3D _material = new()
     {
@@ -20,6 +18,7 @@ public partial class TerrainView : Node3D
     };
 
     private Terrain? _terrain;
+    private TerrainColors _colors = null!;
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
     private int[,] _drawnRevisions = new int[0, 0];
 
@@ -28,6 +27,7 @@ public partial class TerrainView : Node3D
         if (_terrain != terrain)
         {
             _terrain = terrain;
+            _colors = new TerrainColors(terrain);
             CreateChunks(terrain);
         }
 
@@ -88,9 +88,9 @@ public partial class TerrainView : Node3D
     }
 
     /// <summary>Adds the front of a cell, plus each side that faces open air.</summary>
-    private static void AddCell(MeshBuilder mesh, Terrain terrain, int x, int y)
+    private void AddCell(MeshBuilder mesh, Terrain terrain, int x, int y)
     {
-        var color = CellColor(terrain[x, y], x, y);
+        var color = _colors[x, y];
         var topLeft = new Vector3(x * Size, -y * Size, 0);
         var right = new Vector3(Size, 0, 0);
         var down = new Vector3(0, -Size, 0);
@@ -101,14 +101,13 @@ public partial class TerrainView : Node3D
         if (!terrain.IsSolid(x, y + 1)) mesh.AddQuad(topLeft + down, right, back, Vector3.Down, color);
         if (!terrain.IsSolid(x - 1, y)) mesh.AddQuad(topLeft + back, -back, down, Vector3.Left, color);
         if (!terrain.IsSolid(x + 1, y)) mesh.AddQuad(topLeft + right, back, down, Vector3.Right, color);
+        if (_colors.HasGrassOnTop(x, y)) AddBladeOfGrass(mesh, topLeft, color, TerrainColors.Random(x, y));
     }
 
-    /// <summary>Gives each cell a slightly different shade, so single blocks can be seen.</summary>
-    private static Color CellColor(Cell cell, int x, int y)
+    private static void AddBladeOfGrass(MeshBuilder mesh, Vector3 ground, Color color, float random)
     {
-        var hash = unchecked((uint)(x * 73856093) ^ (uint)(y * 19349663));
-        hash = unchecked((hash ^ (hash >> 13)) * 1274126177);
-        var noise = hash >> 28;
-        return (cell == Cell.Rock ? RockColor : DirtColor).Darkened(noise / 15f * 0.2f);
+        var up = new Vector3(0, random * MaxBladeHeight, 0);
+        var width = new Vector3(Size * 0.6f, 0, 0);
+        mesh.AddQuad(ground + up, width, -up, Vector3.Back, color.Lightened(0.15f));
     }
 }

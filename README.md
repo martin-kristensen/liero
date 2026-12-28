@@ -66,6 +66,11 @@ except the recordings listed in `game/sounds/CREDITS.md`.
 stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.
 
+## The terrain
+
+`game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
+from the start. `game/TerrainView.cs` draws the cells, and `game/BackWall.cs` draws the cave wall behind them.
+
 ## Rules that keep online play possible
 
 The same seed and the same inputs must always give the same game, on every computer. In `Liero.Core`:
@@ -77,6 +82,6 @@ The same seed and the same inputs must always give the same game, on every compu
 
 ## Next
 
-- More weapons and smoother terrain.
+- More weapons.
 - More voices to choose from, with their own recordings. Today every voice is the same one at another pitch
   (`game/Voice.cs`).

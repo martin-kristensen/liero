@@ -1,0 +1,83 @@
+using Godot;
+using Liero.Core;
+
+namespace Liero.Game;
+
+/// <summary>
+/// Picks the color of every cell when a map starts. Grass only grows where the map was open from the
+/// start, so freshly dug tunnels show bare dirt.
+/// </summary>
+public sealed class TerrainColors
+{
+    private const int MaxGrassDepth = 3;
+
+    private static readonly Color DryDirt = new(0.62f, 0.41f, 0.24f);
+    private static readonly Color WetDirt = new(0.42f, 0.26f, 0.16f);
+    private static readonly Color Pebble = new(0.66f, 0.55f, 0.42f);
+    private static readonly Color LightRock = new(0.6f, 0.62f, 0.67f);
+    private static readonly Color DarkRock = new(0.38f, 0.4f, 0.46f);
+    private static readonly Color Grass = new(0.3f, 0.52f, 0.2f);
+
+    private static readonly FastNoiseLite Patches = new() { Seed = 1, Frequency = 0.025f };
+    private static readonly FastNoiseLite Cracks = new()
+    {
+        Seed = 2,
+        Frequency = 0.05f,
+        FractalType = FastNoiseLite.FractalTypeEnum.Ridged,
+        FractalOctaves = 2,
+    };
+
+    private readonly Color[,] _colors;
+    private readonly bool[,] _hasGrassOnTop;
+
+    public TerrainColors(Terrain terrain)
+    {
+        _colors = new Color[terrain.Width, terrain.Height];
+        _hasGrassOnTop = new bool[terrain.Width, terrain.Height];
+
+        for (var x = 0; x < terrain.Width; x++)
+        {
+            // How many cells below open air we are. The top of the map is rock, so it starts deep.
+            var depth = MaxGrassDepth;
+            for (var y = 0; y < terrain.Height; y++)
+            {
+                depth = terrain.IsSolid(x, y) ? depth + 1 : 0;
+                var isDirt = terrain[x, y] == Cell.Dirt;
+                _hasGrassOnTop[x, y] = isDirt && depth == 1;
+                _colors[x, y] = !isDirt ? RockColor(x, y)
+                    : depth <= GrassDepth(x) ? GrassColor(x, y)
+                    : DirtColor(x, y);
+            }
+        }
+    }
+
+    public Color this[int x, int y] => _colors[x, y];
+
+    public bool HasGrassOnTop(int x, int y) => _hasGrassOnTop[x, y];
+
+    /// <summary>A number from 0 to 1 that looks random, but is always the same for the same cell.</summary>
+    public static float Random(int x, int y)
+    {
+        var hash = unchecked((uint)(x * 73856093) ^ (uint)(y * 19349663));
+        hash = unchecked((hash ^ (hash >> 13)) * 1274126177);
+        return (hash >> 24) / 255f;
+    }
+
+    private static int GrassDepth(int x) => 1 + (int)(Random(x, 0) * (MaxGrassDepth - 0.01f));
+
+    private static Color GrassColor(int x, int y) => Grass.Darkened(Random(x, y) * 0.3f);
+
+    private static Color DirtColor(int x, int y)
+    {
+        // Stretched sideways, so the patches look like layers in the ground.
+        var wetness = Mathf.Clamp(0.5f + Patches.GetNoise2D(x, y * 2.5f), 0, 1);
+        var color = Random(x, y) > 0.985f ? Pebble : DryDirt.Lerp(WetDirt, wetness);
+        return color.Darkened(Random(x, y) * 0.15f);
+    }
+
+    private static Color RockColor(int x, int y)
+    {
+        var crack = Mathf.Clamp(Cracks.GetNoise2D(x, y), 0, 1);
+        return LightRock.Lerp(DarkRock, crack * crack).Darkened(Random(x, y) * 0.12f);
+    }
+}

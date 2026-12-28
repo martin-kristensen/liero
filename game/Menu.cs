@@ -25,7 +25,7 @@ public partial class Menu : Control
 
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed("pause"))
+        if (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel"))
         {
             GoBack();
         }

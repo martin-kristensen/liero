@@ -18,6 +18,7 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 | Switch weapon | G | , (comma) | Y |
 
 The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
+In the menus, A chooses and B goes back.
 
 Press jump in the air to throw the rope, and again to let go. It flies where you aim and holds you, but does not pull you in. Hold the climb
 button and press up or down to climb. The rope
@@ -73,6 +74,12 @@ the shots left (yellow), or how far it has cooled down (grey).
 Change the keys in Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.
+
+## Share it
+
+`pwsh tools/package.ps1` makes `build/Liero-windows.zip`. It runs on any 64-bit Windows computer, without Godot or
+.NET: unpack it and start `Liero.exe`. The first time, Windows may warn that it does not know the game; choose More
+info > Run anyway. To make the zip you need Godot's export templates (Editor > Manage Export Templates in Godot).
 
 ## How it fits together
 

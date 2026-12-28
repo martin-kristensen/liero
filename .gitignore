@@ -24,6 +24,9 @@ mono_crash.*.json
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
 
+# The packaged game, made by tools/package.ps1
+/build/
+
 # .NET build output
 [Bb]in/
 [Oo]bj/

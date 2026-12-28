@@ -142,6 +142,54 @@ public class RopeTests
         Assert.InRange(topSpeed, 1500, 4000);
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(20, false)]
+    public void Swinging_slides_over_a_small_bump_but_not_a_wall(int height, bool getsPast)
+    {
+        var world = HangingWorld();
+        var worm = world.Worms[0];
+        var feet = Units.ToCell(worm.Position.Y);
+        var bumpX = Units.ToCell(worm.Position.X) + 6;
+        FillDirt(world.Terrain, bumpX, feet - height, bumpX + 1, FloorY);
+
+        var furthest = 0;
+        for (var tick = 0; tick < 60; tick++)
+        {
+            world.Step(PlayerInput.Right);
+            furthest = Math.Max(furthest, worm.Position.X);
+        }
+
+        Assert.Equal(getsPast, furthest > (bumpX + 2) * Units.PerCell);
+    }
+
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(-10, false)]
+    public void Climbing_slides_around_a_small_bump_but_not_a_ceiling(int startsAt, bool getsPast)
+    {
+        var world = HangingWorld();
+        var worm = world.Worms[0];
+        var x = Units.ToCell(worm.Position.X);
+        var bumpY = Units.ToCell(worm.Position.Y - Worm.Height) - 5;
+        FillDirt(world.Terrain, x + startsAt, bumpY, x + 10, bumpY + 1);
+
+        Run(world, PlayerInput.Climb | PlayerInput.AimUp, 30);
+
+        Assert.Equal(getsPast, worm.Position.Y < bumpY * Units.PerCell);
+    }
+
+    private static void FillDirt(Terrain terrain, int left, int top, int right, int bottom)
+    {
+        for (var x = left; x <= right; x++)
+        {
+            for (var y = top; y <= bottom; y++)
+            {
+                terrain[x, y] = Cell.Dirt;
+            }
+        }
+    }
+
     private static World HangingWorld()
     {
         var world = CreateWorld();

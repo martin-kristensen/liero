@@ -20,6 +20,10 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int AimSpeed = 15;
     private const int MaxAim = 900;
     private const int MaxStepHeight = 3;
+
+    /// <summary>How many cells a worm on a rope can slide aside in one tick to get past a bump.</summary>
+    private const int MaxSlide = 3;
+
     private const int RespawnDelay = 120;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
@@ -220,14 +224,15 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             Math.Clamp(speedY, -MaxSpeed, MaxFallSpeed));
 
         var distance = Velocity;
-        MoveSideways(distance.X, onGround, terrain);
+        var slide = !onGround && Rope?.IsAttached == true ? MaxSlide : 0;
+        MoveSideways(distance.X, onGround, ref slide, terrain);
 
         if (onGround && distance.Y == 0)
         {
             FollowGroundDown(terrain);
         }
 
-        MoveUpOrDown(distance.Y, terrain);
+        MoveUpOrDown(distance.Y, ref slide, terrain);
     }
 
     private int RunOnGround(int direction) => MoveTowards(Velocity.X, direction * RunSpeed, RunAcceleration);
@@ -244,13 +249,14 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private static int MoveTowards(int value, int target, int maxChange) =>
         value + Math.Clamp(target - value, -maxChange, maxChange);
 
-    private void MoveSideways(int distance, bool onGround, Terrain terrain)
+    private void MoveSideways(int distance, bool onGround, ref int slide, Terrain terrain)
     {
         // Move at most one cell at a time, so a fast worm cannot skip through a thin wall.
         while (distance != 0)
         {
             var step = Math.Clamp(distance, -Units.PerCell, Units.PerCell);
-            if (!TryStepSideways(step, onGround ? MaxStepHeight : 0, terrain))
+            if (!TryStepSideways(step, onGround ? MaxStepHeight : 0, terrain)
+                && !TrySlidePast(new Vector(step, 0), new Vector(0, -Units.PerCell), ref slide, terrain))
             {
                 // Blocked: stand right up against the wall.
                 var x = step > 0
@@ -280,6 +286,31 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         return false;
     }
 
+    /// <summary>
+    /// Takes a step past a small bump by moving a few cells to the side of it, first one way and then the
+    /// other. What it uses is taken from the slide that is left this tick.
+    /// </summary>
+    private bool TrySlidePast(Vector step, Vector aside, ref int slide, Terrain terrain)
+    {
+        for (var cells = 1; cells <= slide; cells++)
+        {
+            foreach (var offset in (int[])[cells, -cells])
+            {
+                var target = new Vector(
+                    Position.X + step.X + aside.X * offset,
+                    Position.Y + step.Y + aside.Y * offset);
+                if (HasRoom(target, terrain))
+                {
+                    Position = target;
+                    slide -= cells;
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Keeps the feet on the ground when running down a slope.</summary>
     private void FollowGroundDown(Terrain terrain)
     {
@@ -294,13 +325,22 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
     }
 
-    private void MoveUpOrDown(int distance, Terrain terrain)
+    private void MoveUpOrDown(int distance, ref int slide, Terrain terrain)
     {
         // Move at most one cell at a time, so a fast fall cannot skip through a thin floor.
         while (distance != 0)
         {
             var step = Math.Clamp(distance, -Units.PerCell, Units.PerCell);
             var target = Position with { Y = Position.Y + step };
+
+            // Only when moving up, so a worm that lands on a ledge stays there.
+            var sideways = new Vector(Velocity.X < 0 ? -Units.PerCell : Units.PerCell, 0);
+            if (step < 0 && !HasRoom(target, terrain)
+                && TrySlidePast(new Vector(0, step), sideways, ref slide, terrain))
+            {
+                distance -= step;
+                continue;
+            }
 
             if (!HasRoom(target, terrain))
             {

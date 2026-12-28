@@ -1,0 +1,51 @@
+# Liero 2.5D (working title)
+
+A real-time worm shooter with destructible terrain. Played in 2D, drawn in 3D.
+
+## Run it
+
+Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
+
+| Action | Green (player 1) | Blue (player 2) | Gamepad |
+| --- | --- | --- | --- |
+| Run | A / D | Left / Right | Left stick or D-pad |
+| Aim | W / S | Up / Down | Left stick or D-pad |
+| Jump | Space | Enter | A |
+| Fire | F | . (period) | X |
+| Switch weapon | G | , (comma) | Y |
+
+The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
+
+A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
+The first to 10 kills wins, then R (or Start) begins a new round on a new map. Select the Main node in
+`main.tscn` to change the number of kills.
+
+Weapons are defined in `src/Liero.Core/Weapon.cs`.
+
+Change the keys in Project > Project Settings > Input Map.
+
+Run the tests with `dotnet test tests/Liero.Core.Tests`.
+
+## How it fits together
+
+    buttons -> PlayerControls -> World.Step -> TerrainView, WormView -> screen
+               (game)            (Liero.Core)  (game)
+
+- `src/Liero.Core`: the rules. Plain C#, knows nothing about Godot.
+- `game`: the Godot project. Reads buttons and draws the world, but never decides anything.
+- `tests/Liero.Core.Tests`: tests for the rules.
+
+Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.Core/Worm.cs`.
+
+## Rules that keep online play possible
+
+The same seed and the same inputs must always give the same game, on every computer. In `Liero.Core`:
+
+1. Use whole numbers only, no `float` or `double`. Positions are thousandths of a cell (`Units.cs`).
+2. Use `SeededRandom`, never `System.Random`, and never the clock.
+3. Players affect the world only through `PlayerInput`.
+4. Add new state to the checksum, so the tests notice if two games drift apart.
+
+## Next
+
+Ninja rope, more weapons, sound, smoother terrain and real worm models.

@@ -6,7 +6,7 @@
 Each sound is a list of samples between -1 and 1. Change the numbers, run it again, and Godot
 picks up the new files.
 
-The jump, hurt and pickup sounds are not made here. They are recordings, see game/sounds/CREDITS.md.
+The jump, hurt, pickup and empty weapon sounds are not made here. They are recordings, see game/sounds/CREDITS.md.
 """
 
 import math

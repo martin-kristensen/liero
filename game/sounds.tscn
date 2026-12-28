@@ -39,6 +39,7 @@
 [ext_resource type="AudioStream" path="res://sounds/dig_3.wav" id="dig_3"]
 [ext_resource type="AudioStream" path="res://sounds/heal.wav" id="heal"]
 [ext_resource type="AudioStream" path="res://sounds/cluster_launch.wav" id="cluster_launch"]
+[ext_resource type="AudioStream" path="res://sounds/empty_click.wav" id="empty_click"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -192,4 +193,9 @@ max_polyphony = 2
 [node name="ClusterLaunch" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("cluster_launch")
 volume_db = -8.0
+max_polyphony = 2
+
+[node name="EmptyClick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("empty_click")
+volume_db = -10.0
 max_polyphony = 2

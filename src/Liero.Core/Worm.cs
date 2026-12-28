@@ -126,6 +126,12 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         var fires = input.HasFlag(PlayerInput.Fire);
         var digs = input.HasFlag(PlayerInput.Dig) || (fires && HeldWeapon == null);
         Dig(digs, terrain, events);
+        if (pressed.HasFlag(PlayerInput.Fire) && !digs && HeldWeapon is { IsReady: false } empty)
+        {
+            // Only when the button goes down, so holding it stays quiet.
+            events.Add(new GameEvent(GameEventKind.TriedToFire, Center, empty.Weapon));
+        }
+
         return TryFire(fires && !digs);
     }
 

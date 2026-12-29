@@ -102,6 +102,8 @@ public partial class WormView : Node3D
 
     public void ShowPowerUp(PowerUp powerUp, int level) => ShowText($"{powerUp.Name}, level {level}");
 
+    public void ShowPickup(Weapon weapon) => ShowText($"+ {weapon.Name}");
+
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
     /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>

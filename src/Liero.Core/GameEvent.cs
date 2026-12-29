@@ -34,7 +34,7 @@ public enum GameEventKind
 /// so they are not part of the checksum.
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces and pickups.</param>
-/// <param name="Worm">The worm it happened to, for jumps, wounds, healing, power-ups and deaths.</param>
+/// <param name="Worm">The worm it happened to, for jumps, wounds, pickups and deaths.</param>
 /// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, or its new level
 /// of a power-up.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>

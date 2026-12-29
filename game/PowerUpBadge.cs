@@ -43,10 +43,10 @@ public partial class PowerUpBadge : Control
         QueueRedraw();
     }
 
-    /// <summary>Back to the first level without lighting up, for a new round.</summary>
-    public void Reset()
+    /// <summary>Shows a level without lighting up.</summary>
+    public void Reset(int level)
     {
-        _level = 1;
+        _level = level;
         _flash = Colors.Transparent;
         QueueRedraw();
     }

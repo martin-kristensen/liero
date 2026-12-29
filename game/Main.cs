@@ -95,11 +95,16 @@ public partial class Main : Node3D
             GameSettings.WeaponCrates,
             GameSettings.HealthCrates,
             GameSettings.PowerUpCrates,
+            GameSettings.StartWithAllPowerUps,
+            [.. Players.Select(player => player.AutoWeaponSwap)],
             GameSettings.Map);
 
         _projectiles.Clear();
         _crates.Clear();
-        _panels.ForEach(panel => panel.Reset());
+        for (var player = 0; player < _panels.Count; player++)
+        {
+            _panels[player].Reset(_world.Worms[player]);
+        }
 
         ShowWorld();
         _wormViews.ForEach(wormView => wormView.ResetPhysicsInterpolation());
@@ -125,6 +130,14 @@ public partial class Main : Node3D
             if (gameEvent.Kind == GameEventKind.HealthPickedUp && player is { } healed)
             {
                 _wormViews[healed].ShowHealing(gameEvent.Amount);
+            }
+
+            // When the worm switches to the weapon, its name is shown anyway.
+            if (gameEvent.Kind == GameEventKind.WeaponPickedUp
+                && player is { } armed
+                && gameEvent.Worm?.Weapon != gameEvent.Weapon)
+            {
+                _wormViews[armed].ShowPickup(gameEvent.Weapon!);
             }
 
             if (gameEvent.PowerUp is { } powerUp && player is { } stronger)

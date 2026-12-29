@@ -3,7 +3,11 @@ using System.Collections.Immutable;
 namespace Liero.Core;
 
 /// <summary>A player's worm. Change the constants here to change how it feels to play.</summary>
-public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons)
+public sealed class Worm(
+    Vector position,
+    ImmutableArray<Weapon> startingWeapons,
+    int startingLevel = 1,
+    bool switchesToPickups = true)
 {
     public const int StartHealth = 100;
     public const int Width = 6 * Units.PerCell;
@@ -39,7 +43,6 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     private const int RespawnDelay = 120;
 
-    private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
     // What each level of a power-up adds.
     private const int HealthPerLevel = 50;
     private const int CooldownPercentPerLevel = 15;
@@ -48,7 +51,8 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int RopeReachPerLevel = 60 * Units.PerCell;
     private const int RopeSpeedPerLevel = 1000;
 
-    private readonly int[] _levels = [.. PowerUp.All.Select(_ => 1)];
+    private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
+    private readonly int[] _levels = [.. PowerUp.All.Select(_ => startingLevel)];
     private PlayerInput _previousInput;
     private int _weaponIndex;
     private int _clickCountdown;
@@ -74,7 +78,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     public Weapon? Weapon => HeldWeapon?.Weapon;
 
-    public int Health { get; private set; } = StartHealth;
+    public int Health { get; private set; } = StartHealth + (startingLevel - 1) * HealthPerLevel;
 
     public int MaxHealth => StartHealth + Bonus(PowerUp.MoreHealth, HealthPerLevel);
 
@@ -91,18 +95,27 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     public Vector Center => Position with { Y = Position.Y - Height / 2 };
 
-    /// <summary>Switches to this weapon, fully loaded. Adds it if the worm does not have it yet.</summary>
+    /// <summary>
+    /// Adds this weapon, or loads it fully if the worm already has it. Then switches to it, unless the player does not
+    /// want that. A worm without weapons always takes it in its hands.
+    /// </summary>
     public void PickUp(Weapon weapon)
     {
-        _weaponIndex = _weapons.FindIndex(carried => carried.Weapon == weapon);
-        if (_weaponIndex >= 0)
+        var index = _weapons.FindIndex(carried => carried.Weapon == weapon);
+        if (index >= 0)
         {
-            _weapons[_weaponIndex] = new CarriedWeapon(weapon);
-            return;
+            _weapons[index] = new CarriedWeapon(weapon);
+        }
+        else
+        {
+            index = _weapons.Count;
+            _weapons.Add(new CarriedWeapon(weapon));
         }
 
-        _weapons.Add(new CarriedWeapon(weapon));
-        _weaponIndex = _weapons.Count - 1;
+        if (switchesToPickups || _weapons.Count == 1)
+        {
+            _weaponIndex = index;
+        }
     }
 
     /// <summary>Moves the worm one tick. Returns the weapon it fires, if any, or the shovel when it digs.</summary>

@@ -48,11 +48,12 @@ public partial class PlayerPanel : PanelContainer
         name.Modulate = player.Color.Lightened(0.4f);
     }
 
-    public void Reset()
+    /// <summary>For a new round, so the power-ups do not light up as if they were just gained or lost.</summary>
+    public void Reset(Worm worm)
     {
-        foreach (var badge in _badges.Values)
+        foreach (var (powerUp, badge) in _badges)
         {
-            badge.Reset();
+            badge.Reset(worm.LevelOf(powerUp));
         }
     }
 

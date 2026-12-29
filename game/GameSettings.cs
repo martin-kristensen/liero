@@ -48,6 +48,9 @@ public static class GameSettings
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
+    /// <summary>Everyone starts at the highest level of each power-up. Deaths still cost levels.</summary>
+    public static bool StartWithAllPowerUps { get; set; }
+
     /// <summary>There are none when everyone starts with all weapons, since then there is nothing left to find.</summary>
     public static CrateDrops WeaponCrates { get; set; } = CrateDrops.Default;
 
@@ -85,6 +88,7 @@ public static class GameSettings
         file.SetValue(GameSection, "map_rock", Map.RockPercent);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
         file.SetValue(GameSection, "start_with", (int)StartWith);
+        file.SetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps);
         SaveCrates(file, "weapon_crates", WeaponCrates);
         SaveCrates(file, "health_crates", HealthCrates);
         SaveCrates(file, "power_up_crates", PowerUpCrates);
@@ -96,6 +100,7 @@ public static class GameSettings
             file.SetValue(section, "name", Players[player].Name);
             file.SetValue(section, "color", Players[player].ColorIndex);
             file.SetValue(section, "voice", Players[player].VoiceIndex);
+            file.SetValue(section, "auto_weapon_swap", Players[player].AutoWeaponSwap);
             foreach (var action in KeyBinds.Actions)
             {
                 file.SetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action));
@@ -128,6 +133,7 @@ public static class GameSettings
             Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock));
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
+        StartWithAllPowerUps = file.GetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps).AsBool();
         WeaponCrates = LoadCrates(file, "weapon_crates", WeaponCrates, FewestWeaponCrates, MostWeaponCrates);
         HealthCrates = LoadCrates(file, "health_crates", HealthCrates, 0, MostHealthCrates);
         PowerUpCrates = LoadCrates(file, "power_up_crates", PowerUpCrates, 0, MostPowerUpCrates);
@@ -144,6 +150,7 @@ public static class GameSettings
             settings.Name = file.GetValue(section, "name", settings.Name).AsString();
             settings.ColorIndex = LoadIndex(file, section, "color", settings.ColorIndex, PlayerSettings.Colors.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
+            settings.AutoWeaponSwap = file.GetValue(section, "auto_weapon_swap", settings.AutoWeaponSwap).AsBool();
             foreach (var action in KeyBinds.Actions)
             {
                 var key = file.GetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action)).AsInt64();

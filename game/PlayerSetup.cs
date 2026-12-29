@@ -3,7 +3,7 @@ using Godot;
 
 namespace Liero.Game;
 
-/// <summary>The part of the menu where one player picks a name, a color and a voice.</summary>
+/// <summary>The part of the menu where one player picks a name, a color, a voice and how to play.</summary>
 public partial class PlayerSetup : PanelContainer
 {
     private const int LongestName = 12;
@@ -34,6 +34,10 @@ public partial class PlayerSetup : PanelContainer
 
         AddColorButtons();
         AddVoiceButtons();
+
+        var autoWeaponSwap = GetNode<CheckBox>("%AutoWeaponSwap");
+        autoWeaponSwap.ButtonPressed = settings.AutoWeaponSwap;
+        autoWeaponSwap.Toggled += isOn => settings.AutoWeaponSwap = isOn;
     }
 
     /// <summary>Two worms with the same color would be impossible to tell apart.</summary>

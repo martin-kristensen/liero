@@ -8,7 +8,7 @@ namespace Liero.Core;
 /// </summary>
 public sealed record PowerUp(string Name)
 {
-    /// <summary>Worms start at level 1 of everything.</summary>
+    /// <summary>Worms start at level 1 of everything, or at this level if the players choose so.</summary>
     public const int MaxLevel = 3;
 
     /// <summary>Also gives all health back.</summary>

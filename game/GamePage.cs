@@ -28,6 +28,10 @@ public partial class GamePage : Control
             };
         }
 
+        var allPowerUps = GetNode<CheckBox>("%AllPowerUps");
+        allPowerUps.ButtonPressed = GameSettings.StartWithAllPowerUps;
+        allPowerUps.Toggled += isOn => GameSettings.StartWithAllPowerUps = isOn;
+
         AddCrateSliders(
             GetNode("%WeaponCrates"),
             GameSettings.MostWeaponCrates,

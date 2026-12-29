@@ -88,6 +88,11 @@ toggle_mode = true
 button_group = SubResource("start_with")
 text = "All weapons in the game"
 
+[node name="AllPowerUps" type="CheckBox" parent="Center/Rows/Cards/MatchCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "All power-ups at level 3"
+
 [node name="Crates" type="VBoxContainer" parent="Center/Rows/Cards"]
 theme_override_constants/separation = 14
 

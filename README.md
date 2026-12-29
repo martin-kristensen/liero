@@ -31,8 +31,9 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
 The main screen has five pages with settings. Game settings: how many kills it takes to win, what the players start
-with, and which crates drop. Map settings: the size of the map, how much dirt and rock it has, and whether to show the
-mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. Key settings: the
+with (weapons, and maybe all power-ups at the highest level), and which crates drop. Map settings: the size of the map, how much dirt and rock it has, and whether to show the
+mini-map. Player settings: names, colors, voices, and whether to
+switch to a weapon when taking it from a crate. Weapon settings: which weapons are in the game. Key settings: the
 keys for both players. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.

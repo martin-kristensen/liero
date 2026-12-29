@@ -49,6 +49,8 @@ public sealed class World
         CrateDrops? weaponCrates = null,
         CrateDrops? healthCrates = null,
         CrateDrops? powerUpCrates = null,
+        bool startWithAllPowerUps = false,
+        ImmutableArray<bool>? switchesToPickups = null,
         MapSettings? map = null)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
@@ -60,10 +62,13 @@ public sealed class World
             healthPerCrate,
             weaponCrates,
             healthCrates,
-            powerUpCrates)
+            powerUpCrates,
+            startWithAllPowerUps,
+            switchesToPickups)
     {
     }
 
+    /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
     public World(
         Terrain terrain,
         int playerCount,
@@ -74,7 +79,9 @@ public sealed class World
         int healthPerCrate = DefaultHealthPerCrate,
         CrateDrops? weaponCrates = null,
         CrateDrops? healthCrates = null,
-        CrateDrops? powerUpCrates = null)
+        CrateDrops? powerUpCrates = null,
+        bool startWithAllPowerUps = false,
+        ImmutableArray<bool>? switchesToPickups = null)
     {
         weaponCrates ??= CrateDrops.Default;
 
@@ -92,7 +99,11 @@ public sealed class World
             // Spread the worms evenly across the map, each in its own small cave.
             var x = terrain.Width * (player + 1) / (playerCount + 1);
             var y = terrain.Height / 2;
-            _worms.Add(new Worm(DigSpawnCave(x, y), startingWeapons ?? Weapon.AtStart));
+            _worms.Add(new Worm(
+                DigSpawnCave(x, y),
+                startingWeapons ?? Weapon.AtStart,
+                startWithAllPowerUps ? PowerUp.MaxLevel : 1,
+                switchesToPickups?[player] ?? true));
         }
 
         // Worms without weapons need something to look for right away.
@@ -421,7 +432,7 @@ public sealed class World
         if (crate.Weapon != null)
         {
             worm.PickUp(crate.Weapon);
-            _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon));
+            _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon, worm));
         }
         else if (crate.Kind == CrateKind.PowerUp)
         {

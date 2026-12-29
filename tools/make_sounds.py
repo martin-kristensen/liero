@@ -192,6 +192,11 @@ def later(seconds, samples):
     return [0.0] * int(seconds * RATE) + samples
 
 
+def faster(speed, samples):
+    """Plays the samples faster, which also makes them a bit higher."""
+    return [samples[int(i * speed)] for i in range(int(len(samples) / speed))]
+
+
 def save(name, samples, volume=0.8):
     if len(sys.argv) > 1 and name not in sys.argv[1:]:
         return
@@ -288,3 +293,8 @@ save("shot_rail", mix(
     (0.45, fade(soften(hum, 3500), 5)),
     (0.25, fade(sweep(0.5, 5200, 700), 6)),
 ))
+
+# The magazine clicks out, a new one clicks in, and then the slide is pulled back.
+magazine = recording("empty_click")
+slide = faster(1.2, recording("pickup_1"))
+save("reload", mix((0.6, magazine), (0.8, later(0.15, magazine)), (0.7, later(0.31, slide))))

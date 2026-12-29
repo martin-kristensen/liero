@@ -13,20 +13,17 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 | Jump, then rope in the air | Space | Enter | A |
 | Fire | F | . (period) | X |
 | Dig | E | - (right of period) | Right shoulder |
-| Throw rope directly | H | M | B |
+| Reload | H | M | B |
 | Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
 
 The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
 In the menus, A chooses and B goes back.
 
-Press jump in the air to throw the rope, and again to let go. The hook
-flies in an arc and takes your own speed with it. It holds you, but does not pull you in. If it hits nothing, it falls
-back down, and you can throw again at once. Push
-left and right in time with a swing to build up speed, and let go on the way up to fling yourself higher.
-Hold up while letting go to add a jump. Hold the climb
-button and press up or down to climb. The rope
-button throws a new rope at any time, also while you hang.
+Press jump in the air to throw the rope, and again to let go. The hook flies in an arc and takes your own speed with
+it. It holds you, but does not pull you in. If it hits nothing, it falls back down, and you can throw again at once.
+Push left and right in time with a swing to build up speed, and let go on the way up to fling yourself higher. Hold up
+while letting go to add a jump. Hold the climb button and press up or down to climb.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
@@ -72,6 +69,7 @@ dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm wi
 reload.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
+Reload early to be ready for the next fight. It takes the whole cooldown, even if only one shot is used.
 Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 

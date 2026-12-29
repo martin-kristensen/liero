@@ -8,5 +8,6 @@
 | `empty_click.wav` | The second click in [GUNRif_M1 GARAND DRY FIRE_MP.wav](https://freesound.org/people/MPierluissi/sounds/460852/) by MPierluissi | CC0 |
 
 `shot_shotgun.wav` also has `pickup_1.wav` in it, and `shot_heavy_shotgun.wav` has `pickup_2.wav`.
+`reload.wav` is made of `empty_click.wav` and `pickup_1.wav`.
 
 All other sounds are made by `tools/make_sounds.py`.

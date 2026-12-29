@@ -659,7 +659,7 @@ pause={
 "script": null
 )]
 }
-p1_rope={
+p1_reload={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,
 "resource_local_to_scene": false,
@@ -688,7 +688,7 @@ p1_rope={
 "script": null
 )]
 }
-p2_rope={
+p2_reload={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,
 "resource_local_to_scene": false,

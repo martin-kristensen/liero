@@ -10,7 +10,8 @@ public class RopeTests
     {
         var world = CreateWorld();
         Run(world, PlayerInput.AimUp, 60);
-        Run(world, PlayerInput.Rope, 1);
+        world.Worms[0].ThrowRope();
+        world.Step(PlayerInput.None);
 
         Run(world, PlayerInput.None, 120);
 
@@ -218,7 +219,8 @@ public class RopeTests
         var world = CreateWorld();
         // Hook the ceiling diagonally ahead, climb off the floor, then let gravity do the work.
         Run(world, PlayerInput.AimUp, 30);
-        Run(world, PlayerInput.Rope, 1);
+        world.Worms[0].ThrowRope();
+        world.Step(PlayerInput.None);
         Run(world, PlayerInput.None, 30);
         Run(world, PlayerInput.Climb | PlayerInput.AimUp, 40);
         var topSpeed = 0;
@@ -301,7 +303,8 @@ public class RopeTests
         var world = new World(TestMaps.RockFloor(width: 1200, height: 1200, floorY: 620), playerCount: 1);
         world.Terrain.Fill(600, 564, radius: 2, Cell.Rock);
         Run(world, PlayerInput.AimUp, 100);
-        Run(world, PlayerInput.Rope, 1);
+        world.Worms[0].ThrowRope();
+        world.Step(PlayerInput.None);
         Run(world, PlayerInput.None, 40);
         for (var x = 0; x < world.Terrain.Width; x++)
         {
@@ -337,7 +340,8 @@ public class RopeTests
         Run(world, PlayerInput.None, 200);
         Run(world, PlayerInput.AimUp, aimUp);
         Run(world, run, 30);
-        Run(world, run | PlayerInput.Rope, 1);
+        world.Worms[0].ThrowRope();
+        world.Step(run);
         return (world, world.Worms[0].Rope!);
     }
 
@@ -345,7 +349,8 @@ public class RopeTests
     {
         var world = CreateWorld();
         Run(world, PlayerInput.AimUp, 60);
-        Run(world, PlayerInput.Rope, 1);
+        world.Worms[0].ThrowRope();
+        world.Step(PlayerInput.None);
         Run(world, PlayerInput.None, 30);
         Run(world, PlayerInput.Climb | PlayerInput.AimUp, 40);
         Run(world, PlayerInput.None, 200);

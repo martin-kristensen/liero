@@ -20,7 +20,7 @@ public enum PlayerInput : ushort
     Jump = 16,
     Fire = 32,
     NextWeapon = 64,
-    Rope = 128,
+    Reload = 128,
 
     /// <summary>Held to climb the rope with AimUp and AimDown.</summary>
     Climb = 256,

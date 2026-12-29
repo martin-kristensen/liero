@@ -30,6 +30,19 @@ public sealed class CarriedWeapon(Weapon weapon)
         }
     }
 
+    /// <summary>Takes the whole cooldown, however many shots are left. Returns false when there is nothing to reload.</summary>
+    internal bool TryReload()
+    {
+        if (!IsReady || Ammo >= Weapon.MagazineSize)
+        {
+            return false;
+        }
+
+        Ammo = 0;
+        CooldownLeft = Weapon.Cooldown;
+        return true;
+    }
+
     internal void AddTo(ref Checksum checksum)
     {
         checksum.Add(Weapon.All.IndexOf(Weapon));

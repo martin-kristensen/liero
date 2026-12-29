@@ -145,6 +145,11 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             _clickCountdown = fired is { MagazineSize: > 1 } ? fired.FireDelay : ClickDelay;
         }
 
+        if (pressed.HasFlag(PlayerInput.Reload) && HeldWeapon is { } held && held.TryReload())
+        {
+            events.Add(new GameEvent(GameEventKind.Reloading, Center, held.Weapon));
+        }
+
         return fired;
     }
 
@@ -215,19 +220,14 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     /// <summary>
     /// Jumping in the air throws a rope, and jumping again lets go of it. After a miss, jumping throws a
-    /// new one right away. The rope button always throws a new one. Holding up while letting go adds a
-    /// jump.
+    /// new one right away. Holding up while letting go adds a jump.
     /// </summary>
     private void UseRope(PlayerInput pressed, bool holdsUp, Terrain terrain, List<GameEvent> events)
     {
         var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
-        var jumpedInAir = jumpPressed && Rope is null or { HasMissed: true } && !IsOnGround(terrain);
-
-        if (pressed.HasFlag(PlayerInput.Rope) || jumpedInAir)
+        if (jumpPressed && Rope is null or { HasMissed: true } && !IsOnGround(terrain))
         {
-            // The hook keeps the worm's own speed, so a throw straight up from a running worm goes forwards too.
-            var speed = Vector.FromAngle(AimAngle, Rope.ThrowSpeed);
-            Rope = new Rope(Center, new Vector(speed.X + Velocity.X, speed.Y + Velocity.Y));
+            ThrowRope();
             events.Add(new GameEvent(GameEventKind.RopeThrown, Center));
         }
         else if (jumpPressed)
@@ -252,6 +252,13 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         {
             events.Add(new GameEvent(GameEventKind.RopeAttached, Rope.Position));
         }
+    }
+
+    /// <summary>The hook keeps the worm's own speed, so a throw straight up from a running worm goes forwards too.</summary>
+    internal void ThrowRope()
+    {
+        var speed = Vector.FromAngle(AimAngle, Rope.ThrowSpeed);
+        Rope = new Rope(Center, new Vector(speed.X + Velocity.X, speed.Y + Velocity.Y));
     }
 
     private void Move(int direction, bool jumpPressed, Terrain terrain, List<GameEvent> events)

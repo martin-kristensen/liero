@@ -13,8 +13,8 @@ public partial class Main : Node3D
 {
     private static readonly string[] Keys =
     [
-        "A/D run   W/S aim   Space jump, rope   F fire   E dig   G weapon   Shift+W/S climb",
-        "Arrows run, aim   Enter jump, rope   . fire   - dig   , weapon   N+Up/Down climb",
+        "A/D run  W/S aim  Space jump, rope  F fire  H reload  E dig  G weapon  Shift climb",
+        "Arrows run, aim  Enter jump, rope  . fire  M reload  - dig  , weapon  N climb",
     ];
 
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];

@@ -18,6 +18,7 @@ public sealed class ProjectileView
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
     private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
     private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
+    private readonly PackedScene _dirtBall = GD.Load<PackedScene>("res://dirt_ball.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
         projectile.Weapon == Weapon.Bazooka ? _rocket
@@ -25,6 +26,7 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.Mine ? _mine
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
         : projectile.Weapon == Weapon.ClusterGrenade ? _clusterGrenade
+        : projectile.Weapon == Weapon.DirtGun ? _dirtBall
         : _bullet;
 
     public static void Place(Projectile projectile, Node3D node)

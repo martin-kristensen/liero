@@ -275,9 +275,29 @@ public sealed class World
             if (projectile.Step(Terrain, _worms, _events))
             {
                 _projectiles.RemoveAt(i);
-                Explode(projectile);
+                if (projectile.Weapon.DirtRadius > 0)
+                {
+                    AddDirt(projectile);
+                }
+                else
+                {
+                    Explode(projectile);
+                }
             }
         }
+    }
+
+    /// <summary>Leaves a blob of dirt, but never on top of worms or crates.</summary>
+    private void AddDirt(Projectile projectile)
+    {
+        var position = projectile.LastOpenPosition;
+        var added = Terrain.AddDirt(
+            Units.ToCell(position.X),
+            Units.ToCell(position.Y),
+            projectile.Weapon.DirtRadius,
+            (x, y) => _worms.Any(w => w.IsAlive && Units.BoxCovers(w.Position, Worm.Width, Worm.Height, x, y))
+                || _crates.Any(crate => Units.BoxCovers(crate.Position, Crate.Size, Crate.Size, x, y)));
+        _events.Add(new GameEvent(GameEventKind.DirtAdded, position, projectile.Weapon, Amount: added));
     }
 
     private void Explode(Projectile projectile)

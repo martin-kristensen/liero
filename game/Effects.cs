@@ -53,6 +53,7 @@ public partial class Effects : Node3D
 
                 break;
 
+            case GameEventKind.DirtAdded:
             case GameEventKind.Dug:
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
                 break;

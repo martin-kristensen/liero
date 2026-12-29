@@ -235,6 +235,130 @@ height = 0.2
 material = SubResource("wood_material")
 size = Vector3(0.16, 0.13, 0.09)
 
+[sub_resource type="StandardMaterial3D" id="dirt_material"]
+albedo_color = Color(0.5, 0.33, 0.19, 1)
+
+[sub_resource type="StandardMaterial3D" id="glass_material"]
+albedo_color = Color(0.78, 0.55, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="frame_uzi"]
+material = SubResource("metal_material")
+size = Vector3(0.34, 0.15, 0.11)
+
+[sub_resource type="CylinderMesh" id="barrel_uzi"]
+material = SubResource("metal_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.14
+
+[sub_resource type="BoxMesh" id="magazine_uzi"]
+material = SubResource("brass_material")
+size = Vector3(0.09, 0.3, 0.07)
+
+[sub_resource type="BoxMesh" id="bolt_uzi"]
+material = SubResource("red_material")
+size = Vector3(0.06, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="stock_uzi"]
+material = SubResource("metal_material")
+size = Vector3(0.16, 0.04, 0.05)
+
+[sub_resource type="CylinderMesh" id="barrel_sniperrifle"]
+material = SubResource("metal_material")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.72
+
+[sub_resource type="CylinderMesh" id="muzzle_sniperrifle"]
+material = SubResource("metal_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.08
+
+[sub_resource type="BoxMesh" id="body_sniperrifle"]
+material = SubResource("olive_material")
+size = Vector3(0.46, 0.12, 0.1)
+
+[sub_resource type="BoxMesh" id="stock_sniperrifle"]
+material = SubResource("olive_material")
+size = Vector3(0.24, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="magazine_sniperrifle"]
+material = SubResource("metal_material")
+size = Vector3(0.1, 0.12, 0.07)
+
+[sub_resource type="CylinderMesh" id="scope_sniperrifle"]
+material = SubResource("metal_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.26
+
+[sub_resource type="CylinderMesh" id="lens_sniperrifle"]
+material = SubResource("energy_material")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="barrel_magnum"]
+material = SubResource("metal_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.38
+
+[sub_resource type="BoxMesh" id="rib_magnum"]
+material = SubResource("metal_material")
+size = Vector3(0.34, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="sight_magnum"]
+material = SubResource("red_material")
+size = Vector3(0.05, 0.05, 0.03)
+
+[sub_resource type="CylinderMesh" id="cylinder_magnum"]
+material = SubResource("brass_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.15
+
+[sub_resource type="BoxMesh" id="frame_magnum"]
+material = SubResource("metal_material")
+size = Vector3(0.24, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="grip_magnum"]
+material = SubResource("wood_material")
+size = Vector3(0.1, 0.24, 0.09)
+
+[sub_resource type="CylinderMesh" id="barrel_dirtgun"]
+material = SubResource("metal_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="muzzle_dirtgun"]
+material = SubResource("metal_material")
+top_radius = 0.08
+bottom_radius = 0.14
+height = 0.12
+
+[sub_resource type="BoxMesh" id="body_dirtgun"]
+material = SubResource("olive_material")
+size = Vector3(0.34, 0.17, 0.15)
+
+[sub_resource type="CylinderMesh" id="tank_dirtgun"]
+material = SubResource("glass_material")
+top_radius = 0.13
+bottom_radius = 0.07
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="dirt_dirtgun"]
+material = SubResource("dirt_material")
+top_radius = 0.115
+bottom_radius = 0.08
+height = 0.05
+
+[sub_resource type="BoxMesh" id="grip_dirtgun"]
+material = SubResource("wood_material")
+size = Vector3(0.08, 0.18, 0.08)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -466,3 +590,125 @@ mesh = SubResource("battery_railgun")
 [node name="Stock" type="MeshInstance3D" parent="RailGun"]
 position = Vector3(-0.2, -0.04, 0)
 mesh = SubResource("stock_railgun")
+
+[node name="Uzi" type="Node3D" parent="."]
+position = Vector3(0.12, -0.02, 0)
+visible = false
+
+[node name="Frame" type="MeshInstance3D" parent="Uzi"]
+position = Vector3(0.14, 0.04, 0)
+mesh = SubResource("frame_uzi")
+
+[node name="Barrel" type="MeshInstance3D" parent="Uzi"]
+position = Vector3(0.38, 0.05, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_uzi")
+
+[node name="Magazine" type="MeshInstance3D" parent="Uzi"]
+position = Vector3(0.14, -0.17, 0)
+mesh = SubResource("magazine_uzi")
+
+[node name="Bolt" type="MeshInstance3D" parent="Uzi"]
+position = Vector3(0.1, 0.135, 0)
+mesh = SubResource("bolt_uzi")
+
+[node name="Stock" type="MeshInstance3D" parent="Uzi"]
+position = Vector3(-0.1, 0.02, 0)
+mesh = SubResource("stock_uzi")
+
+[node name="SniperRifle" type="Node3D" parent="."]
+position = Vector3(0.18, -0.02, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.6, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_sniperrifle")
+
+[node name="Muzzle" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.95, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("muzzle_sniperrifle")
+
+[node name="Body" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.1, 0.01, 0)
+mesh = SubResource("body_sniperrifle")
+
+[node name="Stock" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(-0.22, -0.05, 0)
+mesh = SubResource("stock_sniperrifle")
+
+[node name="Magazine" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.14, -0.1, 0)
+mesh = SubResource("magazine_sniperrifle")
+
+[node name="Scope" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.1, 0.15, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("scope_sniperrifle")
+
+[node name="Lens" type="MeshInstance3D" parent="SniperRifle"]
+position = Vector3(0.24, 0.15, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lens_sniperrifle")
+
+[node name="Magnum" type="Node3D" parent="."]
+position = Vector3(0.2, 0, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(0.32, 0.06, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_magnum")
+
+[node name="Rib" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(0.3, 0.1, 0)
+mesh = SubResource("rib_magnum")
+
+[node name="Sight" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(0.46, 0.14, 0)
+mesh = SubResource("sight_magnum")
+
+[node name="Cylinder" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(0.07, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("cylinder_magnum")
+
+[node name="Frame" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(0.04, 0.04, 0)
+mesh = SubResource("frame_magnum")
+
+[node name="Grip" type="MeshInstance3D" parent="Magnum"]
+position = Vector3(-0.08, -0.1, 0)
+rotation_degrees = Vector3(0, 0, -20)
+mesh = SubResource("grip_magnum")
+
+[node name="DirtGun" type="Node3D" parent="."]
+position = Vector3(0.15, -0.04, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.4, 0.02, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_dirtgun")
+
+[node name="Muzzle" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.64, 0.02, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("muzzle_dirtgun")
+
+[node name="Body" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.08, 0, 0)
+mesh = SubResource("body_dirtgun")
+
+[node name="Tank" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.08, 0.17, 0)
+mesh = SubResource("tank_dirtgun")
+
+[node name="Dirt" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.08, 0.29, 0)
+mesh = SubResource("dirt_dirtgun")
+
+[node name="Grip" type="MeshInstance3D" parent="DirtGun"]
+position = Vector3(0.02, -0.15, 0)
+mesh = SubResource("grip_dirtgun")

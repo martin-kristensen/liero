@@ -69,6 +69,10 @@ takes five seconds to reload.
 The rail gun fires a beam that hits at once, straight across the map. It drills a thin tunnel through up to 80 cells of
 dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm with 5 health. It takes three seconds to
 reload.
+The uzi empties its 20 shots in one second, but each hurts less than one from the light machine gun. The sniper rifle
+has a long line to aim with instead of a dot, and hits exactly there: three hits kill a healthy worm. So do three hits
+from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The dirt gun does no damage.
+It fills the air with dirt where it hits, for walls, bridges and closing tunnels.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
 Reload early to be ready for the next fight. It takes the whole cooldown, even if only one shot is used.

@@ -10,6 +10,11 @@ public static class Units
     public const int PerCell = 1000;
 
     /// <summary>The cell that contains this position. Also correct for negative positions.</summary>
+    /// <summary>Whether a box touches this cell. The position is the middle of the box's bottom edge.</summary>
+    internal static bool BoxCovers(Vector position, int width, int height, int x, int y) =>
+        x >= ToCell(position.X - width / 2) && x <= ToCell(position.X + width / 2 - 1)
+        && y >= ToCell(position.Y - height) && y <= ToCell(position.Y - 1);
+
     public static int ToCell(int position) =>
         position >= 0 ? position / PerCell : (position - PerCell + 1) / PerCell;
 

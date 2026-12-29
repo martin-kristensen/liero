@@ -21,6 +21,10 @@ public partial class GunView : Node3D
         [Weapon.Mine] = "Mine",
         [Weapon.ClusterLauncher] = "ClusterLauncher",
         [Weapon.RailGun] = "RailGun",
+        [Weapon.Uzi] = "Uzi",
+        [Weapon.SniperRifle] = "SniperRifle",
+        [Weapon.Magnum] = "Magnum",
+        [Weapon.DirtGun] = "DirtGun",
     };
 
     private float _kick;

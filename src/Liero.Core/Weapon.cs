@@ -150,6 +150,60 @@ public sealed record Weapon
         Cooldown = 180,
     };
 
+    /// <summary>Empties its small magazine in one second. Each bullet hurts less than one from the light machine gun.</summary>
+    public static readonly Weapon Uzi = new()
+    {
+        Name = "Uzi",
+        FireDelay = 3,
+        Speed = 5000,
+        Gravity = 5,
+        Spread = 50,
+        BlastRadius = 3,
+        HitDamage = 4,
+        MagazineSize = 20,
+        Cooldown = 60,
+    };
+
+    /// <summary>Fast bullets that fly in a straight line and hit exactly where the worm aims.</summary>
+    public static readonly Weapon SniperRifle = new()
+    {
+        Name = "Sniper rifle",
+        FireDelay = 50,
+        Speed = 12000,
+        Gravity = 0,
+        BlastRadius = 3,
+        HitDamage = 45,
+        MagazineSize = 6,
+        Cooldown = 180,
+    };
+
+    /// <summary>Three hits kill a healthy worm, but it fires slowly and takes four seconds to reload.</summary>
+    public static readonly Weapon Magnum = new()
+    {
+        Name = ".44 Magnum",
+        FireDelay = 35,
+        Speed = 7000,
+        Gravity = 5,
+        Spread = 5,
+        BlastRadius = 5,
+        HitDamage = 35,
+        MagazineSize = 8,
+        Cooldown = 240,
+    };
+
+    /// <summary>Builds walls and bridges instead of making holes. It hurts nobody.</summary>
+    public static readonly Weapon DirtGun = new()
+    {
+        Name = "Dirt gun",
+        FireDelay = 10,
+        Speed = 3500,
+        Gravity = 20,
+        BlastRadius = 0,
+        DirtRadius = 7,
+        MagazineSize = 15,
+        Cooldown = 120,
+    };
+
     /// <summary>What a worm digs with. Every worm always has it, so it is not in <see cref="All"/>.</summary>
     public static readonly Weapon Shovel = new()
     {
@@ -162,10 +216,14 @@ public sealed record Weapon
     };
 
     /// <summary>Every weapon a worm can carry.</summary>
-    public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun];
+    public static readonly ImmutableArray<Weapon> All =
+    [
+        MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun, Uzi,
+        SniperRifle, Magnum, DirtGun,
+    ];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
-    public static readonly ImmutableArray<Weapon> InCrates = [Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun];
+    public static readonly ImmutableArray<Weapon> InCrates = All.Remove(MachineGun);
 
     /// <summary>What a worm carries when it starts, unless the world is told otherwise.</summary>
     public static readonly ImmutableArray<Weapon> AtStart = [MachineGun];
@@ -211,6 +269,9 @@ public sealed record Weapon
     /// everything on its way at once, so it has no speed.
     /// </summary>
     public int BeamDepth { get; init; }
+
+    /// <summary>The size of the blob of dirt a shot leaves, in cells, or 0 if it makes a hole instead.</summary>
+    public int DirtRadius { get; init; }
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }

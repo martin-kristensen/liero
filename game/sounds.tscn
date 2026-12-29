@@ -42,6 +42,11 @@
 [ext_resource type="AudioStream" path="res://sounds/empty_click.wav" id="empty_click"]
 [ext_resource type="AudioStream" path="res://sounds/shot_rail.wav" id="shot_rail"]
 [ext_resource type="AudioStream" path="res://sounds/reload.wav" id="reload"]
+[ext_resource type="AudioStream" path="res://sounds/shot_uzi.wav" id="shot_uzi"]
+[ext_resource type="AudioStream" path="res://sounds/shot_sniper.wav" id="shot_sniper"]
+[ext_resource type="AudioStream" path="res://sounds/shot_magnum.wav" id="shot_magnum"]
+[ext_resource type="AudioStream" path="res://sounds/shot_dirt.wav" id="shot_dirt"]
+[ext_resource type="AudioStream" path="res://sounds/dirt_added.wav" id="dirt_added"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -211,3 +216,28 @@ max_polyphony = 2
 stream = ExtResource("reload")
 volume_db = -16.0
 max_polyphony = 2
+
+[node name="ShotUzi" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_uzi")
+volume_db = -17.0
+max_polyphony = 6
+
+[node name="ShotSniper" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_sniper")
+volume_db = -9.0
+max_polyphony = 2
+
+[node name="ShotMagnum" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_magnum")
+volume_db = -10.0
+max_polyphony = 3
+
+[node name="ShotDirt" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_dirt")
+volume_db = -12.0
+max_polyphony = 3
+
+[node name="DirtAdded" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("dirt_added")
+volume_db = -13.0
+max_polyphony = 4

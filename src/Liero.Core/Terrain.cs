@@ -121,6 +121,25 @@ public sealed class Terrain
         }
     }
 
+    /// <summary>
+    /// Fills the air in a circle with dirt, except where something is in the way. Returns the number of cells filled.
+    /// </summary>
+    internal int AddDirt(int centerX, int centerY, int radius, Func<int, int, bool> isTaken)
+    {
+        var added = 0;
+        foreach (var (x, y) in Circle(centerX, centerY, radius))
+        {
+            if (this[x, y] == Cell.Air && !isTaken(x, y))
+            {
+                this[x, y] = Cell.Dirt;
+                added++;
+            }
+        }
+
+        RemoveLoosePieces(centerX, centerY, radius);
+        return added;
+    }
+
     public void Fill(int centerX, int centerY, int radius, Cell value)
     {
         foreach (var (x, y) in Circle(centerX, centerY, radius))

@@ -16,6 +16,15 @@ material = SubResource("crosshair_material")
 radius = 0.1
 height = 0.2
 
+[sub_resource type="StandardMaterial3D" id="aim_line_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.25, 0.2, 0.7)
+
+[sub_resource type="BoxMesh" id="aim_line_mesh"]
+material = SubResource("aim_line_material")
+size = Vector3(9, 0.05, 0.05)
+
 [sub_resource type="StandardMaterial3D" id="health_material"]
 shading_mode = 0
 albedo_color = Color(0.95, 0.25, 0.25, 1)
@@ -58,6 +67,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
 cast_shadow = 0
 mesh = SubResource("crosshair_mesh")
+
+[node name="AimLine" type="MeshInstance3D" parent="AimPivot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+cast_shadow = 0
+mesh = SubResource("aim_line_mesh")
 
 [node name="HealthBar" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.1)

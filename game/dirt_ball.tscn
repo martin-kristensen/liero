@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.62, 0.42, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("material")
+radius = 0.17
+height = 0.34
+radial_segments = 8
+rings = 4
+
+[node name="DirtBall" type="MeshInstance3D"]
+mesh = SubResource("mesh")

@@ -298,3 +298,22 @@ save("shot_rail", mix(
 magazine = recording("empty_click")
 slide = faster(1.2, recording("pickup_1"))
 save("reload", mix((0.6, magazine), (0.8, later(0.15, magazine)), (0.7, later(0.31, slide))))
+
+# Thin and short, since it fires twenty times a second.
+save("shot_uzi", gunshot(0.09, brightness=2700, thinness=420, snap=8, grit=8))
+
+# A hard crack that rolls away over the hills.
+sniper_shot = mix((1.0, gunshot(0.35, brightness=3200, thinness=180, snap=7, grit=14)), (0.8, fade(sweep(0.2, 190, 55), 6)))
+save("shot_sniper", mix((1.0, sniper_shot), (0.35, later(0.12, fade(soften(noise(0.8, 1400, 250), 900), 4)))))
+
+# The boom of a big revolver.
+save("shot_magnum", mix(
+    (1.0, gunshot(0.5, brightness=1700, thinness=70, snap=6, grit=16)),
+    (1.1, fade(sweep(0.3, 150, 42), 5)),
+))
+
+# A soft puff of air, and then a wet lump of dirt that lands.
+puff = fade(soften(noise(0.16, 1800, 400), 1500), 5)
+save("shot_dirt", mix((1.0, fade(sweep(0.16, 240, 90), 6)), (0.9, puff)))
+thud = fade(sweep(0.16, 130, 55), 6)
+save("dirt_added", mix((1.0, thud), (0.6, gravel(pebbles=9, seconds=0.16, low=400, high=1800))))

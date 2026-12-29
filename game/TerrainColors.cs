@@ -44,8 +44,9 @@ public sealed class TerrainColors
                 depth = terrain.IsSolid(x, y) ? depth + 1 : 0;
                 var isDirt = terrain[x, y] == Cell.Dirt;
                 _hasGrassOnTop[x, y] = isDirt && depth == 1;
-                _colors[x, y] = !isDirt ? RockColor(x, y)
-                    : depth <= GrassDepth(x) ? GrassColor(x, y)
+                _colors[x, y] = terrain[x, y] == Cell.Rock ? RockColor(x, y)
+                    : isDirt && depth <= GrassDepth(x) ? GrassColor(x, y)
+                    // Air gets a color too, for when a dirt gun fills it.
                     : DirtColor(x, y);
             }
         }

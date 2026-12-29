@@ -14,6 +14,9 @@ public enum GameEventKind
     Bounced,
     MineArmed,
     Dug,
+
+    /// <summary>A shot left a blob of dirt.</summary>
+    DirtAdded,
     Jumped,
     RopeThrown,
     RopeAttached,

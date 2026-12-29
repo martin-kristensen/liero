@@ -33,6 +33,9 @@ internal static class BotSights
     /// <summary>Stay this far from the small grenades of a cluster.</summary>
     private const int ClusterDistance = 45 * Units.PerCell;
 
+    /// <summary>The small grenades of a cluster often hit a worm this close to where they are thrown.</summary>
+    private const int ClusterReach = 30 * Units.PerCell;
+
     private static readonly List<GameEvent> Ignored = [];
 
     /// <param name="target">A worm where the bot thinks that the other worm will be.</param>
@@ -109,7 +112,13 @@ internal static class BotSights
                     return 0;
                 }
 
-                return shot.DamageTo(target) * HitsExpected(worm, target, weapon) / 100 * LongFlight / (LongFlight + tick);
+                var damage = shot.DamageTo(target);
+                if (weapon.Cluster is { } cluster && shot.Position.DistanceTo(target.Center) < ClusterReach)
+                {
+                    damage += cluster.BlastDamage / 2;
+                }
+
+                return damage * HitsExpected(worm, target, weapon) / 100 * LongFlight / (LongFlight + tick);
             }
 
             if (shot.HasFadedAway)

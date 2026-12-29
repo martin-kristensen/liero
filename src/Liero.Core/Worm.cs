@@ -52,7 +52,9 @@ public sealed class Worm(
     private const int RopeSpeedPerLevel = 1000;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
+    private readonly int _weaponsToFinish = startingWeapons.Length;
     private readonly int[] _levels = [.. PowerUp.All.Select(_ => startingLevel)];
+    private ImmutableArray<Weapon> _startingWeapons = startingWeapons;
     private PlayerInput _previousInput;
     private int _weaponIndex;
     private int _clickCountdown;
@@ -101,6 +103,12 @@ public sealed class Worm(
     /// <summary>Worms this player has killed, minus the times it killed itself. Never below zero.</summary>
     public int Kills { get; internal set; }
 
+    /// <summary>In a gun game, how many weapons this player has got a kill with.</summary>
+    public int WeaponsFinished => _weaponsToFinish - _startingWeapons.Length;
+
+    /// <summary>In a gun game, how many weapons this player needs a kill with to win.</summary>
+    public int WeaponsToFinish => _weaponsToFinish;
+
     public WormStats Stats { get; } = new();
 
     public Vector Center => Position with { Y = Position.Y - Height / 2 };
@@ -126,6 +134,34 @@ public sealed class Worm(
         {
             _weaponIndex = index;
         }
+    }
+
+    /// <summary>
+    /// Takes a weapon away for the rest of a gun game. Returns false if it was already gone, such as when a mine kills
+    /// a worm long after it was thrown.
+    /// </summary>
+    internal bool Finish(Weapon weapon)
+    {
+        if (!_startingWeapons.Contains(weapon))
+        {
+            return false;
+        }
+
+        _startingWeapons = _startingWeapons.Remove(weapon);
+        var index = _weapons.FindIndex(carried => carried.Weapon == weapon);
+        _weapons.RemoveAt(index);
+
+        // Keeps what it holds, or takes the next one if that was the finished weapon.
+        if (index < _weaponIndex)
+        {
+            _weaponIndex--;
+        }
+        else if (_weaponIndex == _weapons.Count)
+        {
+            _weaponIndex = 0;
+        }
+
+        return true;
     }
 
     /// <summary>Moves the worm one tick. Returns the weapon it fires, if any, or the shovel when it digs.</summary>
@@ -250,7 +286,7 @@ public sealed class Worm(
 
         // Weapons from crates are lost when the worm dies.
         _weapons.Clear();
-        _weapons.AddRange(startingWeapons.Select(weapon => new CarriedWeapon(weapon)));
+        _weapons.AddRange(_startingWeapons.Select(weapon => new CarriedWeapon(weapon)));
         _weaponIndex = 0;
     }
 
@@ -280,6 +316,11 @@ public sealed class Worm(
         checksum.Add(Burn?.TicksLeft ?? 0);
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
+        foreach (var weapon in _startingWeapons)
+        {
+            checksum.Add(Core.Weapon.All.IndexOf(weapon));
+        }
+
         Rope?.AddTo(ref checksum);
     }
 

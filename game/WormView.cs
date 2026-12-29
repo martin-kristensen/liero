@@ -116,6 +116,9 @@ public partial class WormView : Node3D
 
     public void ShowPickup(Weapon weapon) => ShowText($"+ {weapon.Name}");
 
+    /// <summary>In a gun game, when it got a kill with this weapon.</summary>
+    public void ShowFinished(Weapon weapon) => ShowText($"{weapon.Name} done!");
+
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
     /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>

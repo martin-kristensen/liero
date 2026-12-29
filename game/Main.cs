@@ -119,7 +119,8 @@ public partial class Main : Node3D
             GameSettings.PowerUpCrates,
             GameSettings.StartWithAllPowerUps,
             [.. Players.Select(player => player.AutoWeaponSwap)],
-            GameSettings.CratesCanBreak);
+            GameSettings.CratesCanBreak,
+            GameSettings.IsGunGame);
         _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 
@@ -163,6 +164,11 @@ public partial class Main : Node3D
             if (gameEvent.Kind == GameEventKind.HealthPickedUp && player is { } healed)
             {
                 _wormViews[healed].ShowHealing(gameEvent.Amount);
+            }
+
+            if (gameEvent.Kind == GameEventKind.WeaponFinished && player is { } killer)
+            {
+                _wormViews[killer].ShowFinished(gameEvent.Weapon!);
             }
 
             // When the worm switches to the weapon, its name is shown anyway.
@@ -235,7 +241,8 @@ public partial class Main : Node3D
         {
             var worm = _world.Worms[player];
             _wormViews[player].ShowWorm(worm);
-            _panels[player].ShowWorm(worm, GameSettings.KillsToWin, _weaponPictures);
+            _panels[player].ShowScore(worm, _world.IsGunGame ? null : GameSettings.KillsToWin);
+            _panels[player].ShowWorm(worm, _weaponPictures);
         }
 
         var onScreen = _wormViews

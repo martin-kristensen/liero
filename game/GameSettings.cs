@@ -39,6 +39,9 @@ public static class GameSettings
         new() { Name = "Blue", ColorIndex = 1 },
     ];
 
+    /// <summary>Whether players need a kill with each weapon to win, instead of a number of kills.</summary>
+    public static bool IsGunGame { get; set; }
+
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
     /// <summary>What random maps are like.</summary>
@@ -77,7 +80,7 @@ public static class GameSettings
     /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
     public static HashSet<Weapon> WeaponsLeftOut { get; } = [];
 
-    public static ImmutableArray<Weapon> StartingWeapons => StartWith switch
+    public static ImmutableArray<Weapon> StartingWeapons => IsGunGame ? ChosenWeapons : StartWith switch
     {
         StartWith.Nothing => [],
         StartWith.LightMachineGun => Weapon.AtStart,
@@ -96,6 +99,7 @@ public static class GameSettings
     public static void Save()
     {
         var file = new ConfigFile();
+        file.SetValue(GameSection, "gun_game", IsGunGame);
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(Map.Size));
         file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
@@ -147,6 +151,7 @@ public static class GameSettings
             return;
         }
 
+        IsGunGame = file.GetValue(GameSection, "gun_game", IsGunGame).AsBool();
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         Map = new MapSettings(
             MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(Map.Size), MapSize.All.Length)],

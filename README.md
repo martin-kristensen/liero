@@ -40,8 +40,10 @@ with R or Start). Esc (or Back) pauses the game.
 
 The main screen has five pages with settings:
 
-- Game settings: how many kills it takes to win, what the players start with (weapons, and maybe all power-ups at
-  the highest level), which crates drop, and whether they can be destroyed.
+- Game settings: a normal game or a gun game (start with all weapons, lose each one after a kill with it, and win when
+  none is left; the shovel and the dirt gun do not count), how many kills it takes to win, what the
+  players start with (weapons, and maybe all power-ups at the highest level), which crates drop, and whether they can be
+  destroyed.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.

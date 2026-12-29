@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://GamePage.cs" id="1"]
 
+[sub_resource type="ButtonGroup" id="mode"]
+
 [sub_resource type="ButtonGroup" id="start_with"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
@@ -45,23 +47,56 @@ theme_override_constants/separation = 28
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/MatchCard"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="KillsLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
+[node name="ModeLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
+text = "Game mode"
+
+[node name="Mode" type="HBoxContainer" parent="Center/Rows/Cards/MatchCard/Rows"]
+theme_override_constants/separation = 8
+
+[node name="Normal" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/Mode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 46)
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("mode")
+text = "Normal"
+
+[node name="GunGame" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/Mode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 46)
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("mode")
+text = "Gun game"
+
+[node name="HowToWin" type="MarginContainer" parent="Center/Rows/Cards/MatchCard/Rows"]
+custom_minimum_size = Vector2(0, 46)
+
+[node name="KillsRow" type="HBoxContainer" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin"]
+unique_name_in_owner = true
+
+[node name="KillsLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin/KillsRow"]
+size_flags_horizontal = 3
 text = "Kills to win"
 
-[node name="KillsToWin" type="SpinBox" parent="Center/Rows/Cards/MatchCard/Rows"]
+[node name="KillsToWin" type="SpinBox" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin/KillsRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 46)
-size_flags_horizontal = 0
 min_value = 1.0
 max_value = 50.0
 value = 10.0
 alignment = 1
 
-[node name="Space" type="Control" parent="Center/Rows/Cards/MatchCard/Rows"]
-custom_minimum_size = Vector2(0, 6)
+[node name="GunGameHelp" type="Label" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 16
+text = "Get a kill with each weapon to win.
+You lose a weapon when you do."
 
 [node name="StartLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
@@ -93,9 +128,6 @@ text = "All weapons in the game"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 text = "All power-ups at level 3"
-
-[node name="CratesSpace" type="Control" parent="Center/Rows/Cards/MatchCard/Rows"]
-custom_minimum_size = Vector2(0, 0)
 
 [node name="CratesLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24

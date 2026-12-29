@@ -28,6 +28,9 @@ public enum GameEventKind
     WormHurt,
     WormDied,
     WormRespawned,
+
+    /// <summary>In a gun game, a worm got a kill with a weapon and has lost it.</summary>
+    WeaponFinished,
     RoundWon,
 }
 
@@ -35,8 +38,8 @@ public enum GameEventKind
 /// Something that happened during one tick, for sounds and effects. Events never change the game,
 /// so they are not part of the checksum.
 /// </summary>
-/// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces and pickups.</param>
-/// <param name="Worm">The worm it happened to, for jumps, wounds, pickups and deaths.</param>
+/// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces, pickups and finished weapons.</param>
+/// <param name="Worm">The worm it happened to, for jumps, wounds, pickups, deaths and finished weapons.</param>
 /// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, its new level
 /// of a power-up, or health lost by a crate.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>

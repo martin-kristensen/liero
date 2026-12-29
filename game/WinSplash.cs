@@ -74,7 +74,7 @@ public partial class WinSplash : Control
         GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
 
         ShowWinner(world.Worms[winner], players[winner]);
-        ShowTable(world.Worms, players, pictures);
+        ShowTable(world, players, pictures);
 
         SetLocked(true);
         Modulate = Colors.Transparent;
@@ -140,10 +140,11 @@ public partial class WinSplash : Control
     }
 
     private void ShowTable(
-        IReadOnlyList<Worm> worms,
+        World world,
         IReadOnlyList<PlayerSettings> players,
         IReadOnlyDictionary<Weapon, Texture2D> pictures)
     {
+        var worms = world.Worms;
         foreach (var child in _table.GetChildren())
         {
             _table.RemoveChild(child);
@@ -151,6 +152,11 @@ public partial class WinSplash : Control
         }
 
         AddRow("", [.. players.Select(player => CreateText(player.Name, player.Color.Lightened(0.4f)))]);
+        if (world.IsGunGame)
+        {
+            AddNumbers("Weapons done", worms, worm => worm.WeaponsFinished);
+        }
+
         AddNumbers("Kills", worms, worm => worm.Kills);
         AddNumbers("Deaths", worms, worm => worm.Stats.Deaths, lowestIsBest: true);
         AddNumbers("Best streak", worms, worm => worm.Stats.BestStreak);

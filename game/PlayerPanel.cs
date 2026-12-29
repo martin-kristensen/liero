@@ -17,6 +17,7 @@ public partial class PlayerPanel : PanelContainer
         powerUp => powerUp,
         powerUp => new PowerUpBadge(powerUp));
 
+    private Label _killsLabel = null!;
     private Label _kills = null!;
     private ProgressBar _healthBar = null!;
     private Label _health = null!;
@@ -27,6 +28,7 @@ public partial class PlayerPanel : PanelContainer
 
     public override void _Ready()
     {
+        _killsLabel = GetNode<Label>("%KillsLabel");
         _kills = GetNode<Label>("%Kills");
         _healthBar = GetNode<ProgressBar>("%HealthBar");
         _health = GetNode<Label>("%Health");
@@ -57,9 +59,17 @@ public partial class PlayerPanel : PanelContainer
         }
     }
 
-    public void ShowWorm(Worm worm, int killsToWin, IReadOnlyDictionary<Weapon, Texture2D> weaponPictures)
+    /// <param name="killsToWin">Null in a gun game, where finished weapons count instead of kills.</param>
+    public void ShowScore(Worm worm, int? killsToWin)
     {
-        _kills.Text = $"{worm.Kills} / {killsToWin}";
+        _killsLabel.Text = killsToWin == null ? "Weapons" : "Kills";
+        _kills.Text = killsToWin == null
+            ? $"{worm.WeaponsFinished} / {worm.WeaponsToFinish}"
+            : $"{worm.Kills} / {killsToWin}";
+    }
+
+    public void ShowWorm(Worm worm, IReadOnlyDictionary<Weapon, Texture2D> weaponPictures)
+    {
         _healthBar.Value = (double)worm.Health / worm.MaxHealth;
         _health.Text = $"{worm.Health} / {worm.MaxHealth}";
         ShowWeapon(worm.HeldWeapon, weaponPictures);

@@ -10,6 +10,9 @@ public partial class GamePage : Control
 {
     public override void _Ready()
     {
+        AddMode("%Normal", isGunGame: false);
+        AddMode("%GunGame", isGunGame: true);
+
         var killsToWin = GetNode<SpinBox>("%KillsToWin");
         killsToWin.MaxValue = GameSettings.MostKillsToWin;
         killsToWin.Value = GameSettings.KillsToWin;
@@ -24,7 +27,7 @@ public partial class GamePage : Control
             startButtons[i].Pressed += () =>
             {
                 GameSettings.StartWith = choice;
-                ShowWeaponCrates();
+                ShowWhatApplies();
             };
         }
 
@@ -41,7 +44,7 @@ public partial class GamePage : Control
             GameSettings.MostWeaponCrates,
             GameSettings.WeaponCrates,
             crates => GameSettings.WeaponCrates = crates);
-        ShowWeaponCrates();
+        ShowWhatApplies();
 
         var healthCrates = GetNode("%HealthCrates");
         AddCrateSliders(
@@ -83,18 +86,43 @@ public partial class GamePage : Control
             seconds => choose(current = current with { Seconds = seconds }));
     }
 
-    /// <summary>What players start with decides whether there can be weapon crates, and whether there must be.</summary>
-    private void ShowWeaponCrates()
+    private void AddMode(string buttonName, bool isGunGame)
     {
-        var hasAll = GameSettings.StartWith == StartWith.AllWeapons;
-        GetNode<Control>("%WeaponCard").Modulate = new Color(1, 1, 1, hasAll ? 0.35f : 1);
+        var button = GetNode<Button>(buttonName);
+        button.ButtonPressed = GameSettings.IsGunGame == isGunGame;
+        button.Pressed += () =>
+        {
+            GameSettings.IsGunGame = isGunGame;
+            ShowWhatApplies();
+        };
+    }
 
+    /// <summary>
+    /// A gun game has its own way to win and always starts with all weapons. What players start with also decides
+    /// whether there can be weapon crates, and whether there must be.
+    /// </summary>
+    private void ShowWhatApplies()
+    {
+        var isNormal = !GameSettings.IsGunGame;
+        GetNode<Control>("%GunGameHelp").Visible = !isNormal;
+        GetNode<Control>("%KillsRow").Visible = isNormal;
+        GetNode<Control>("%StartWith").Modulate = Faded(isNormal);
+        foreach (var button in GetNode("%StartWith").GetChildren().Cast<Button>())
+        {
+            button.Disabled = !isNormal;
+            button.FocusMode = isNormal ? FocusModeEnum.All : FocusModeEnum.None;
+        }
+
+        var hasWeaponCrates = isNormal && GameSettings.StartWith != StartWith.AllWeapons;
+        GetNode<Control>("%WeaponCard").Modulate = Faded(hasWeaponCrates);
         var sliders = GetNode("%WeaponCrates").GetChildren().OfType<Slider>().ToArray();
         sliders[0].MinValue = GameSettings.FewestWeaponCrates;
         foreach (var slider in sliders)
         {
-            slider.Editable = !hasAll;
-            slider.FocusMode = hasAll ? FocusModeEnum.None : FocusModeEnum.All;
+            slider.Editable = hasWeaponCrates;
+            slider.FocusMode = hasWeaponCrates ? FocusModeEnum.All : FocusModeEnum.None;
         }
     }
+
+    private static Color Faded(bool applies) => new(1, 1, 1, applies ? 1 : 0.35f);
 }

@@ -58,7 +58,8 @@ public sealed class World
         bool startWithAllPowerUps = false,
         ImmutableArray<bool>? switchesToPickups = null,
         bool cratesCanBreak = false,
-        MapSettings? map = null)
+        MapSettings? map = null,
+        bool isGunGame = false)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -72,12 +73,16 @@ public sealed class World
             powerUpCrates,
             startWithAllPowerUps,
             switchesToPickups,
-            cratesCanBreak)
+            cratesCanBreak,
+            isGunGame)
     {
     }
 
     /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
     /// <param name="cratesCanBreak">Whether weapons hurt crates. If not, shots fly past them.</param>
+    /// <param name="isGunGame">
+    /// Whether the winner is the first to get a kill with each of the starting weapons, instead of a number of kills.
+    /// </param>
     public World(
         Terrain terrain,
         int playerCount,
@@ -91,9 +96,17 @@ public sealed class World
         CrateDrops? powerUpCrates = null,
         bool startWithAllPowerUps = false,
         ImmutableArray<bool>? switchesToPickups = null,
-        bool cratesCanBreak = false)
+        bool cratesCanBreak = false,
+        bool isGunGame = false)
     {
         weaponCrates ??= CrateDrops.Default;
+        startingWeapons ??= Weapon.AtStart;
+        IsGunGame = isGunGame;
+        if (isGunGame)
+        {
+            startingWeapons = WeaponsForGunGame(startingWeapons.Value);
+            crateWeapons = [];
+        }
 
         _killsToWin = killsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
@@ -110,7 +123,7 @@ public sealed class World
             var (x, y) = StartPlace(terrain, player, playerCount);
             _worms.Add(new Worm(
                 DigSpawnCave(x, y),
-                startingWeapons ?? Weapon.AtStart,
+                startingWeapons.Value,
                 startWithAllPowerUps ? PowerUp.MaxLevel : 1,
                 switchesToPickups?[player] ?? true));
         }
@@ -132,7 +145,12 @@ public sealed class World
     public static (int X, int Y) StartPlace(Terrain terrain, int player, int playerCount) =>
         (terrain.Width * (player + 1) / (playerCount + 1), terrain.Height / 2);
 
-    /// <summary>The first worm to reach the kills needed, or null while the round is on.</summary>
+    /// <summary>
+    /// Whether worms lose each weapon they get a kill with, and win when none is left. The shovel does not count.
+    /// </summary>
+    public bool IsGunGame { get; }
+
+    /// <summary>The first worm to reach the kills needed, or to finish all its weapons in a gun game, or null while the round is on.</summary>
     public Worm? Winner { get; private set; }
 
     public int Tick { get; private set; }
@@ -457,19 +475,27 @@ public sealed class World
             worm.Stats.AddDeath();
             if (worm == attacker)
             {
-                attacker.Kills = Math.Max(0, attacker.Kills - 1);
+                // Kills do not decide a gun game, so there is nothing to lose there.
+                attacker.Kills = IsGunGame ? attacker.Kills : Math.Max(0, attacker.Kills - 1);
             }
             else
             {
                 attacker.Kills++;
                 attacker.Stats.AddKill();
+
+                // The weapon it was fired with, also when a small grenade from a cluster did it.
+                if (IsGunGame && shot != null && attacker.Finish(shot.Weapon))
+                {
+                    _events.Add(new GameEvent(GameEventKind.WeaponFinished, attacker.Center, shot.Weapon, attacker));
+                }
             }
         }
     }
 
     private void EndRoundIfWon(Worm worm)
     {
-        if (Winner == null && worm.Kills >= _killsToWin)
+        var hasWon = IsGunGame ? worm.WeaponsFinished == worm.WeaponsToFinish : worm.Kills >= _killsToWin;
+        if (Winner == null && hasWon)
         {
             Winner = worm;
             _events.Add(new GameEvent(GameEventKind.RoundWon, Winner.Center));
@@ -670,6 +696,13 @@ public sealed class World
         Terrain.Fill(x, y, SpawnRadius, Cell.Air);
         Terrain.RemoveLoosePieces(x, y, SpawnRadius);
         return ToPosition(x, y);
+    }
+
+    /// <summary>Without the ones that cannot kill anyone, or nobody could win.</summary>
+    private static ImmutableArray<Weapon> WeaponsForGunGame(ImmutableArray<Weapon> weapons)
+    {
+        var deadly = weapons.RemoveAll(weapon => weapon.DirtRadius > 0);
+        return deadly.IsEmpty ? Weapon.AtStart : deadly;
     }
 
     private static Vector ToPosition(int cellX, int cellY) => new(cellX * Units.PerCell, cellY * Units.PerCell);

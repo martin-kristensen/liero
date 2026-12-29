@@ -79,6 +79,7 @@ theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Center/Rows"]
 unique_name_in_owner = true
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 64
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.05, 1)
 theme_override_constants/outline_size = 16
@@ -128,10 +129,11 @@ alignment = 1
 [node name="NewRound" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
-theme_type_variation = &"StartButton"
+theme_type_variation = &"BigStartButton"
 text = "New round"
 
 [node name="MainMenu" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
 text = "Main menu"

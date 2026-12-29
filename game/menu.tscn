@@ -74,6 +74,7 @@ columns = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Game settings"
 
@@ -81,6 +82,7 @@ text = "Game settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Map settings"
 
@@ -88,6 +90,7 @@ text = "Map settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Player settings"
 
@@ -95,6 +98,7 @@ text = "Player settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Weapon settings"
 
@@ -102,6 +106,7 @@ text = "Weapon settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Key settings"
 
@@ -109,6 +114,7 @@ text = "Key settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Map editor"
 
@@ -122,13 +128,14 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 76)
 size_flags_horizontal = 3
-theme_type_variation = &"StartButton"
+theme_type_variation = &"BigStartButton"
 theme_override_font_sizes/font_size = 34
 text = "Start Game"
 
 [node name="Quit" type="Button" parent="MainPage/Center/Rows/StartRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 76)
+theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Quit"
 

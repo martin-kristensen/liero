@@ -52,6 +52,7 @@ theme_override_styles/panel = SubResource("panel")
 theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="Columns/Tools/Rows"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 text = "Map editor"
@@ -203,6 +204,7 @@ theme_override_styles/panel = SubResource("panel")
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="OpenPage/Center/Card/Rows"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 28
 text = "Open a map"
 

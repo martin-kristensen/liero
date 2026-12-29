@@ -43,6 +43,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Center/MainPage"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 48
 text = "Paused"
 horizontal_alignment = 1
@@ -50,16 +51,19 @@ horizontal_alignment = 1
 [node name="Continue" type="Button" parent="Center/MainPage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
 text = "Continue"
 
 [node name="Controls" type="Button" parent="Center/MainPage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
 text = "Controls"
 
 [node name="MainMenu" type="Button" parent="Center/MainPage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
 text = "Main menu"
 
 [node name="ControlsPage" type="VBoxContainer" parent="Center"]
@@ -68,6 +72,7 @@ visible = false
 theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Center/ControlsPage"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 48
 text = "Controls"
 horizontal_alignment = 1
@@ -84,4 +89,5 @@ script = ExtResource("2")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 size_flags_horizontal = 4
+theme_type_variation = &"BigButton"
 text = "Back"

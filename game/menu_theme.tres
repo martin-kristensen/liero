@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://check_off.svg" id="check_off"]
 [ext_resource type="Texture2D" path="res://slider_knob.svg" id="knob"]
 [ext_resource type="Texture2D" path="res://slider_knob_focus.svg" id="knob_focus"]
+[ext_resource type="FontFile" path="res://mayhem.ttf" id="mayhem"]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 content_margin_left = 12.0
@@ -168,6 +169,12 @@ StartButton/colors/font_focus_color = Color(0.1, 0.07, 0.05, 1)
 StartButton/styles/normal = SubResource("start")
 StartButton/styles/hover = SubResource("start_hover")
 StartButton/styles/pressed = SubResource("start_hover")
+BigStartButton/base_type = &"StartButton"
+BigStartButton/fonts/font = ExtResource("mayhem")
+BigButton/base_type = &"Button"
+BigButton/fonts/font = ExtResource("mayhem")
+Heading/base_type = &"Label"
+Heading/fonts/font = ExtResource("mayhem")
 HSlider/styles/slider = SubResource("track")
 HSlider/styles/grabber_area = SubResource("track_filled")
 HSlider/styles/grabber_area_highlight = SubResource("track_filled")

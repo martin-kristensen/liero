@@ -30,6 +30,7 @@ anchor_bottom = 1.0
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Center/Rows"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 44
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 horizontal_alignment = 1
@@ -57,9 +58,11 @@ alignment = 1
 [node name="Back" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 46)
+theme_type_variation = &"BigButton"
 text = "Back"
 
 [node name="StandardKeys" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 46)
+theme_type_variation = &"BigButton"
 text = "Use standard keys"

@@ -25,6 +25,7 @@ theme_override_constants/separation = 20
 
 [node name="Heading" type="Label" parent="Rows/Title"]
 unique_name_in_owner = true
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 28
 text = "Player"
 

@@ -151,6 +151,9 @@ ground is destroyed or the round is over. Change volumes in `sounds.tscn`, and t
 Effects node in `main.tscn`. The sound files are made by `tools/make_sounds.py`,
 except the recordings listed in `game/sounds/CREDITS.md`.
 
+Headings and big buttons use the font `game/mayhem.ttf`, which has the letters of the
+logo. It is made by `tools/make_font.py`; change a letter there and run it again.
+
 ## The worm
 
 `worm_model.tscn` holds the worm's body and `guns.tscn` its guns, built from simple shapes. The menu shows the same

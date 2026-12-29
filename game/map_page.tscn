@@ -31,6 +31,7 @@ anchor_bottom = 1.0
 theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="Center/Rows"]
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 44
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 text = "Map settings"
@@ -134,4 +135,5 @@ theme_override_font_sizes/font_size = 16
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 46)
 size_flags_horizontal = 4
+theme_type_variation = &"BigButton"
 text = "Back"

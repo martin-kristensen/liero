@@ -37,7 +37,7 @@ The main screen has five pages with settings:
   the highest level), which crates drop, and whether they can be destroyed.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
-- Player settings: names, colors, voices, and whether to switch to a weapon when taking it from a crate.
+- Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.
 - Weapon settings: which weapons are in the game.
 - Key settings: the keys for both players.
 
@@ -148,7 +148,9 @@ except the recordings listed in `game/sounds/CREDITS.md`.
 ## The worm
 
 `worm_model.tscn` holds the worm's body and `guns.tscn` its guns, built from simple shapes. The menu shows the same
-models. `game/WormModel.cs` makes the body wiggle,
+models. The other characters, such as `snail_model.tscn`, are made the same way. To add one, copy a model, change its
+shapes and add it to the list in `game/Character.cs`. Parts without a material get the player's color, and a darker one
+if they are in the group "dark". `game/WormModel.cs` makes the body wiggle,
 stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.
 

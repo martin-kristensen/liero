@@ -207,7 +207,7 @@ public partial class Main : Node3D
         var wormView = WormScene.Instantiate<WormView>();
         wormView.Name = $"Worm{player + 1}";
         AddChild(wormView);
-        wormView.SetColor(Players[player].Color);
+        wormView.SetLooks(Players[player]);
         _wormViews.Add(wormView);
         _sounds.SetVoice(player, Players[player].Voice);
 

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://WormModel.cs" id="2"]
+[ext_resource type="Script" path="res://WormModel.cs" id="script"]
 
-[sub_resource type="StandardMaterial3D" id="eye_material"]
+[sub_resource type="StandardMaterial3D" id="white_material"]
 albedo_color = Color(1, 1, 1, 1)
 emission_enabled = true
 emission = Color(0.35, 0.35, 0.35, 1)
@@ -10,95 +10,227 @@ emission = Color(0.35, 0.35, 0.35, 1)
 [sub_resource type="StandardMaterial3D" id="black_material"]
 albedo_color = Color(0.04, 0.04, 0.05, 1)
 
-[sub_resource type="SphereMesh" id="tail_model"]
+[sub_resource type="SphereMesh" id="tail_mesh"]
 radius = 0.13
 height = 0.26
 
-[sub_resource type="SphereMesh" id="back_model"]
+[sub_resource type="SphereMesh" id="back_mesh"]
 radius = 0.17
 height = 0.34
 
-[sub_resource type="SphereMesh" id="belly_model"]
+[sub_resource type="SphereMesh" id="belly_mesh"]
 radius = 0.22
 height = 0.44
 
-[sub_resource type="SphereMesh" id="chest_model"]
+[sub_resource type="SphereMesh" id="chest_mesh"]
 radius = 0.21
 height = 0.42
 
-[sub_resource type="SphereMesh" id="skin_head"]
+[sub_resource type="SphereMesh" id="skin_mesh"]
 radius = 0.26
 height = 0.52
 
-[sub_resource type="SphereMesh" id="lefteye_eyes"]
-material = SubResource("eye_material")
+[sub_resource type="SphereMesh" id="leftEye_mesh"]
+material = SubResource("white_material")
 radius = 0.115
 height = 0.23
 
-[sub_resource type="SphereMesh" id="leftpupil_eyes"]
+[sub_resource type="SphereMesh" id="leftPupil_mesh"]
 material = SubResource("black_material")
 radius = 0.06
 height = 0.12
 
-[sub_resource type="SphereMesh" id="righteye_eyes"]
-material = SubResource("eye_material")
-radius = 0.115
-height = 0.23
+[sub_resource type="SphereMesh" id="leftLid_mesh"]
+radius = 0.1265
+height = 0.1265
+is_hemisphere = true
 
-[sub_resource type="SphereMesh" id="rightpupil_eyes"]
-material = SubResource("black_material")
-radius = 0.06
-height = 0.12
+[sub_resource type="BoxMesh" id="leftBrow_mesh"]
+size = Vector3(0.08625, 0.0483, 0.22425)
 
-[sub_resource type="BoxMesh" id="mouth_head"]
+[sub_resource type="SphereMesh" id="part1_mesh"]
 material = SubResource("black_material")
-size = Vector3(0.04, 0.03, 0.16)
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="leftFang_mesh"]
+material = SubResource("white_material")
+top_radius = 0
+bottom_radius = 0.02
+height = 0.065
 
 [node name="Model" type="Node3D"]
-script = ExtResource("2")
+script = ExtResource("script")
 
 [node name="Tail" type="MeshInstance3D" parent="."]
 position = Vector3(-0.34, 0.13, 0)
-mesh = SubResource("tail_model")
+mesh = SubResource("tail_mesh")
 
 [node name="Back" type="MeshInstance3D" parent="."]
 position = Vector3(-0.2, 0.17, 0)
-mesh = SubResource("back_model")
+mesh = SubResource("back_mesh")
 
 [node name="Belly" type="MeshInstance3D" parent="."]
 position = Vector3(-0.02, 0.23, 0)
-mesh = SubResource("belly_model")
+mesh = SubResource("belly_mesh")
 
 [node name="Chest" type="MeshInstance3D" parent="."]
 position = Vector3(0.03, 0.45, 0)
-mesh = SubResource("chest_model")
+mesh = SubResource("chest_mesh")
 
 [node name="Head" type="Node3D" parent="."]
 position = Vector3(0.04, 0.73, 0)
 
 [node name="Skin" type="MeshInstance3D" parent="Head"]
 position = Vector3(0, 0, 0)
-mesh = SubResource("skin_head")
+mesh = SubResource("skin_mesh")
 
 [node name="Eyes" type="Node3D" parent="Head"]
 position = Vector3(0.15, 0.06, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]
 position = Vector3(0.02, 0, -0.115)
-mesh = SubResource("lefteye_eyes")
+mesh = SubResource("leftEye_mesh")
 
 [node name="LeftPupil" type="MeshInstance3D" parent="Head/Eyes"]
-position = Vector3(0.095, 0, -0.121)
-mesh = SubResource("leftpupil_eyes")
+position = Vector3(0.0978, 0, -0.12075)
+mesh = SubResource("leftPupil_mesh")
+
+[node name="LeftLid" type="MeshInstance3D" parent="Head/Eyes"]
+position = Vector3(0.02, 0.0138, -0.115)
+rotation_degrees = Vector3(24, 0, -14)
+mesh = SubResource("leftLid_mesh")
+
+[node name="LeftBrow" type="MeshInstance3D" parent="Head/Eyes" groups=["dark"]]
+position = Vector3(0.089, 0.06325, -0.10695)
+rotation_degrees = Vector3(24, 0, -14)
+mesh = SubResource("leftBrow_mesh")
 
 [node name="RightEye" type="MeshInstance3D" parent="Head/Eyes"]
 position = Vector3(0.02, 0, 0.115)
-mesh = SubResource("righteye_eyes")
+mesh = SubResource("leftEye_mesh")
 
 [node name="RightPupil" type="MeshInstance3D" parent="Head/Eyes"]
-position = Vector3(0.095, 0, 0.121)
-mesh = SubResource("rightpupil_eyes")
+position = Vector3(0.0978, 0, 0.12075)
+mesh = SubResource("leftPupil_mesh")
 
-[node name="Mouth" type="MeshInstance3D" parent="Head"]
-position = Vector3(0.235, -0.1, 0)
-mesh = SubResource("mouth_head")
+[node name="RightLid" type="MeshInstance3D" parent="Head/Eyes"]
+position = Vector3(0.02, 0.0138, 0.115)
+rotation_degrees = Vector3(-24, 0, -14)
+mesh = SubResource("leftLid_mesh")
+
+[node name="RightBrow" type="MeshInstance3D" parent="Head/Eyes" groups=["dark"]]
+position = Vector3(0.089, 0.06325, 0.10695)
+rotation_degrees = Vector3(-24, 0, -14)
+mesh = SubResource("leftBrow_mesh")
+
+[node name="Mouth" type="Node3D" parent="Head"]
+position = Vector3(0, 0, 0)
+
+[node name="Part1" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.175, -0.15, -0.12)
+mesh = SubResource("part1_mesh")
+
+[node name="Part2" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.189, -0.14, -0.11)
+mesh = SubResource("part1_mesh")
+
+[node name="Part3" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.201, -0.132, -0.1)
+mesh = SubResource("part1_mesh")
+
+[node name="Part4" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.21, -0.124, -0.09)
+mesh = SubResource("part1_mesh")
+
+[node name="Part5" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.218, -0.117, -0.08)
+mesh = SubResource("part1_mesh")
+
+[node name="Part6" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.225, -0.11, -0.07)
+mesh = SubResource("part1_mesh")
+
+[node name="Part7" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.23, -0.105, -0.06)
+mesh = SubResource("part1_mesh")
+
+[node name="Part8" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.235, -0.1, -0.05)
+mesh = SubResource("part1_mesh")
+
+[node name="Part9" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.238, -0.097, -0.04)
+mesh = SubResource("part1_mesh")
+
+[node name="Part10" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.241, -0.094, -0.03)
+mesh = SubResource("part1_mesh")
+
+[node name="Part11" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.242, -0.092, -0.02)
+mesh = SubResource("part1_mesh")
+
+[node name="Part12" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.244, -0.09, -0.01)
+mesh = SubResource("part1_mesh")
+
+[node name="Part13" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.244, -0.09, 0)
+mesh = SubResource("part1_mesh")
+
+[node name="Part14" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.244, -0.09, 0.01)
+mesh = SubResource("part1_mesh")
+
+[node name="Part15" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.242, -0.092, 0.02)
+mesh = SubResource("part1_mesh")
+
+[node name="Part16" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.241, -0.094, 0.03)
+mesh = SubResource("part1_mesh")
+
+[node name="Part17" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.238, -0.097, 0.04)
+mesh = SubResource("part1_mesh")
+
+[node name="Part18" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.235, -0.1, 0.05)
+mesh = SubResource("part1_mesh")
+
+[node name="Part19" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.23, -0.105, 0.06)
+mesh = SubResource("part1_mesh")
+
+[node name="Part20" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.225, -0.11, 0.07)
+mesh = SubResource("part1_mesh")
+
+[node name="Part21" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.218, -0.117, 0.08)
+mesh = SubResource("part1_mesh")
+
+[node name="Part22" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.21, -0.124, 0.09)
+mesh = SubResource("part1_mesh")
+
+[node name="Part23" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.201, -0.132, 0.1)
+mesh = SubResource("part1_mesh")
+
+[node name="Part24" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.189, -0.14, 0.11)
+mesh = SubResource("part1_mesh")
+
+[node name="Part25" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.175, -0.15, 0.12)
+mesh = SubResource("part1_mesh")
+
+[node name="LeftFang" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.243, -0.078, -0.065)
+mesh = SubResource("leftFang_mesh")
+
+[node name="RightFang" type="MeshInstance3D" parent="Head/Mouth"]
+position = Vector3(0.243, -0.078, 0.065)
+mesh = SubResource("leftFang_mesh")

@@ -20,16 +20,24 @@ script = ExtResource("1")
 [node name="Rows" type="VBoxContainer" parent="."]
 theme_override_constants/separation = 10
 
-[node name="Heading" type="Label" parent="Rows"]
+[node name="Title" type="HBoxContainer" parent="Rows"]
+theme_override_constants/separation = 20
+
+[node name="Heading" type="Label" parent="Rows/Title"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 28
 text = "Player"
 
-[node name="NameLabel" type="Label" parent="Rows"]
-text = "Name"
-
-[node name="NameEdit" type="LineEdit" parent="Rows"]
+[node name="NameEdit" type="LineEdit" parent="Rows/Title"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="CharacterLabel" type="Label" parent="Rows"]
+text = "Character"
+
+[node name="Characters" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
 
 [node name="ColorLabel" type="Label" parent="Rows"]
 text = "Color"

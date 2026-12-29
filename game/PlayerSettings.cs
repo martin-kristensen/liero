@@ -21,12 +21,16 @@ public sealed class PlayerSettings
 
     public required int ColorIndex { get; set; }
 
+    public int CharacterIndex { get; set; }
+
     public int VoiceIndex { get; set; } = 1;
 
     /// <summary>Whether the worm switches to a weapon when it takes one from a crate.</summary>
     public bool AutoWeaponSwap { get; set; } = true;
 
     public Color Color => Colors[ColorIndex];
+
+    public Character Character => Character.All[CharacterIndex];
 
     public Voice Voice => Voice.All[VoiceIndex];
 }

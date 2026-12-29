@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Liero.Core;
@@ -6,8 +5,10 @@ using Liero.Core;
 namespace Liero.Game;
 
 /// <summary>
-/// The worm's body. The segments wiggle when it runs, stretch when it jumps and squash when it lands.
-/// This is only for show: the rules always see the worm as the same box.
+/// The body of a worm, or of another character. Its parts wiggle when it runs, stretch when it jumps and squash when
+/// it lands. This is only for show: the rules always see the worm as the same box.
+/// A scene for it needs a Head with Eyes in it. Parts without a material get the player's color, and a darker one if
+/// they are in the group "dark".
 /// </summary>
 public partial class WormModel : Node3D
 {
@@ -23,7 +24,11 @@ public partial class WormModel : Node3D
     private const int BlinkEveryTicks = 200;
     private const int BlinkTicks = 8;
 
+    private const string DarkGroup = "dark";
+    private const float Darkness = 0.45f;
+
     private readonly StandardMaterial3D _skin = new() { Roughness = 0.55f, EmissionEnabled = true };
+    private readonly StandardMaterial3D _darkSkin = new() { Roughness = 0.55f, EmissionEnabled = true };
 
     private Node3D[] _segments = null!;
     private Vector3[] _restingPlaces = null!;
@@ -44,15 +49,25 @@ public partial class WormModel : Node3D
         _eyes = GetNode<Node3D>("Head/Eyes");
         _segments = GetChildren().Cast<Node3D>().ToArray();
         _restingPlaces = _segments.Select(segment => segment.Position).ToArray();
-        foreach (var skin in SkinParts())
+        foreach (var part in FindChildren("*", nameof(MeshInstance3D)).Cast<MeshInstance3D>())
         {
-            skin.MaterialOverride = _skin;
+            if (part.Mesh.SurfaceGetMaterial(0) == null)
+            {
+                part.MaterialOverride = part.IsInGroup(DarkGroup) ? _darkSkin : _skin;
+            }
         }
 
         Reset();
     }
 
-    public void SetColor(Color color) => _skin.AlbedoColor = color;
+    public void SetColor(Color color)
+    {
+        _skin.AlbedoColor = color;
+        _darkSkin.AlbedoColor = color.Darkened(Darkness);
+    }
+
+    /// <summary>For pictures, where nothing moves.</summary>
+    public void FaceRight() => Rotation = new Vector3(0, RightAngle, 0);
 
     /// <summary>Forgets all movement, for a worm that appears in a new place.</summary>
     public void Reset()
@@ -119,9 +134,6 @@ public partial class WormModel : Node3D
     {
         _hurtGlow = health < _previousHealth ? 1 : _hurtGlow * 0.85f;
         _previousHealth = health;
-        _skin.Emission = new Color(_hurtGlow, _hurtGlow * 0.6f, _hurtGlow * 0.6f);
+        _skin.Emission = _darkSkin.Emission = new Color(_hurtGlow, _hurtGlow * 0.6f, _hurtGlow * 0.6f);
     }
-
-    private IEnumerable<MeshInstance3D> SkinParts() =>
-        _segments.OfType<MeshInstance3D>().Append(GetNode<MeshInstance3D>("Head/Skin"));
 }

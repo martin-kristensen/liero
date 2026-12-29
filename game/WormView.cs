@@ -13,6 +13,9 @@ public partial class WormView : Node3D
         AlbedoColor = new Color(0.65f, 0.65f, 0.7f),
     };
 
+    /// <summary>Behind the gun.</summary>
+    public static readonly Vector3 ModelPlace = new(0, 0, -0.3f);
+
     private const float TextShownSeconds = 1f;
     private const float TextFadeSeconds = 0.5f;
 
@@ -34,7 +37,6 @@ public partial class WormView : Node3D
 
     public override void _Ready()
     {
-        _model = GetNode<WormModel>("Model");
         _guns = GetNode<GunView>("AimPivot/Guns");
         _aimPivot = GetNode<Node3D>("AimPivot");
         _crosshair = GetNode<Node3D>("AimPivot/Crosshair");
@@ -46,7 +48,14 @@ public partial class WormView : Node3D
         _hook = GetNode<Node3D>("Hook");
     }
 
-    public void SetColor(Color color) => _model.SetColor(color);
+    /// <summary>Must be called before the worm is shown.</summary>
+    public void SetLooks(PlayerSettings player)
+    {
+        _model = player.Character.CreateModel();
+        _model.Position = ModelPlace;
+        AddChild(_model);
+        _model.SetColor(player.Color);
+    }
 
     public void ShowWorm(Worm worm)
     {

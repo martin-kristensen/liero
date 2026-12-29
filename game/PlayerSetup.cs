@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace Liero.Game;
 
-/// <summary>The part of the menu where one player picks a name, a color, a voice and how to play.</summary>
+/// <summary>The part of the menu where one player picks a name, a character, a color, a voice and how to play.</summary>
 public partial class PlayerSetup : PanelContainer
 {
     private const int LongestName = 12;
 
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
+
+    private readonly List<CharacterPicture> _characterPictures = [];
 
     private Label _heading = null!;
     private LineEdit _name = null!;
@@ -32,6 +35,7 @@ public partial class PlayerSetup : PanelContainer
         _name.PlaceholderText = _heading.Text;
         _name.TextChanged += _ => SaveName();
 
+        AddCharacterButtons();
         AddColorButtons();
         AddVoiceButtons();
 
@@ -53,6 +57,37 @@ public partial class PlayerSetup : PanelContainer
     {
         var name = _name.Text.Trim();
         _settings.Name = name.Length > 0 ? name : _name.PlaceholderText;
+    }
+
+    private void AddCharacterButtons()
+    {
+        var onlyOne = new ButtonGroup();
+        for (var i = 0; i < Character.All.Length; i++)
+        {
+            var index = i;
+            var character = Character.All[i];
+            var picture = new CharacterPicture(character);
+            AddChild(picture);
+            picture.SetColor(_settings.Color);
+            _characterPictures.Add(picture);
+
+            var button = new Button
+            {
+                Name = character.Name,
+                Text = character.Name,
+                Icon = picture.GetTexture(),
+                IconAlignment = HorizontalAlignment.Center,
+                VerticalIconAlignment = VerticalAlignment.Top,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ToggleMode = true,
+                ButtonGroup = onlyOne,
+                ButtonPressed = i == _settings.CharacterIndex,
+            };
+            button.AddThemeConstantOverride("icon_max_width", CharacterPicture.Width);
+            button.AddThemeFontSizeOverride("font_size", 14);
+            button.Pressed += () => _settings.CharacterIndex = index;
+            GetNode("%Characters").AddChild(button);
+        }
     }
 
     private void AddColorButtons()
@@ -79,6 +114,7 @@ public partial class PlayerSetup : PanelContainer
             {
                 _settings.ColorIndex = index;
                 _heading.Modulate = color.Lightened(0.4f);
+                _characterPictures.ForEach(picture => picture.SetColor(color));
                 ColorChanged?.Invoke();
             };
 

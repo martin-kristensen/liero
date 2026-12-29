@@ -6,11 +6,13 @@ namespace Liero.Game;
 /// <summary>A worm that stands still with a weapon, for the menu and the win splash. It blinks and breathes.</summary>
 public partial class PosingWorm : Node3D
 {
-    private readonly WormModel _model = GD.Load<PackedScene>("res://worm_model.tscn").Instantiate<WormModel>();
     private readonly GunView _guns = GD.Load<PackedScene>("res://guns.tscn").Instantiate<GunView>();
 
     // A tiny world where nothing happens, so the worm moves like in the game.
     private readonly World _world;
+
+    private WormModel? _model;
+    private Character? _character;
 
     /// <param name="weapon">What it holds. Without one it holds the shovel.</param>
     public PosingWorm(Weapon? weapon, bool facesRight)
@@ -29,9 +31,6 @@ public partial class PosingWorm : Node3D
     public override void _Ready()
     {
         var worm = _world.Worms[0];
-        _model.Position = new Vector3(0, 0, -0.3f);
-        AddChild(_model);
-
         var hands = new Node3D
         {
             Position = new Vector3(0, 0.5f, 0.1f),
@@ -45,8 +44,20 @@ public partial class PosingWorm : Node3D
     public override void _PhysicsProcess(double delta)
     {
         _world.Step(PlayerInput.None);
-        _model.ShowWorm(_world.Worms[0]);
+        _model?.ShowWorm(_world.Worms[0]);
     }
 
-    public void SetColor(Color color) => _model.SetColor(color);
+    public void SetLooks(PlayerSettings player)
+    {
+        if (_model == null || _character != player.Character)
+        {
+            _model?.QueueFree();
+            _character = player.Character;
+            _model = _character.CreateModel();
+            _model.Position = WormView.ModelPlace;
+            AddChild(_model);
+        }
+
+        _model.SetColor(player.Color);
+    }
 }

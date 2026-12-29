@@ -116,6 +116,7 @@ public static class GameSettings
             var section = SectionOf(player);
             file.SetValue(section, "name", Players[player].Name);
             file.SetValue(section, "color", Players[player].ColorIndex);
+            file.SetValue(section, "character", Players[player].CharacterIndex);
             file.SetValue(section, "voice", Players[player].VoiceIndex);
             file.SetValue(section, "auto_weapon_swap", Players[player].AutoWeaponSwap);
             foreach (var action in KeyBinds.Actions)
@@ -169,6 +170,7 @@ public static class GameSettings
             var settings = Players[player];
             settings.Name = file.GetValue(section, "name", settings.Name).AsString();
             settings.ColorIndex = LoadIndex(file, section, "color", settings.ColorIndex, PlayerSettings.Colors.Length);
+            settings.CharacterIndex = LoadIndex(file, section, "character", settings.CharacterIndex, Character.All.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
             settings.AutoWeaponSwap = file.GetValue(section, "auto_weapon_swap", settings.AutoWeaponSwap).AsBool();
             foreach (var action in KeyBinds.Actions)

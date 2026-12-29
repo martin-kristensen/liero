@@ -73,7 +73,7 @@ public partial class WinSplash : Control
         var time = TimeSpan.FromSeconds(world.Tick / (double)Engine.PhysicsTicksPerSecond);
         GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
 
-        ShowWinner(world.Worms[winner], color);
+        ShowWinner(world.Worms[winner], players[winner]);
         ShowTable(world.Worms, players, pictures);
 
         SetLocked(true);
@@ -130,13 +130,13 @@ public partial class WinSplash : Control
     }
 
     /// <summary>The winner hops around with the weapon that did the most damage.</summary>
-    private void ShowWinner(Worm worm, Color color)
+    private void ShowWinner(Worm worm, PlayerSettings player)
     {
         _winner?.QueueFree();
         var weapon = worm.Stats.BestWeapon;
         _winner = new PosingWorm(weapon == Weapon.Shovel ? null : weapon, facesRight: true);
         _stage.AddChild(_winner);
-        _winner.SetColor(color);
+        _winner.SetLooks(player);
     }
 
     private void ShowTable(

@@ -53,7 +53,7 @@ public partial class MenuCave : Node3D
             GetNode("Worms").AddChild(_worms[player]);
         }
 
-        ShowColors();
+        ShowLooks();
     }
 
     /// <summary>Everything keeps its size when the window changes, so the worms stay above the buttons.</summary>
@@ -64,11 +64,11 @@ public partial class MenuCave : Node3D
         _camera.Position = new Vector3(0, -GroundAboveMiddle / PixelsPerUnit, distance);
     }
 
-    public void ShowColors()
+    public void ShowLooks()
     {
         for (var player = 0; player < _worms.Length; player++)
         {
-            _worms[player].SetColor(GameSettings.Players[player].Color);
+            _worms[player].SetLooks(GameSettings.Players[player]);
         }
     }
 

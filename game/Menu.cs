@@ -83,7 +83,7 @@ public partial class Menu : Control
         _openPage = null;
         _mainPage.Show();
         _shade.Hide();
-        GetNode<MenuCave>("MenuCave").ShowColors();
+        GetNode<MenuCave>("MenuCave").ShowLooks();
         _openedWith?.GrabFocus();
     }
 

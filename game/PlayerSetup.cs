@@ -11,6 +11,8 @@ public partial class PlayerSetup : PanelContainer
 
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
 
+    private readonly Texture2D _takenCross = GD.Load<Texture2D>("res://taken.svg");
+
     private readonly List<CharacterPicture> _characterPictures = [];
 
     private Label _heading = null!;
@@ -44,12 +46,16 @@ public partial class PlayerSetup : PanelContainer
         autoWeaponSwap.Toggled += isOn => settings.AutoWeaponSwap = isOn;
     }
 
-    /// <summary>Two worms with the same color would be impossible to tell apart.</summary>
+    /// <summary>
+    /// Crosses out the color of the other player. Two worms with the same color would be impossible to tell apart.
+    /// </summary>
     public void BlockColor(int colorIndex)
     {
         for (var i = 0; i < _colorButtons.Length; i++)
         {
-            _colorButtons[i].Disabled = i == colorIndex;
+            var isTaken = i == colorIndex;
+            _colorButtons[i].Disabled = isTaken;
+            _colorButtons[i].Icon = isTaken ? _takenCross : null;
         }
     }
 
@@ -101,6 +107,7 @@ public partial class PlayerSetup : PanelContainer
             {
                 Name = $"Color{i + 1}",
                 CustomMinimumSize = new Vector2(42, 42),
+                IconAlignment = HorizontalAlignment.Center,
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
                 ButtonPressed = i == _settings.ColorIndex,
@@ -109,7 +116,8 @@ public partial class PlayerSetup : PanelContainer
             button.AddThemeStyleboxOverride("hover", ColorBox(color.Lightened(0.2f), Colors.Transparent));
             button.AddThemeStyleboxOverride("pressed", ColorBox(color, Colors.White));
             button.AddThemeStyleboxOverride("hover_pressed", ColorBox(color, Colors.White));
-            button.AddThemeStyleboxOverride("disabled", ColorBox(color.Darkened(0.75f), Colors.Transparent));
+            button.AddThemeStyleboxOverride("disabled", ColorBox(color.Darkened(0.5f), Colors.Transparent));
+            button.AddThemeColorOverride("icon_disabled_color", Colors.White);
             button.Pressed += () =>
             {
                 _settings.ColorIndex = index;

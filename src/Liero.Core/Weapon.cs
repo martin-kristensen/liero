@@ -150,6 +150,17 @@ public sealed record Weapon
         Cooldown = 180,
     };
 
+    /// <summary>What a worm digs with. Every worm always has it, so it is not in <see cref="All"/>.</summary>
+    public static readonly Weapon Shovel = new()
+    {
+        Name = "Shovel",
+        FireDelay = 14,
+        Speed = 0,
+        Gravity = 0,
+        BlastRadius = 8,
+        HitDamage = 5,
+    };
+
     /// <summary>Every weapon a worm can carry.</summary>
     public static readonly ImmutableArray<Weapon> All = [MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun];
 

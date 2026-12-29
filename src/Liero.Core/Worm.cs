@@ -29,9 +29,10 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int MaxSlide = 3;
 
     // Digging makes a round hole a little ahead of the worm, where it aims.
-    private const int DigDelay = 14;
     private const int DigReach = 4 * Units.PerCell;
-    private const int DigRadius = 7;
+
+    /// <summary>How close to the middle of the hole another worm must be to be hit by the shovel.</summary>
+    private const int StabReach = 9 * Units.PerCell;
 
     /// <summary>Ticks between two clicks when the player holds the fire button on an empty weapon.</summary>
     private const int ClickDelay = 12;
@@ -93,7 +94,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         _weaponIndex = _weapons.Count - 1;
     }
 
-    /// <summary>Moves the worm one tick. Returns the weapon it fires, if any.</summary>
+    /// <summary>Moves the worm one tick. Returns the weapon it fires, if any, or the shovel when it digs.</summary>
     internal Weapon? Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
     {
         if (!IsAlive)
@@ -133,7 +134,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         // Without a weapon, the fire button digs too.
         var fires = input.HasFlag(PlayerInput.Fire);
         var digs = input.HasFlag(PlayerInput.Dig) || (fires && HeldWeapon == null);
-        Dig(digs, terrain, events);
+        var stabs = Dig(digs, terrain, events);
         var fired = TryFire(fires && !digs);
         if (fires && !digs && fired == null && HeldWeapon is { IsReady: false } empty)
         {
@@ -150,7 +151,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             events.Add(new GameEvent(GameEventKind.Reloading, Center, held.Weapon));
         }
 
-        return fired;
+        return stabs ? Core.Weapon.Shovel : fired;
     }
 
     /// <summary>The direction and speed of a shot fired now.</summary>
@@ -158,6 +159,9 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     internal bool Contains(Vector point) =>
         Math.Abs(point.X - Position.X) <= Width / 2 && point.Y <= Position.Y && point.Y >= Position.Y - Height;
+
+    /// <summary>Whether a stab with the shovel, the way this worm aims, reaches another one.</summary>
+    internal bool CanStab(Worm other) => ShovelPosition.DistanceTo(other.Center) <= StabReach;
 
     internal void TakeDamage(int damage)
     {
@@ -217,6 +221,16 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     /// <summary>The aim as a full circle angle, which also depends on the way the worm faces.</summary>
     private int AimAngle => FacesRight ? Aim : 1800 - Aim;
+
+    /// <summary>A little ahead of the worm, where it aims.</summary>
+    private Vector ShovelPosition
+    {
+        get
+        {
+            var reach = Vector.FromAngle(AimAngle, DigReach);
+            return new Vector(Center.X + reach.X, Center.Y + reach.Y);
+        }
+    }
 
     /// <summary>
     /// Jumping in the air throws a rope, and jumping again lets go of it. After a miss, jumping throws a
@@ -424,7 +438,8 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
     }
 
-    private void Dig(bool digPressed, Terrain terrain, List<GameEvent> events)
+    /// <summary>Returns true when the shovel strikes, whether or not there is any dirt.</summary>
+    private bool Dig(bool digPressed, Terrain terrain, List<GameEvent> events)
     {
         if (DigCooldown > 0)
         {
@@ -433,20 +448,21 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
         if (!digPressed || DigCooldown > 0)
         {
-            return;
+            return false;
         }
 
-        DigCooldown = DigDelay;
-        var reach = Vector.FromAngle(AimAngle, DigReach);
-        var hole = new Vector(Center.X + reach.X, Center.Y + reach.Y);
+        DigCooldown = Core.Weapon.Shovel.FireDelay;
+        var hole = ShovelPosition;
 
         // Leaves the ground it stands on unless it aims down, so a tunnel straight ahead stays level.
         var floorY = Aim < 0 ? int.MaxValue : Units.ToCell(Position.Y);
-        var removed = terrain.Blast(Units.ToCell(hole.X), Units.ToCell(hole.Y), DigRadius, floorY);
+        var removed = terrain.Blast(Units.ToCell(hole.X), Units.ToCell(hole.Y), Core.Weapon.Shovel.BlastRadius, floorY);
         if (removed > 0)
         {
             events.Add(new GameEvent(GameEventKind.Dug, hole, Amount: removed));
         }
+
+        return true;
     }
 
     private Weapon? TryFire(bool firePressed)

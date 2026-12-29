@@ -141,7 +141,11 @@ public sealed class World
 
         foreach (var (worm, weapon) in shots)
         {
-            if (weapon.BeamDepth > 0)
+            if (weapon == Weapon.Shovel)
+            {
+                Stab(worm);
+            }
+            else if (weapon.BeamDepth > 0)
             {
                 FireBeam(worm, weapon);
             }
@@ -212,6 +216,16 @@ public sealed class World
         {
             placed.First().SetOff();
         }
+    }
+
+    private void Stab(Worm attacker)
+    {
+        foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm)))
+        {
+            Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, attacker);
+        }
+
+        EndRoundIfWon(attacker);
     }
 
     private void FireBeam(Worm owner, Weapon weapon)

@@ -34,6 +34,7 @@ start with, and which crates drop. Player settings: names, colors and voices. We
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
 Dig where you aim, through dirt but not rock. Without a weapon, the fire button digs too.
+The shovel also hurts worms right in front of you: 5 health for each stab, about four times a second.
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around

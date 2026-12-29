@@ -6,6 +6,8 @@ A real-time worm shooter with destructible terrain. Played in 2D, drawn in 3D.
 
 Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 
+These are the standard controls:
+
 | Action | Green (player 1) | Blue (player 2) | Gamepad |
 | --- | --- | --- | --- |
 | Run | A / D | Left / Right | Left stick or D-pad |
@@ -28,8 +30,9 @@ while letting go to add a jump. Hold the climb button and press up or down to cl
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
-The main screen has three pages with settings. Game settings: how many kills it takes to win, the size of the map, what the players
-start with, which crates drop, and whether to show the mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
+The main screen has four pages with settings. Game settings: how many kills it takes to win, the size of the map, what the players
+start with, which crates drop, and whether to show the mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. Key settings: the
+keys for both players. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
@@ -92,7 +95,8 @@ level: it lights up purple when you gain one and red when a death costs you one.
 them shows the whole map, with the worms, the crates and a frame around the part on the screen. The panels and the
 mini-map fade when a worm is behind them. The pause menu has a page with all the controls.
 
-Change the keys in Project > Project Settings > Input Map.
+Change the keys under Key settings on the main screen. The standard keys, and the gamepad buttons, are set in
+Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.
 

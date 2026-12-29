@@ -35,23 +35,18 @@ public partial class ControlsTable : GridContainer
         foreach (var (text, actions) in Rows)
         {
             AddCell(text, Dimmed);
-            for (var player = 1; player <= GameSettings.Players.Length; player++)
+            for (var player = 0; player < GameSettings.Players.Length; player++)
             {
-                AddCell(string.Join(" / ", EventsOf<InputEventKey>(player, actions).Select(NameOf)), Colors.White);
+                AddCell(string.Join(" / ", actions.Select(action => KeyBinds.NameOf(player, action))), Colors.White);
             }
 
             // Both gamepads have the same buttons.
-            AddCell(string.Join(" or ", EventsOf<InputEvent>(1, actions).Select(GamepadNameOf).OfType<string>().Distinct()), Colors.White);
+            AddCell(string.Join(" or ", ButtonsOf(actions).Select(GamepadNameOf).OfType<string>().Distinct()), Colors.White);
         }
     }
 
-    private static IEnumerable<T> EventsOf<T>(int player, string[] actions)
-        where T : InputEvent =>
-        actions.SelectMany(action => InputMap.ActionGetEvents($"p{player}_{action}")).OfType<T>();
-
-    /// <summary>What is printed on the key, which depends on the keyboard's language.</summary>
-    private static string NameOf(InputEventKey key) =>
-        OS.GetKeycodeString(DisplayServer.KeyboardGetKeycodeFromPhysical(key.PhysicalKeycode));
+    private static IEnumerable<InputEvent> ButtonsOf(string[] actions) =>
+        actions.SelectMany(action => InputMap.ActionGetEvents($"p1_{action}"));
 
     private static string? GamepadNameOf(InputEvent input) => input switch
     {

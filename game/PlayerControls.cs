@@ -4,8 +4,8 @@ using Liero.Core;
 namespace Liero.Game;
 
 /// <summary>
-/// Reads one player's buttons. The keys are set in Project > Project Settings > Input Map, where the
-/// first player's actions start with "p1_".
+/// Reads one player's buttons. The standard keys are set in Project > Project Settings > Input Map, where the
+/// first player's actions start with "p1_". Players change them in the menu, see <see cref="KeyBinds"/>.
 /// </summary>
 public sealed class PlayerControls(int playerNumber)
 {

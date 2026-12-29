@@ -6,6 +6,7 @@ namespace Liero.Game;
 public partial class Menu : Control
 {
     private Control _mainPage = null!;
+    private KeyPage _keyPage = null!;
     private Control? _openPage;
     private Button? _openedWith;
 
@@ -15,6 +16,8 @@ public partial class Menu : Control
         AddPage("GamePage", "%GameSettings");
         AddPage("PlayerPage", "%PlayerSettings");
         AddPage("WeaponPage", "%WeaponSettings");
+        AddPage("KeyPage", "%KeySettings");
+        _keyPage = GetNode<KeyPage>("KeyPage");
         GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
 
         var start = GetNode<Button>("%Start");
@@ -25,7 +28,8 @@ public partial class Menu : Control
 
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel"))
+        if (!_keyPage.IsTakingInput
+            && (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel")))
         {
             GoBack();
         }

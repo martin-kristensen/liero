@@ -221,10 +221,12 @@ public sealed class World
 
     private void Fire(Worm worm, Weapon weapon)
     {
+        var shot = new Shot(weapon);
+        worm.Stats.AddShot(weapon);
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
             var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
-            Launch(worm, weapon, worm.Center, worm.ShotVelocity(spread, weapon.Speed));
+            Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, weapon.Speed));
         }
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
@@ -241,7 +243,7 @@ public sealed class World
     {
         foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm)))
         {
-            Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, attacker, worm.Center - attacker.Center);
+            Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, null, attacker, worm.Center - attacker.Center);
         }
 
         EndRoundIfWon(attacker);
@@ -249,6 +251,8 @@ public sealed class World
 
     private void FireBeam(Worm owner, Weapon weapon)
     {
+        var shot = new Shot(weapon);
+        owner.Stats.AddShot(weapon);
         var path = Beam.Trace(Terrain, owner, weapon.BeamDepth);
 
         // Find all the ground first, since each hole also removes a bit of what comes next.
@@ -257,6 +261,8 @@ public sealed class World
         {
             removed += Terrain.Blast(Units.ToCell(point.X), Units.ToCell(point.Y), weapon.BlastRadius);
         }
+
+        owner.Stats.DirtRemoved += removed;
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, owner.Center, weapon, Amount: removed, BeamEnd: path[^1]));
 
@@ -270,7 +276,7 @@ public sealed class World
 
         foreach (var worm in _worms.Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
         {
-            Hurt(worm, weapon.HitDamage, weapon, owner, path[^1] - owner.Center);
+            Hurt(worm, weapon.HitDamage, weapon, shot, owner, path[^1] - owner.Center);
         }
 
         EndRoundIfWon(owner);
@@ -279,10 +285,10 @@ public sealed class World
     private bool IsInGround(Vector position) =>
         Terrain.IsSolid(Units.ToCell(position.X), Units.ToCell(position.Y));
 
-    private void Launch(Worm owner, Weapon weapon, Vector position, Vector velocity)
+    private void Launch(Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity)
     {
         var fuse = weapon.Fuse + (weapon.FuseSpread > 0 ? _random.Next(0, weapon.FuseSpread + 1) : 0);
-        _projectiles.Add(new Projectile(_nextProjectileId++, owner, weapon, position, velocity, fuse));
+        _projectiles.Add(new Projectile(_nextProjectileId++, owner, weapon, shot, position, velocity, fuse));
     }
 
     private void MoveProjectiles()
@@ -325,6 +331,7 @@ public sealed class World
             Units.ToCell(projectile.Position.X),
             Units.ToCell(projectile.Position.Y),
             projectile.Weapon.BlastRadius);
+        projectile.Owner.Stats.DirtRemoved += removed;
         _events.Add(new GameEvent(GameEventKind.Exploded, projectile.Position, projectile.Weapon, Amount: removed));
         SetOffMines(projectile);
         ThrowCluster(projectile);
@@ -343,20 +350,40 @@ public sealed class World
                 continue;
             }
 
-            Hurt(worm, damage, projectile.Weapon, projectile.Owner, worm.Center - projectile.Position);
+            Hurt(worm, damage, projectile.Weapon, projectile.Shot, projectile.Owner, worm.Center - projectile.Position);
         }
 
         EndRoundIfWon(projectile.Owner);
     }
 
-    private void Hurt(Worm worm, int damage, Weapon weapon, Worm attacker, Vector direction)
+    /// <param name="shot">The shot that did it, or null for the shovel.</param>
+    private void Hurt(Worm worm, int damage, Weapon weapon, Shot? shot, Worm attacker, Vector direction)
     {
+        if (worm != attacker)
+        {
+            attacker.Stats.AddDamage(shot?.Weapon ?? weapon, Math.Min(damage, worm.Health));
+            if (shot is { HasHit: false })
+            {
+                shot.HasHit = true;
+                attacker.Stats.AddHit();
+            }
+        }
+
         worm.TakeDamage(damage);
         _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, weapon, worm, damage, HitDirection: direction));
         if (!worm.IsAlive)
         {
             _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm, HitDirection: direction));
-            attacker.Kills = worm == attacker ? Math.Max(0, attacker.Kills - 1) : attacker.Kills + 1;
+            worm.Stats.AddDeath();
+            if (worm == attacker)
+            {
+                attacker.Kills = Math.Max(0, attacker.Kills - 1);
+            }
+            else
+            {
+                attacker.Kills++;
+                attacker.Stats.AddKill();
+            }
         }
     }
 
@@ -383,7 +410,7 @@ public sealed class World
         {
             var velocity = Vector.FromAngle(firstAngle + i * between, cluster.Speed);
             var thrown = new Vector(velocity.X - shot.Velocity.X / 4, velocity.Y - shot.Velocity.Y / 4);
-            Launch(shot.Owner, cluster, shot.LastOpenPosition, thrown);
+            Launch(shot.Owner, cluster, shot.Shot, shot.LastOpenPosition, thrown);
         }
     }
 
@@ -429,6 +456,7 @@ public sealed class World
 
     private void Open(Crate crate, Worm worm)
     {
+        worm.Stats.CratesTaken++;
         if (crate.Weapon != null)
         {
             worm.PickUp(crate.Weapon);

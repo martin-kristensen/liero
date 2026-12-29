@@ -25,16 +25,7 @@ public partial class MenuCave : Node3D
 
     private static readonly FastNoiseLite Bumps = new() { Seed = 5, Frequency = 0.05f };
 
-    private readonly WormModel[] _models = new WormModel[GameSettings.Players.Length];
-
-    // A tiny world where nothing happens, so the worms blink and breathe like in the game.
-    private readonly World _world = new(
-        new Terrain(120, 60, Cell.Rock),
-        GameSettings.Players.Length,
-        startingWeapons: [Weapon.Bazooka],
-        crateWeapons: [],
-        healthCrates: CrateDrops.None,
-        powerUpCrates: CrateDrops.None);
+    private readonly PosingWorm[] _worms = new PosingWorm[GameSettings.Players.Length];
 
     private Camera3D _camera = null!;
 
@@ -52,11 +43,14 @@ public partial class MenuCave : Node3D
         cave.GetNode<TerrainView>("TerrainView").ShowTerrain(CreateTerrain());
         cave.GetNode<BackWall>("BackWall").Build(Width, Height);
 
-        // The second worm turns around to face the first.
-        _world.Step(PlayerInput.None, PlayerInput.Left);
-        for (var player = 0; player < _models.Length; player++)
+        for (var player = 0; player < _worms.Length; player++)
         {
-            AddWorm(player);
+            var isLeft = player == 0;
+            _worms[player] = new PosingWorm(Weapon.Bazooka, facesRight: isLeft)
+            {
+                Position = new Vector3(isLeft ? -WormDistance : WormDistance, 0, 0),
+            };
+            GetNode("Worms").AddChild(_worms[player]);
         }
 
         ShowColors();
@@ -70,20 +64,11 @@ public partial class MenuCave : Node3D
         _camera.Position = new Vector3(0, -GroundAboveMiddle / PixelsPerUnit, distance);
     }
 
-    public override void _PhysicsProcess(double delta)
-    {
-        _world.Step(PlayerInput.None, PlayerInput.None);
-        for (var player = 0; player < _models.Length; player++)
-        {
-            _models[player].ShowWorm(_world.Worms[player]);
-        }
-    }
-
     public void ShowColors()
     {
-        for (var player = 0; player < _models.Length; player++)
+        for (var player = 0; player < _worms.Length; player++)
         {
-            _models[player].SetColor(GameSettings.Players[player].Color);
+            _worms[player].SetColor(GameSettings.Players[player].Color);
         }
     }
 
@@ -112,26 +97,5 @@ public partial class MenuCave : Node3D
         terrain.Fill(Width / 2 + 31, GroundY + 5, 2, Cell.Rock);
         terrain.Fill(Width / 2 - 40, GroundY + 21, 3, Cell.Rock);
         return terrain;
-    }
-
-    private void AddWorm(int player)
-    {
-        var worm = _world.Worms[player];
-        var place = GetNode<Node3D>("Worms").GetChild<Node3D>(player);
-        place.Position = new Vector3(worm.FacesRight ? -WormDistance : WormDistance, 0, 0);
-
-        _models[player] = GD.Load<PackedScene>("res://worm_model.tscn").Instantiate<WormModel>();
-        _models[player].Position = new Vector3(0, 0, -0.3f);
-        place.AddChild(_models[player]);
-
-        var hands = new Node3D
-        {
-            Position = new Vector3(0, 0.5f, 0.1f),
-            Rotation = new Vector3(0, 0, worm.FacesRight ? 0 : Mathf.Pi),
-        };
-        place.AddChild(hands);
-        var guns = GD.Load<PackedScene>("res://guns.tscn").Instantiate<GunView>();
-        hands.AddChild(guns);
-        guns.ShowWorm(worm);
     }
 }

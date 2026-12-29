@@ -28,7 +28,8 @@ Push left and right in time with a swing to build up speed, and let go on the wa
 while letting go to add a jump. Hold the climb button and press up or down to climb.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
-The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
+The first to 10 kills wins. Then you see what both players did, and can start a new round on a new map (also
+with R or Start). Esc (or Back) pauses the game.
 
 The main screen has five pages with settings. Game settings: how many kills it takes to win, what the players start
 with (weapons, and maybe all power-ups at the highest level), and which crates drop. Map settings: the size of the map, how much dirt and rock it has, and whether to show the
@@ -120,6 +121,9 @@ info > Run anyway. To make the zip you need Godot's export templates (Editor > M
 Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.Core/Worm.cs`.
 
 ## Sounds and effects
+
+Each worm counts what it does during the round in `src/Liero.Core/WormStats.cs`, and `game/WinSplash.cs` shows it
+when the round is over.
 
 The rules report what happened each tick in `World.Events`. `game/Sounds.cs` and `game/Effects.cs` turn that
 into sound, flying dirt, flashes and shake. `game/Splatter.cs` colors the ground where a worm was hit, until that

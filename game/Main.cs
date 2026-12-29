@@ -20,7 +20,7 @@ public partial class Main : Node3D
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
     private TerrainView _terrainView = null!;
-    private Label _winMessage = null!;
+    private WinSplash _winSplash = null!;
     private Effects _effects = null!;
     private Splatter _splatter = null!;
     private GameCamera _camera = null!;
@@ -43,7 +43,8 @@ public partial class Main : Node3D
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
         GetNode<BackWall>("BackWall").Build(GameSettings.Map.Size.Width, GameSettings.Map.Size.Height);
-        _winMessage = GetNode<Label>("Hud/WinMessage");
+        _winSplash = GetNode<WinSplash>("Hud/WinSplash");
+        _winSplash.NewRoundWanted += StartRound;
         _effects = GetNode<Effects>("Effects");
         _splatter = new Splatter(_terrainView);
         _sounds = GetNode<Sounds>("Sounds");
@@ -105,6 +106,7 @@ public partial class Main : Node3D
         _projectiles.Clear();
         _crates.Clear();
         _splatter.Clear();
+        _winSplash.Close();
         for (var player = 0; player < _panels.Count; player++)
         {
             _panels[player].Reset(_world.Worms[player]);
@@ -133,6 +135,11 @@ public partial class Main : Node3D
             _effects.Show(gameEvent, blood);
             _splatter.Show(gameEvent, blood);
             _sounds.Play(gameEvent, player);
+            if (gameEvent.Kind == GameEventKind.RoundWon)
+            {
+                _winSplash.Open(_world, Players, _weaponPictures);
+            }
+
             if (gameEvent.Kind == GameEventKind.HealthPickedUp && player is { } healed)
             {
                 _wormViews[healed].ShowHealing(gameEvent.Amount);
@@ -205,20 +212,5 @@ public partial class Main : Node3D
             .Select(wormView => _camera.UnprojectPosition(wormView.Position))
             .ToList();
         _panelFader.MakeWayFor(onScreen);
-
-        ShowWinner();
-    }
-
-    private void ShowWinner()
-    {
-        _winMessage.Visible = _world.Winner != null;
-        for (var player = 0; player < Players.Length; player++)
-        {
-            if (_world.Worms[player] == _world.Winner)
-            {
-                _winMessage.Text = $"{Players[player].Name} wins!\nPress R for a new round, or Esc for the menu";
-                _winMessage.Modulate = Players[player].Color.Lightened(0.4f);
-            }
-        }
     }
 }

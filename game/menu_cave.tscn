@@ -25,10 +25,6 @@ script = ExtResource("3")
 [node name="Worms" type="Node3D" parent="."]
 position = Vector3(0, 0, -0.5)
 
-[node name="Worm1" type="Node3D" parent="Worms"]
-
-[node name="Worm2" type="Node3D" parent="Worms"]
-
 [node name="Camera3D" type="Camera3D" parent="."]
 physics_interpolation_mode = 2
 position = Vector3(0, 0, 10)

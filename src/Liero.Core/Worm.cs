@@ -93,6 +93,8 @@ public sealed class Worm(
     /// <summary>Worms this player has killed, minus the times it killed itself. Never below zero.</summary>
     public int Kills { get; internal set; }
 
+    public WormStats Stats { get; } = new();
+
     public Vector Center => Position with { Y = Position.Y - Height / 2 };
 
     /// <summary>
@@ -525,6 +527,7 @@ public sealed class Worm(
         var removed = terrain.Blast(Units.ToCell(hole.X), Units.ToCell(hole.Y), Core.Weapon.Shovel.BlastRadius, floorY);
         if (removed > 0)
         {
+            Stats.DirtRemoved += removed;
             events.Add(new GameEvent(GameEventKind.Dug, hole, Amount: removed));
         }
 

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://beam.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://win_splash.tscn" id="win_splash"]
 [ext_resource type="Script" path="res://BackWall.cs" id="12"]
 [ext_resource type="PackedScene" path="res://player_panel.tscn" id="player_panel"]
 [ext_resource type="Script" path="res://MiniMap.cs" id="mini_map"]
@@ -105,14 +106,6 @@ Camera = NodePath("../../Camera3D")
 script = ExtResource("panel_fader")
 Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../MiniMap")]
 
-[node name="WinMessage" type="Label" parent="Hud"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 56
-theme_override_constants/outline_size = 16
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="WinSplash" parent="Hud" instance=ExtResource("win_splash")]
 
 [node name="PauseMenu" parent="Hud" instance=ExtResource("11")]

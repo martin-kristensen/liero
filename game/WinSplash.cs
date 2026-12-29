@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Liero.Core;
+
+namespace Liero.Game;
+
+/// <summary>Shown when a round is over: the winner, and what both players did during the round.</summary>
+public partial class WinSplash : Control
+{
+    /// <summary>Time to see the last kill before the splash covers it.</summary>
+    private const float Wait = 1.2f;
+    private const float FadeIn = 0.4f;
+
+    /// <summary>The players are still pressing buttons when it opens, so its own buttons wait a little.</summary>
+    private const float ButtonsLocked = 0.8f;
+
+    private const float HopSeconds = 0.8f;
+    private const float HopHeight = 0.35f;
+
+    private static readonly Color Gold = new(1, 0.75f, 0.3f);
+    private static readonly Color Faded = new(1, 1, 1, 0.6f);
+
+    private Button _newRound = null!;
+    private Button _mainMenu = null!;
+    private GridContainer _table = null!;
+    private Node3D _stage = null!;
+    private PosingWorm? _winner;
+    private Tween? _opening;
+    private double _time;
+
+    public event Action? NewRoundWanted;
+
+    public override void _Ready()
+    {
+        _table = GetNode<GridContainer>("%Table");
+        _newRound = GetNode<Button>("%NewRound");
+        _newRound.Pressed += () => NewRoundWanted?.Invoke();
+        _mainMenu = GetNode<Button>("%MainMenu");
+        _mainMenu.Pressed += () => GetTree().ChangeSceneToFile("res://menu.tscn");
+        _stage = CreateStage();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        _time += delta;
+        if (_winner != null)
+        {
+            _winner.Position = new Vector3(0, HopHeight * (float)Math.Abs(Math.Sin(_time * Math.PI / HopSeconds)), 0);
+        }
+
+        // Also after the pause menu, which takes the focus.
+        if (!_newRound.Disabled && GetViewport().GuiGetFocusOwner() == null)
+        {
+            _newRound.GrabFocus();
+        }
+    }
+
+    public void Open(World world, IReadOnlyList<PlayerSettings> players, IReadOnlyDictionary<Weapon, Texture2D> pictures)
+    {
+        var winner = Enumerable.Range(0, world.Worms.Count).First(player => world.Worms[player] == world.Winner);
+        var color = players[winner].Color;
+        var title = GetNode<Label>("%Title");
+        title.Text = $"{players[winner].Name} wins!";
+        title.Modulate = color.Lightened(0.4f);
+        var time = TimeSpan.FromSeconds(world.Tick / (double)Engine.PhysicsTicksPerSecond);
+        GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
+
+        ShowWinner(world.Worms[winner], color);
+        ShowTable(world.Worms, players, pictures);
+
+        SetLocked(true);
+        Modulate = Colors.Transparent;
+        _opening = CreateTween();
+        _opening.TweenInterval(Wait);
+        _opening.TweenCallback(Callable.From(() => Start(color)));
+        _opening.TweenProperty(this, "modulate", Colors.White, FadeIn);
+        _opening.TweenInterval(ButtonsLocked);
+        _opening.TweenCallback(Callable.From(() => SetLocked(false)));
+    }
+
+    public void Close()
+    {
+        _opening?.Kill();
+        Hide();
+    }
+
+    private void Start(Color color)
+    {
+        _time = 0;
+        Show();
+        foreach (var (confetti, itsColor) in new[] { ("%Confetti1", color), ("%Confetti2", Gold) })
+        {
+            var node = GetNode<CpuParticles2D>(confetti);
+            node.Position = new Vector2(Size.X / 2, -20);
+            node.EmissionRectExtents = new Vector2(Size.X / 2, 1);
+            node.Color = itsColor;
+            node.Restart();
+        }
+    }
+
+    private void SetLocked(bool isLocked)
+    {
+        _newRound.Disabled = isLocked;
+        _mainMenu.Disabled = isLocked;
+    }
+
+    private Node3D CreateStage()
+    {
+        var picture = GetNode<SubViewport>("%Picture");
+        picture.AddChild(MenuLight.Create());
+        picture.AddChild(new Camera3D
+        {
+            Projection = Camera3D.ProjectionType.Orthogonal,
+            Size = 1.7f,
+            Position = new Vector3(0.1f, 0.72f, 10),
+            Environment = MenuLight.CreateEnvironment(),
+        });
+
+        var stage = new Node3D();
+        picture.AddChild(stage);
+        return stage;
+    }
+
+    /// <summary>The winner hops around with the weapon that did the most damage.</summary>
+    private void ShowWinner(Worm worm, Color color)
+    {
+        _winner?.QueueFree();
+        var weapon = worm.Stats.BestWeapon;
+        _winner = new PosingWorm(weapon == Weapon.Shovel ? null : weapon, facesRight: true);
+        _stage.AddChild(_winner);
+        _winner.SetColor(color);
+    }
+
+    private void ShowTable(
+        IReadOnlyList<Worm> worms,
+        IReadOnlyList<PlayerSettings> players,
+        IReadOnlyDictionary<Weapon, Texture2D> pictures)
+    {
+        foreach (var child in _table.GetChildren())
+        {
+            _table.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        AddRow("", [.. players.Select(player => CreateText(player.Name, player.Color.Lightened(0.4f)))]);
+        AddNumbers("Kills", worms, worm => worm.Kills);
+        AddNumbers("Deaths", worms, worm => worm.Stats.Deaths, lowestIsBest: true);
+        AddNumbers("Best streak", worms, worm => worm.Stats.BestStreak);
+        AddNumbers("Damage dealt", worms, worm => worm.Stats.DamageDealt);
+        AddNumbers("Shots that hit", worms, HitPercent, unit: " %");
+        AddNumbers("Crates taken", worms, worm => worm.Stats.CratesTaken);
+        AddNumbers("Dirt removed", worms, worm => worm.Stats.DirtRemoved);
+        AddRow("Most used", [.. worms.Select(worm => CreateWeapon(worm.Stats.MostUsedWeapon, pictures))]);
+        AddRow("Most damage", [.. worms.Select(worm => CreateWeapon(worm.Stats.BestWeapon, pictures))]);
+    }
+
+    private static int HitPercent(Worm worm) =>
+        worm.Stats.Shots == 0 ? 0 : (int)Math.Round(100.0 * worm.Stats.Hits / worm.Stats.Shots);
+
+    /// <summary>The best number is gold, unless both are the same.</summary>
+    private void AddNumbers(
+        string name, IReadOnlyList<Worm> worms, Func<Worm, int> number, bool lowestIsBest = false, string unit = "")
+    {
+        var numbers = worms.Select(number).ToList();
+        var best = lowestIsBest ? numbers.Min() : numbers.Max();
+        var isEven = numbers.Distinct().Count() == 1;
+        AddRow(name, [.. numbers.Select(n => CreateText($"{n}{unit}", n == best && !isEven ? Gold : Colors.White))]);
+    }
+
+    private void AddRow(string name, IReadOnlyList<Control> cells)
+    {
+        _table.AddChild(new Label { Text = name, Modulate = Faded });
+        foreach (var cell in cells)
+        {
+            cell.CustomMinimumSize = new Vector2(190, 0);
+            _table.AddChild(cell);
+        }
+    }
+
+    private static Label CreateText(string text, Color color) =>
+        new() { Text = text, Modulate = color, HorizontalAlignment = HorizontalAlignment.Center };
+
+    private static VBoxContainer CreateWeapon(Weapon? weapon, IReadOnlyDictionary<Weapon, Texture2D> pictures)
+    {
+        var cell = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        cell.AddThemeConstantOverride("separation", 0);
+        if (weapon != null && pictures.TryGetValue(weapon, out var picture))
+        {
+            cell.AddChild(new TextureRect
+            {
+                Texture = picture,
+                CustomMinimumSize = new Vector2(0, 40),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            });
+        }
+
+        var name = CreateText(weapon?.Name ?? "None", Colors.White);
+        name.AddThemeFontSizeOverride("font_size", 15);
+        cell.AddChild(name);
+        return cell;
+    }
+}

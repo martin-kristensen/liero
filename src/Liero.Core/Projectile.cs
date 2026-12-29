@@ -1,31 +1,46 @@
 namespace Liero.Core;
 
 /// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade or a waiting mine.</summary>
-public sealed class Projectile(int id, Worm owner, Weapon weapon, Vector position, Vector velocity, int fuse)
+public sealed class Projectile
 {
     /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
     private const int MinSpeedToHearBounce = 500;
 
-    private readonly int _fuse = fuse;
+    private readonly int _fuse;
     private Worm? _hitWorm;
     private int _age;
     private int _ticksStuck;
     private bool _isStuck;
     private bool _isSetOff;
 
+    internal Projectile(int id, Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity, int fuse)
+    {
+        Id = id;
+        Owner = owner;
+        Weapon = weapon;
+        Shot = shot;
+        Position = position;
+        LastOpenPosition = position;
+        Velocity = velocity;
+        _fuse = fuse;
+    }
+
     /// <summary>Lets the drawing code recognise the same projectile from tick to tick.</summary>
-    public int Id { get; } = id;
+    public int Id { get; }
 
-    public Worm Owner { get; } = owner;
+    public Worm Owner { get; }
 
-    public Weapon Weapon { get; } = weapon;
+    public Weapon Weapon { get; }
 
-    public Vector Position { get; private set; } = position;
+    public Vector Position { get; private set; }
 
-    public Vector Velocity { get; private set; } = velocity;
+    public Vector Velocity { get; private set; }
 
     /// <summary>The last place it was outside the ground. A shot that hits rock ends inside it.</summary>
-    internal Vector LastOpenPosition { get; private set; } = position;
+    internal Vector LastOpenPosition { get; private set; }
+
+    /// <summary>The shot it came from.</summary>
+    internal Shot Shot { get; }
 
     /// <summary>Whether it is a mine that reacts to worms.</summary>
     public bool IsArmed => _isStuck && _ticksStuck >= Weapon.ArmDelay;

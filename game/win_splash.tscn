@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://WinSplash.cs" id="1"]
+[ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+bg_color = Color(0.2, 0.15, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="WinSplash" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.03, 0.9)
+
+[node name="Confetti1" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+emitting = false
+amount = 70
+lifetime = 5.0
+preprocess = 0.0
+randomness = 1.0
+emission_shape = 3
+direction = Vector2(0, 1)
+spread = 25.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 60.0
+initial_velocity_max = 160.0
+angular_velocity_min = -220.0
+angular_velocity_max = 220.0
+angle_max = 360.0
+scale_amount_min = 5.0
+scale_amount_max = 11.0
+
+[node name="Confetti2" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+emitting = false
+amount = 70
+lifetime = 5.0
+preprocess = 0.0
+randomness = 1.0
+emission_shape = 3
+direction = Vector2(0, 1)
+spread = 25.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 60.0
+initial_velocity_max = 160.0
+angular_velocity_min = -220.0
+angular_velocity_max = 220.0
+angle_max = 360.0
+scale_amount_min = 5.0
+scale_amount_max = 11.0
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Center/Rows"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 16
+horizontal_alignment = 1
+
+[node name="Time" type="Label" parent="Center/Rows"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.7)
+horizontal_alignment = 1
+
+[node name="Space" type="Control" parent="Center/Rows"]
+custom_minimum_size = Vector2(0, 8)
+
+[node name="Cards" type="HBoxContainer" parent="Center/Rows"]
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="WinnerCard" type="PanelContainer" parent="Center/Rows/Cards"]
+theme_override_styles/panel = SubResource("card")
+
+[node name="View" type="SubViewportContainer" parent="Center/Rows/Cards/WinnerCard"]
+custom_minimum_size = Vector2(300, 0)
+stretch = true
+
+[node name="Picture" type="SubViewport" parent="Center/Rows/Cards/WinnerCard/View"]
+unique_name_in_owner = true
+own_world_3d = true
+transparent_bg = true
+msaa_3d = 2
+
+[node name="StatsCard" type="PanelContainer" parent="Center/Rows/Cards"]
+theme_override_styles/panel = SubResource("card")
+
+[node name="Table" type="GridContainer" parent="Center/Rows/Cards/StatsCard"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Space2" type="Control" parent="Center/Rows"]
+custom_minimum_size = Vector2(0, 8)
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Rows"]
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="NewRound" type="Button" parent="Center/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"StartButton"
+text = "New round"
+
+[node name="MainMenu" type="Button" parent="Center/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+text = "Main menu"

@@ -206,6 +206,16 @@ public sealed class Terrain
         return changed;
     }
 
+    public Terrain Copy()
+    {
+        var copy = new Terrain(Width, Height);
+        _cells.CopyTo(copy._cells, 0);
+        return copy;
+    }
+
+    /// <summary>Whether it has the same size and the same ground.</summary>
+    public bool LooksLike(Terrain other) => Width == other.Width && Cells.SequenceEqual(other.Cells);
+
     internal ReadOnlySpan<Cell> Cells => _cells;
 
     private static IEnumerable<(int X, int Y)> Circle(int centerX, int centerY, int radius)

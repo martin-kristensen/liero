@@ -19,6 +19,31 @@ public sealed class TerrainPicture
 
     public ImageTexture Texture { get; private set; } = null!;
 
+    public static Image CreateImage(Terrain terrain)
+    {
+        var picture = new TerrainPicture();
+        picture.Show(terrain);
+        return picture._image;
+    }
+
+    /// <summary>Turns a picture back into a map. Each pixel becomes the kind of ground with the most similar color.</summary>
+    public static Terrain ReadImage(Image image)
+    {
+        image.Convert(Image.Format.Rgb8);
+        var pixels = image.GetData();
+        var terrain = new Terrain(image.GetWidth(), image.GetHeight());
+        for (var y = 0; y < terrain.Height; y++)
+        {
+            for (var x = 0; x < terrain.Width; x++)
+            {
+                var pixel = (y * terrain.Width + x) * BytesPerCell;
+                terrain[x, y] = MostSimilar(pixels[pixel], pixels[pixel + 1], pixels[pixel + 2]);
+            }
+        }
+
+        return terrain;
+    }
+
     /// <summary>Only changed chunks are painted again.</summary>
     public void Show(Terrain terrain)
     {
@@ -55,6 +80,15 @@ public sealed class TerrainPicture
             _image.SetData(terrain.Width, terrain.Height, false, Image.Format.Rgb8, _pixels);
             Texture.Update(_image);
         }
+    }
+
+    private static Cell MostSimilar(int red, int green, int blue)
+    {
+        int Difference(Color color) =>
+            Mathf.Abs(color.R8 - red) + Mathf.Abs(color.G8 - green) + Mathf.Abs(color.B8 - blue);
+
+        var (air, dirt, rock) = (Difference(AirColor), Difference(DirtColor), Difference(RockColor));
+        return air <= dirt && air <= rock ? Cell.Air : dirt <= rock ? Cell.Dirt : Cell.Rock;
     }
 
     private void PaintChunk(Terrain terrain, int chunkX, int chunkY)

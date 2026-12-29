@@ -13,7 +13,7 @@ public sealed class World
     public const int DefaultKillsToWin = 10;
     public const int DefaultHealthPerCrate = Worm.StartHealth / 2;
 
-    private const int SpawnRadius = 16;
+    public const int SpawnRadius = 16;
     private const int SpawnMargin = 20;
     private const int SpawnCandidates = 10;
 
@@ -96,9 +96,7 @@ public sealed class World
 
         for (var player = 0; player < playerCount; player++)
         {
-            // Spread the worms evenly across the map, each in its own small cave.
-            var x = terrain.Width * (player + 1) / (playerCount + 1);
-            var y = terrain.Height / 2;
+            var (x, y) = StartPlace(terrain, player, playerCount);
             _worms.Add(new Worm(
                 DigSpawnCave(x, y),
                 startingWeapons ?? Weapon.AtStart,
@@ -115,6 +113,13 @@ public sealed class World
             }
         }
     }
+
+    /// <summary>
+    /// The cell where a worm starts, in the middle of a small cave that is dug for it. The worms are spread evenly
+    /// across the map.
+    /// </summary>
+    public static (int X, int Y) StartPlace(Terrain terrain, int player, int playerCount) =>
+        (terrain.Width * (player + 1) / (playerCount + 1), terrain.Height / 2);
 
     /// <summary>The first worm to reach the kills needed, or null while the round is on.</summary>
     public Worm? Winner { get; private set; }

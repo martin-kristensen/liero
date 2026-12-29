@@ -3,7 +3,8 @@ namespace Liero.Core;
 /// <summary>Creates a map from a seed. The same seed and settings always give the same map.</summary>
 public static class MapGenerator
 {
-    private const int BorderThickness = 3;
+    /// <summary>All maps have a frame of rock this thick.</summary>
+    internal const int BorderThickness = 3;
 
     private const int CaveLength = 45;
 
@@ -49,7 +50,7 @@ public static class MapGenerator
         return removed;
     }
 
-    private static void AddBorder(Terrain terrain)
+    internal static void AddBorder(Terrain terrain)
     {
         for (var y = 0; y < terrain.Height; y++)
         {

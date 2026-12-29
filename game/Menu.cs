@@ -30,6 +30,7 @@ public partial class Menu : Control
         start.Pressed += StartGame;
         start.GrabFocus();
         GetNode<Button>("%Quit").Pressed += Quit;
+        GetNode<Button>("%MapEditor").Pressed += () => GetTree().ChangeSceneToFile("res://map_editor.tscn");
     }
 
     public override void _Process(double delta)

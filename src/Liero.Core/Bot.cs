@@ -23,6 +23,8 @@ public sealed class Bot
     private const int MostLead = 60;
 
     private const int CrateDistance = 110 * Units.PerCell;
+    /// <summary>How far away a crate can be when it is on its way to a flag.</summary>
+    private const int SmallDetour = 30 * Units.PerCell;
     private const int StabDistance = 12 * Units.PerCell;
 
     /// <summary>It comes closer than this when it can, even if it already hits.</summary>
@@ -58,6 +60,12 @@ public sealed class Bot
         _legs = new BotLegs(world.Terrain, _random);
     }
 
+    /// <summary>In a gun game, a kill counts even if the bot dies too, and dying costs nothing but time.</summary>
+    private bool IsReckless => _world.Mode == GameMode.GunGame;
+
+    /// <summary>In a gun game, a kill with the shovel only gives the other worm its health back.</summary>
+    private bool CanWinWithShovel => _world.Mode != GameMode.GunGame;
+
     /// <summary>The buttons it holds in the next tick. Call it once for each tick.</summary>
     public PlayerInput Think()
     {
@@ -86,7 +94,7 @@ public sealed class Bot
         var switching = ChooseWeapon(worm);
 
         var flagGoal = BotPlan.FindFlagGoal(_world, worm);
-        var isInAHurry = flagGoal is { } flag && BotPlan.IsInAHurry(_world, worm, enemy, flag);
+        var isInAHurry = flagGoal != null && BotPlan.IsInAHurry(worm, enemy);
         if (_shot is { } shot && !isInAHurry)
         {
             _ticksWithShot++;
@@ -94,15 +102,33 @@ public sealed class Bot
         }
 
         _ticksWithShot = 0;
-        if (worm.Center.DistanceTo(enemy.Center) < StabDistance && !isInAHurry)
+        if (worm.Center.DistanceTo(enemy.Center) < StabDistance && !isInAHurry && CanWinWithShovel)
         {
             return switching | Stab(worm, enemy);
         }
 
-        return switching | Prepare(worm) | _legs.GoTo(
-            worm,
-            (isInAHurry ? flagGoal : FindGoal(worm, enemy) ?? flagGoal) ?? enemy.Center,
-            _previous);
+        var crate = FindGoal(worm, enemy);
+        if (isInAHurry && crate?.DistanceTo(worm.Center) > SmallDetour)
+        {
+            crate = null;
+        }
+
+        var running = _legs.GoTo(worm, crate ?? flagGoal ?? enemy.Center, _previous);
+        return switching | Prepare(worm) | running | (isInAHurry ? ShootOnTheRun(worm, running) : PlayerInput.None);
+    }
+
+    /// <summary>Only when it runs the right way, and does not need its aim to dig.</summary>
+    private PlayerInput ShootOnTheRun(Worm worm, PlayerInput running)
+    {
+        const PlayerInput Aiming = PlayerInput.Dig | PlayerInput.AimUp | PlayerInput.AimDown;
+        if (_shot is not { } shot || (running & Aiming) != 0 || worm.FacesRight != shot.FacesRight)
+        {
+            return PlayerInput.None;
+        }
+
+        var isAimed = Math.Abs(worm.Aim - shot.Aim) < 15;
+        return BotLegs.AimAt(worm, shot.Aim, tolerance: 14)
+            | (isAimed && _wantsToShoot ? PlayerInput.Fire : PlayerInput.None);
     }
 
     /// <summary>Remembers where the enemy was a moment ago, and finds out how to hit it with the weapon it holds.</summary>
@@ -138,7 +164,7 @@ public sealed class Bot
 
         if (turn == 0 && worm.HeldWeapon is { } held)
         {
-            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon);
+            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon, IsReckless);
             _values[held.Weapon] = ValueOf(held, _shot) * TasteFor(held.Weapon) / 100;
         }
 
@@ -146,7 +172,7 @@ public sealed class Bot
         {
             _weaponToTry = (_weaponToTry + 1) % worm.Weapons.Count;
             var other = worm.Weapons[_weaponToTry];
-            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon);
+            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon, IsReckless);
             _values[other.Weapon] = ValueOf(other, shot) * TasteFor(other.Weapon) / 100;
         }
     }

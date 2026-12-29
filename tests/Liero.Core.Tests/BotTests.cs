@@ -67,6 +67,35 @@ public class BotTests
     }
 
     [Fact]
+    public void In_a_gun_game_bots_do_not_waste_time_on_kills_with_the_shovel()
+    {
+        var world = new World(seed: 3, playerCount: 2, startingWeapons: [Weapon.ClusterLauncher], mode: GameMode.GunGame);
+        Bot[] bots = [new(world, player: 0, BotLevel.Normal, seed: 1), new(world, player: 1, BotLevel.Hard, seed: 2)];
+
+        for (var tick = 0; tick < 3 * Minute && world.Winner == null; tick++)
+        {
+            world.Step(bots[0].Think(), bots[1].Think());
+        }
+
+        Assert.NotNull(world.Winner);
+        Assert.Equal(1, world.Worms.Sum(worm => worm.Kills));
+    }
+
+    [Fact]
+    public void In_capture_the_flag_bots_score_even_when_the_other_one_fights_back()
+    {
+        var world = new World(seed: 4, playerCount: 2, startingWeapons: Weapon.All, mode: GameMode.CaptureTheFlag);
+        Bot[] bots = [new(world, player: 0, BotLevel.Hard, seed: 1), new(world, player: 1, BotLevel.Hard, seed: 2)];
+
+        for (var tick = 0; tick < 10 * Minute && world.Winner == null; tick++)
+        {
+            world.Step(bots[0].Think(), bots[1].Think());
+        }
+
+        Assert.NotNull(world.Winner);
+    }
+
+    [Fact]
     public void A_bot_sends_its_own_flag_home()
     {
         var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag);

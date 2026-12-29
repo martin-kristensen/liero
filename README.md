@@ -110,7 +110,7 @@ and then cools down for one second. The shotgun is strong up close and weak far 
 The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past
 worms and explode after two seconds. A mine sticks where it lands, arms itself after a second (it beeps and starts
 to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
-The cluster grenade launcher fires a shell that explodes on impact and throws five small grenades in all directions. It
+The cluster grenade launcher fires a shell that explodes on impact and throws seven small grenades in all directions. It
 takes five seconds to reload.
 The rail gun fires a beam that hits at once, straight across the map. It drills a thin tunnel through up to 80 cells of
 dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm with 5 health. It takes three seconds to

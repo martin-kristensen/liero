@@ -115,7 +115,7 @@ public sealed record Weapon
         Fuse = 60,
         FuseSpread = 50,
         BlastRadius = 17,
-        BlastDamage = 45,
+        BlastDamage = 50,
     };
 
     /// <summary>Flies like a rocket, then throws small grenades in all directions. Takes five seconds to reload.</summary>
@@ -126,9 +126,9 @@ public sealed record Weapon
         Speed = 3000,
         Gravity = 20,
         Cluster = ClusterGrenade,
-        ClusterSize = 5,
-        BlastRadius = 14,
-        BlastDamage = 40,
+        ClusterSize = 7,
+        BlastRadius = 17,
+        BlastDamage = 55,
         MagazineSize = 1,
         Cooldown = 300,
     };

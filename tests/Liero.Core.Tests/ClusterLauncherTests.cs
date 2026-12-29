@@ -7,15 +7,15 @@ public class ClusterLauncherTests
     [Theory]
     [InlineData(Cell.Rock)]
     [InlineData(Cell.Dirt)]
-    public void It_explodes_on_impact_and_throws_five_grenades_in_different_directions(Cell ground)
+    public void It_explodes_on_impact_and_throws_seven_grenades_in_different_directions(Cell ground)
     {
         var world = FireAtFloor(ground);
 
         var grenades = world.Projectiles.ToList();
-        Assert.Equal(5, grenades.Count);
+        Assert.Equal(7, grenades.Count);
         Assert.All(grenades, grenade => Assert.Equal(Weapon.ClusterGrenade, grenade.Weapon));
         Assert.All(grenades, grenade => Assert.False(IsInGround(world, grenade)));
-        Assert.Equal(5, grenades.Select(grenade => grenade.Velocity).Distinct().Count());
+        Assert.Equal(7, grenades.Select(grenade => grenade.Velocity).Distinct().Count());
         Assert.Contains(grenades, grenade => grenade.Velocity.X < -500);
         Assert.Contains(grenades, grenade => grenade.Velocity.X > 500);
 
@@ -41,7 +41,7 @@ public class ClusterLauncherTests
             explosions.AddRange(world.Events.Where(e => e.Kind == GameEventKind.Exploded).Select(_ => tick));
         }
 
-        Assert.Equal(5, explosions.Count);
+        Assert.Equal(7, explosions.Count);
         Assert.True(explosions.Distinct().Count() > 2);
         Assert.Empty(world.Projectiles);
     }

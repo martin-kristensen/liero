@@ -39,7 +39,8 @@ internal static class BotSights
     private static readonly List<GameEvent> Ignored = [];
 
     /// <param name="target">A worm where the bot thinks that the other worm will be.</param>
-    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon)
+    /// <param name="isReckless">Whether hurting the target is worth it even when it hurts or kills itself too.</param>
+    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon, bool isReckless = false)
     {
         if (weapon.DirtRadius > 0)
         {
@@ -52,7 +53,7 @@ internal static class BotSights
         BotShot? best = null;
         foreach (var aim in AimsToTry(weapon, straight))
         {
-            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim);
+            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim, isReckless);
             if (value > (best?.Value ?? 0))
             {
                 best = new BotShot(facesRight, aim, value);
@@ -83,7 +84,7 @@ internal static class BotSights
         }
     }
 
-    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle)
+    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle, bool isReckless)
     {
         if (weapon.BeamDepth > 0)
         {
@@ -106,8 +107,9 @@ internal static class BotSights
             {
                 Ignored.Clear();
                 var hurtsItself = shot.DamageTo(worm);
-                if (hurtsItself >= worm.Health || hurtsItself > shot.DamageTo(target) / 2
-                    || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance))
+                var isDangerous = hurtsItself >= worm.Health || hurtsItself > shot.DamageTo(target) / 2
+                    || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
+                if (isDangerous && !isReckless)
                 {
                     return 0;
                 }
@@ -118,7 +120,9 @@ internal static class BotSights
                     damage += cluster.BlastDamage / 2;
                 }
 
-                return damage * HitsExpected(worm, target, weapon) / 100 * LongFlight / (LongFlight + tick);
+                // Even then, a way that is safe is better.
+                return damage * HitsExpected(worm, target, weapon) / 100 * LongFlight / (LongFlight + tick)
+                    / (isDangerous ? 2 : 1);
             }
 
             if (shot.HasFadedAway)

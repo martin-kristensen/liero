@@ -1,0 +1,135 @@
+namespace Liero.Core;
+
+/// <summary>A way for a bot to hit its target.</summary>
+/// <param name="Aim">The aim to use, in tenths of a degree, like <see cref="Worm.Aim"/>.</param>
+/// <param name="Value">About how much one shot will hurt.</param>
+internal readonly record struct BotShot(bool FacesRight, int Aim, int Value);
+
+/// <summary>
+/// Finds out how a bot must aim. It tries different ways to aim, and lets the shots fly just like in the real game,
+/// but without telling the world about it.
+/// </summary>
+internal static class BotSights
+{
+    /// <summary>A worm can only turn its aim this much at a time, so there is no use in trying anything between.</summary>
+    private const int AimStep = 15;
+
+    private const int MaxAim = 900;
+
+    /// <summary>How many steps up and down to try with weapons that shoot almost straight.</summary>
+    private const int StraightSteps = 4;
+
+    /// <summary>Bigger steps for weapons that shoot in an arc or bounce, since they need the whole range.</summary>
+    private const int ArcStep = 60;
+
+    private const int MaxFlight = 150;
+
+    /// <summary>A shot that takes this long to arrive only hits half the time.</summary>
+    private const int LongFlight = 90;
+
+    /// <summary>A beam goes through much more, but it would be unfair to be shot through a thick wall.</summary>
+    private const int MostDirt = 8;
+
+    /// <summary>Stay this far from the small grenades of a cluster.</summary>
+    private const int ClusterDistance = 45 * Units.PerCell;
+
+    private static readonly List<GameEvent> Ignored = [];
+
+    /// <param name="target">A worm where the bot thinks that the other worm will be.</param>
+    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon)
+    {
+        if (weapon.DirtRadius > 0)
+        {
+            return null;
+        }
+
+        var way = target.Center - worm.Center;
+        var facesRight = way.X >= 0;
+        var straight = way.Steepness() / AimStep * AimStep;
+        BotShot? best = null;
+        foreach (var aim in AimsToTry(weapon, straight))
+        {
+            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim);
+            if (value > (best?.Value ?? 0))
+            {
+                best = new BotShot(facesRight, aim, value);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>The ones closest to straight at the target come first.</summary>
+    private static IEnumerable<int> AimsToTry(Weapon weapon, int straight)
+    {
+        var isStraight = weapon is { Gravity: < 20, Bounce: 0, TurnSpeed: 0 } or { Fuse: 0, MaxBounces: > 0 };
+        var step = isStraight ? AimStep : ArcStep;
+        var steps = isStraight ? StraightSteps : 2 * MaxAim / ArcStep;
+        yield return Math.Clamp(straight, -MaxAim, MaxAim);
+        for (var i = 1; i <= steps; i++)
+        {
+            if (straight + i * step <= MaxAim)
+            {
+                yield return straight + i * step;
+            }
+
+            if (straight - i * step >= -MaxAim)
+            {
+                yield return straight - i * step;
+            }
+        }
+    }
+
+    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle)
+    {
+        if (weapon.BeamDepth > 0)
+        {
+            return Beam.Trace(terrain, worm.Center, angle, Math.Min(weapon.BeamDepth, MostDirt)).Any(target.Contains) ? weapon.HitDamage : 0;
+        }
+
+        var shot = new Projectile(
+            id: 0,
+            worm,
+            weapon,
+            new Shot(weapon),
+            worm.Center,
+            Vector.FromAngle(angle, weapon.Speed),
+            weapon.Fuse + weapon.FuseSpread / 2,
+            angle);
+        Worm[] worms = [worm, target];
+        for (var tick = 1; tick <= MaxFlight; tick++)
+        {
+            if (shot.Step(terrain, worms, [], Ignored))
+            {
+                Ignored.Clear();
+                var hurtsItself = shot.DamageTo(worm);
+                if (hurtsItself >= worm.Health || hurtsItself > shot.DamageTo(target) / 2
+                    || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance))
+                {
+                    return 0;
+                }
+
+                return shot.DamageTo(target) * HitsExpected(worm, target, weapon) / 100 * LongFlight / (LongFlight + tick);
+            }
+
+            if (shot.HasFadedAway)
+            {
+                break;
+            }
+        }
+
+        Ignored.Clear();
+        var isMineNearby = weapon.TriggerRadius > 0
+            && shot.Position.DistanceTo(target.Center) <= weapon.TriggerRadius * Units.PerCell;
+        return isMineNearby ? weapon.BlastDamage / 4 : 0;
+    }
+
+    /// <summary>How many pellets of a shot hit, in percent. A wide spray misses more when the target is far away.</summary>
+    private static int HitsExpected(Worm worm, Worm target, Weapon weapon)
+    {
+        // A tenth of a degree is about 1/573 of the distance.
+        var spray = (long)worm.Center.DistanceTo(target.Center) * weapon.Spread * 2 / 573;
+        var hits = spray <= Worm.Height ? 100 : (int)(100L * Worm.Height / spray);
+        return hits * weapon.Pellets;
+    }
+}

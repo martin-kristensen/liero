@@ -10,6 +10,31 @@ public readonly record struct Vector(int X, int Y)
     public static Vector FromAngle(int angle, int length) =>
         new((int)((long)Sin(angle + 900) * length / 1000), (int)(-(long)Sin(angle) * length / 1000));
 
+    /// <summary>
+    /// How far up (positive) or down this arrow points, in tenths of a degree from straight ahead. Left or right makes
+    /// no difference, like the aim of a worm.
+    /// </summary>
+    public int Steepness()
+    {
+        // Halves the range until it is one step wide, since there is no arctangent for whole numbers.
+        var (low, high) = (-900, 900);
+        while (low < high)
+        {
+            var middle = low + (high - low) / 2;
+            var ahead = FromAngle(middle, 1000);
+            if ((long)Math.Abs(X) * ahead.Y > (long)Y * ahead.X)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
+    }
+
     /// <summary>The way from the second position to the first.</summary>
     public static Vector operator -(Vector to, Vector from) => new(to.X - from.X, to.Y - from.Y);
 

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using Liero.Core;
 
 namespace Liero.Game;
 
@@ -37,6 +39,7 @@ public partial class PlayerSetup : PanelContainer
         _name.PlaceholderText = _heading.Text;
         _name.TextChanged += _ => SaveName();
 
+        AddPlayedByButtons();
         AddCharacterButtons();
         AddColorButtons();
         AddVoiceButtons();
@@ -63,6 +66,27 @@ public partial class PlayerSetup : PanelContainer
     {
         var name = _name.Text.Trim();
         _settings.Name = name.Length > 0 ? name : _name.PlaceholderText;
+    }
+
+    private void AddPlayedByButtons()
+    {
+        var onlyOne = new ButtonGroup();
+        string[] choices = ["Person", .. BotLevel.All.Select(level => $"{level.Name} bot")];
+        for (var i = 0; i < choices.Length; i++)
+        {
+            var index = i;
+            var button = new Button
+            {
+                Name = choices[i].Replace(" ", ""),
+                Text = choices[i],
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ToggleMode = true,
+                ButtonGroup = onlyOne,
+                ButtonPressed = i == _settings.PlayedByIndex,
+            };
+            button.Pressed += () => _settings.PlayedByIndex = index;
+            GetNode("%PlayedBy").AddChild(button);
+        }
     }
 
     private void AddCharacterButtons()

@@ -17,6 +17,9 @@ public partial class Main : Node3D
     private readonly Dictionary<Weapon, Texture2D> _weaponPictures = [];
 
     private World _world = null!;
+
+    /// <summary>One for each player, or null for those that a person plays.</summary>
+    private Bot?[] _bots = [];
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
@@ -117,6 +120,7 @@ public partial class Main : Node3D
             GameSettings.StartWithAllPowerUps,
             [.. Players.Select(player => player.AutoWeaponSwap)],
             GameSettings.CratesCanBreak);
+        _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 
         _projectiles.Clear();
@@ -141,7 +145,7 @@ public partial class Main : Node3D
             return;
         }
 
-        _world.Step(_controls.Select(controls => controls.Read()).ToArray());
+        _world.Step(_controls.Select((controls, player) => _bots[player]?.Think() ?? controls.Read()).ToArray());
         ShowWorld();
 
         foreach (var gameEvent in _world.Events)

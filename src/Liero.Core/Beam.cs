@@ -10,11 +10,14 @@ internal static class Beam
     /// The points a beam passes, one cell apart. It goes on through open air, but stops at rock and after
     /// this many cells of dirt in total.
     /// </summary>
-    public static List<Vector> Trace(Terrain terrain, Worm worm, int maxDirt)
+    public static List<Vector> Trace(Terrain terrain, Worm worm, int maxDirt) =>
+        Trace(terrain, worm.Center, worm.AimAngle, maxDirt);
+
+    /// <param name="angle">A full circle angle in tenths of a degree.</param>
+    public static List<Vector> Trace(Terrain terrain, Vector start, int angle, int maxDirt)
     {
-        var start = worm.Center;
         var points = new List<Vector>();
-        var whole = worm.ShotVelocity(spread: 0, MaxLength * Units.PerCell);
+        var whole = Vector.FromAngle(angle, MaxLength * Units.PerCell);
         var dirt = 0;
 
         for (var i = 0; i < MaxLength; i++)

@@ -1,0 +1,294 @@
+namespace Liero.Core;
+
+/// <summary>
+/// A player controlled by the computer. It looks at the world and presses buttons, just like a person, so the world
+/// never knows the difference. It never changes the world.
+/// </summary>
+public sealed class Bot
+{
+    private const int ThinkDelay = 6;
+
+    /// <summary>Ticks it looks ahead when it compares weapons.</summary>
+    private const int FightTime = 120;
+
+    /// <summary>Another weapon must be this much better before it is worth switching to, in percent.</summary>
+    private const int WorthSwitching = 140;
+
+    /// <summary>How much more, in percent, it can like its favorite weapon. It changes its mind now and then.</summary>
+    private const int MostTaste = 200;
+    private const int NewTasteDelay = 900;
+
+    private const int NewErrorDelay = 45;
+    private const int NewMoodDelay = 40;
+    private const int MostLead = 60;
+
+    private const int CrateDistance = 110 * Units.PerCell;
+    private const int StabDistance = 12 * Units.PerCell;
+
+    /// <summary>It comes closer than this when it can, even if it already hits.</summary>
+    private const int FightDistance = 50 * Units.PerCell;
+
+    private readonly int _player;
+    private readonly BotLevel _level;
+    private readonly World _world;
+    private readonly SeededRandom _random;
+    private readonly BotLegs _legs;
+    private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
+    private readonly Dictionary<Weapon, int> _values = [];
+    private readonly Dictionary<Weapon, int> _taste = [];
+
+    private PlayerInput _previous;
+    private BotShot? _shot;
+    private Weapon? _wanted;
+    private Vector _error;
+    private bool _wantsToShoot = true;
+    private int _tick;
+    private int _weaponToTry;
+    private int _ticksToSwitch;
+    private int _ticksWithShot;
+
+    /// <param name="player">Which worm it plays, counted from 0.</param>
+    /// <param name="seed">The same seed makes it do the same things in the same world.</param>
+    public Bot(World world, int player, BotLevel level, uint seed)
+    {
+        _world = world;
+        _player = player;
+        _level = level;
+        _random = new SeededRandom(seed);
+        _legs = new BotLegs(world.Terrain, _random);
+    }
+
+    /// <summary>The buttons it holds in the next tick. Call it once for each tick.</summary>
+    public PlayerInput Think()
+    {
+        var worm = _world.Worms[_player];
+        _tick++;
+        _previous = worm.IsAlive && _world.Winner == null ? Play(worm) : PlayerInput.None;
+        return _previous;
+    }
+
+    private PlayerInput Play(Worm worm)
+    {
+        var enemy = _world.Worms
+            .Where(other => other != worm && other.IsAlive)
+            .MinBy(other => other.Center.DistanceTo(worm.Center));
+        if (enemy == null)
+        {
+            _seen.Clear();
+            _shot = null;
+            return FindGoal(worm, null) is { } crate ? _legs.GoTo(worm, crate, _previous) : _legs.Stop(worm, _previous);
+        }
+
+        Watch(worm, enemy);
+        var switching = ChooseWeapon(worm);
+
+        if (_shot is { } shot)
+        {
+            _ticksWithShot++;
+            return switching | Fight(worm, enemy, shot);
+        }
+
+        _ticksWithShot = 0;
+        if (worm.Center.DistanceTo(enemy.Center) < StabDistance)
+        {
+            return switching | Stab(worm, enemy);
+        }
+
+        return switching | Prepare(worm) | _legs.GoTo(worm, FindGoal(worm, enemy) ?? enemy.Center, _previous);
+    }
+
+    /// <summary>Remembers where the enemy was a moment ago, and finds out how to hit it with the weapon it holds.</summary>
+    private void Watch(Worm worm, Worm enemy)
+    {
+        _seen.Enqueue((enemy.Position, enemy.Velocity));
+        while (_seen.Count > _level.Reaction)
+        {
+            _seen.Dequeue();
+        }
+
+        if (_tick % NewErrorDelay == 0)
+        {
+            _error = new Vector(RandomError(), RandomError());
+        }
+
+        if (_tick % NewTasteDelay == 0)
+        {
+            _taste.Clear();
+        }
+
+        if (_tick % NewMoodDelay == 0)
+        {
+            _wantsToShoot = _random.Next(0, 100) < _level.Eagerness;
+        }
+
+        // Bots take turns, and each looks at one weapon at a time, so no tick takes long.
+        var turn = (_tick + _player) % ThinkDelay;
+        if (turn == 0)
+        {
+            _shot = null;
+        }
+
+        if (turn == 0 && worm.HeldWeapon is { } held)
+        {
+            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon);
+            _values[held.Weapon] = ValueOf(held, _shot) * TasteFor(held.Weapon) / 100;
+        }
+
+        if (turn == ThinkDelay / 2 && worm.Weapons.Count > 1)
+        {
+            _weaponToTry = (_weaponToTry + 1) % worm.Weapons.Count;
+            var other = worm.Weapons[_weaponToTry];
+            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon);
+            _values[other.Weapon] = ValueOf(other, shot) * TasteFor(other.Weapon) / 100;
+        }
+    }
+
+    /// <summary>Always taking the best weapon would be dull to play against.</summary>
+    private int TasteFor(Weapon weapon)
+    {
+        if (!_taste.TryGetValue(weapon, out var taste))
+        {
+            _taste[weapon] = taste = _random.Next(100, 100 + MostTaste + 1);
+        }
+
+        return taste;
+    }
+
+    private int RandomError() => _random.Next(-_level.AimError * 1000, _level.AimError * 1000 + 1);
+
+    /// <summary>A worm where it thinks that the enemy will be when the shot gets there.</summary>
+    private Worm Imagine(Worm worm, Weapon weapon)
+    {
+        var (position, velocity) = _seen.Peek();
+        var distance = worm.Position.DistanceTo(position);
+        var flight = weapon.Speed > 0 ? distance / weapon.Speed : 0;
+        var lead = Math.Min(flight + _seen.Count, MostLead);
+        var place = position with { X = position.X + velocity.X * lead };
+        if (!_world.Terrain.HasRoom(place, Worm.Width, Worm.Height))
+        {
+            place = position;
+        }
+
+        // The error grows with the distance.
+        var share = distance / (100 * Units.PerCell / 100);
+        return new Worm(new Vector(place.X + _error.X / 100 * share, place.Y + _error.Y / 100 * share), []);
+    }
+
+    /// <summary>How much damage this weapon could do in the next moments.</summary>
+    private static int ValueOf(CarriedWeapon carried, BotShot? shot)
+    {
+        if (shot is not { } best)
+        {
+            return 0;
+        }
+
+        var weapon = carried.Weapon;
+        var ticks = FightTime - carried.CooldownLeft;
+        var ammo = carried.CooldownLeft > 0 ? weapon.MagazineSize : carried.Ammo;
+        var shots = 0;
+        while (ticks > 0)
+        {
+            var next = weapon.MagazineSize == 0
+                ? ticks / weapon.FireDelay + 1
+                : Math.Min(ammo, ticks / weapon.FireDelay + 1);
+            shots += next;
+            ticks -= next * weapon.FireDelay + weapon.Cooldown;
+            ammo = weapon.MagazineSize;
+        }
+
+        return shots * best.Value;
+    }
+
+    private PlayerInput ChooseWeapon(Worm worm)
+    {
+        _ticksToSwitch--;
+        if (_wanted != null && worm.Weapons.All(carried => carried.Weapon != _wanted))
+        {
+            _wanted = null;
+        }
+
+        if (_ticksToSwitch <= 0 && worm.HeldWeapon is { } held)
+        {
+            _ticksToSwitch = _level.Patience;
+            var best = worm.Weapons.MaxBy(carried => _values.GetValueOrDefault(carried.Weapon))!.Weapon;
+            var bestValue = _values.GetValueOrDefault(best);
+            if (bestValue * 100 > _values.GetValueOrDefault(held.Weapon) * WorthSwitching)
+            {
+                _wanted = best;
+            }
+            else if (bestValue == 0 && _level.ReloadsAhead && held.CooldownLeft == 0)
+            {
+                // A weapon only loads in the worm's hands.
+                _wanted = worm.Weapons.FirstOrDefault(carried => carried.CooldownLeft > 0)?.Weapon ?? _wanted;
+            }
+        }
+
+        if (_wanted == null || worm.Weapon == _wanted)
+        {
+            _wanted = null;
+            return PlayerInput.None;
+        }
+
+        _shot = null;
+        return BotLegs.Press(PlayerInput.NextWeapon, _previous);
+    }
+
+    private PlayerInput Fight(Worm worm, Worm enemy, BotShot shot)
+    {
+        var input = _legs.Stop(worm, _previous);
+        var forwards = shot.FacesRight ? PlayerInput.Right : PlayerInput.Left;
+        var isAimed = worm.FacesRight == shot.FacesRight && Math.Abs(worm.Aim - shot.Aim) < 15;
+        input |= BotLegs.AimAt(worm, shot.Aim, tolerance: 14);
+
+        if (worm.FacesRight != shot.FacesRight || worm.Center.DistanceTo(enemy.Center) > FightDistance)
+        {
+            input |= forwards;
+        }
+
+        if (isAimed && _wantsToShoot && _ticksWithShot >= _level.Reaction / 2)
+        {
+            // Weapons that fire one shot at a time also work when the button is held.
+            input |= PlayerInput.Fire;
+        }
+
+        if (_tick % 20 == 0 && worm.IsOnGround(_world.Terrain) && _random.Next(0, 100) < _level.Dodging)
+        {
+            input |= PlayerInput.Jump;
+        }
+
+        return input;
+    }
+
+    private PlayerInput Stab(Worm worm, Worm enemy)
+    {
+        var way = enemy.Center - worm.Center;
+        return _legs.Stop(worm, _previous)
+            | (way.X >= 0 ? PlayerInput.Right : PlayerInput.Left)
+            | BotLegs.AimAt(worm, way.Steepness(), tolerance: 15)
+            | PlayerInput.Dig;
+    }
+
+    /// <summary>Loads a weapon that is almost empty while there is nobody to shoot at.</summary>
+    private PlayerInput Prepare(Worm worm) =>
+        _level.ReloadsAhead && worm.HeldWeapon is { CooldownLeft: 0 } held && held.Ammo * 3 < held.Weapon.MagazineSize
+            ? BotLegs.Press(PlayerInput.Reload, _previous)
+            : PlayerInput.None;
+
+    /// <summary>A crate that is worth a detour, or null to go for the enemy.</summary>
+    private Vector? FindGoal(Worm worm, Worm? enemy)
+    {
+        var isUnarmed = worm.Weapons.All(carried => carried.Weapon.DirtRadius > 0);
+        var enemyDistance = enemy?.Center.DistanceTo(worm.Center) ?? int.MaxValue;
+        var crate = _world.Crates
+            .Where(crate => World.IsUseful(crate, worm))
+            .Where(crate => Reach(crate) is var reach && crate.Center.DistanceTo(worm.Center) < reach)
+            .MinBy(crate => crate.Center.DistanceTo(worm.Center));
+        return crate?.Center;
+
+        int Reach(Crate crate)
+        {
+            var isNeeded = crate.Kind == CrateKind.Weapon ? isUnarmed : crate.Kind == CrateKind.Health && worm.Health < 50;
+            return isNeeded ? int.MaxValue : Math.Min(CrateDistance, enemyDistance);
+        }
+    }
+}

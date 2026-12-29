@@ -527,7 +527,7 @@ public sealed class World
     }
 
     /// <summary>A worm leaves a crate alone when it has no use for it, so it is not wasted.</summary>
-    private static bool IsUseful(Crate crate, Worm worm) => crate.Kind switch
+    internal static bool IsUseful(Crate crate, Worm worm) => crate.Kind switch
     {
         CrateKind.Health => worm.Health < worm.MaxHealth,
         CrateKind.PowerUp => PowerUp.All.Any(worm.CanUse),

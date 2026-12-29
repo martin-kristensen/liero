@@ -1,4 +1,5 @@
 using Godot;
+using Liero.Core;
 
 namespace Liero.Game;
 
@@ -24,6 +25,12 @@ public sealed class PlayerSettings
     public int CharacterIndex { get; set; }
 
     public int VoiceIndex { get; set; } = 1;
+
+    /// <summary>0 when a person plays, or else the number of the bot level, counted from 1.</summary>
+    public int PlayedByIndex { get; set; }
+
+    /// <summary>How good the bot is that plays this worm, or null when a person does.</summary>
+    public BotLevel? Bot => PlayedByIndex == 0 ? null : BotLevel.All[PlayedByIndex - 1];
 
     /// <summary>Whether the worm switches to a weapon when it takes one from a crate.</summary>
     public bool AutoWeaponSwap { get; set; } = true;

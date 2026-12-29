@@ -73,6 +73,9 @@ public sealed class Worm(
     /// <summary>Ticks left until the worm can dig again.</summary>
     public int DigCooldown { get; private set; }
 
+    /// <summary>All weapons the worm carries, in the order it switches between them.</summary>
+    internal IReadOnlyList<CarriedWeapon> Weapons => _weapons;
+
     /// <summary>The weapon in the worm's hands, with its ammo, or null if it has no weapons.</summary>
     public CarriedWeapon? HeldWeapon => _weapons.Count == 0 ? null : _weapons[_weaponIndex];
 
@@ -571,7 +574,7 @@ public sealed class Worm(
         }
     }
 
-    private bool IsOnGround(Terrain terrain) =>
+    internal bool IsOnGround(Terrain terrain) =>
         Velocity.Y >= 0 && !HasRoom(Position with { Y = Position.Y + 1 }, terrain);
 
     private static bool HasRoom(Vector feet, Terrain terrain) => terrain.HasRoom(feet, Width, Height);

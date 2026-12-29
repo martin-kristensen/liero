@@ -41,7 +41,14 @@ public static class GameSettings
 
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
+    /// <summary>What random maps are like.</summary>
     public static MapSettings Map { get; set; } = MapSettings.Default;
+
+    /// <summary>Whether to play on <see cref="OwnMap"/> instead of random maps.</summary>
+    public static bool PlaysOwnMap { get; set; }
+
+    /// <summary>The name of the saved map that was chosen last. It may have been deleted since.</summary>
+    public static string OwnMap { get; set; } = "";
 
     public static bool ShowMiniMap { get; set; } = true;
 
@@ -79,6 +86,10 @@ public static class GameSettings
 
     private static ImmutableArray<Weapon> ChosenWeapons => Weapon.All.RemoveAll(WeaponsLeftOut.Contains);
 
+    /// <summary>The map for a new round. If the chosen map is gone, it is a random one.</summary>
+    public static Terrain CreateMap(uint seed) =>
+        (PlaysOwnMap ? SavedMaps.Load(OwnMap) : null) ?? MapGenerator.Create(seed, Map);
+
     public static void Save()
     {
         var file = new ConfigFile();
@@ -86,6 +97,8 @@ public static class GameSettings
         file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(Map.Size));
         file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
         file.SetValue(GameSection, "map_rock", Map.RockPercent);
+        file.SetValue(GameSection, "plays_own_map", PlaysOwnMap);
+        file.SetValue(GameSection, "own_map", OwnMap);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
         file.SetValue(GameSection, "start_with", (int)StartWith);
         file.SetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps);
@@ -131,6 +144,8 @@ public static class GameSettings
                 MapSettings.LeastDirt,
                 MapSettings.MostDirt),
             Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock));
+        PlaysOwnMap = file.GetValue(GameSection, "plays_own_map", PlaysOwnMap).AsBool();
+        OwnMap = file.GetValue(GameSection, "own_map", OwnMap).AsString();
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
         StartWithAllPowerUps = file.GetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps).AsBool();

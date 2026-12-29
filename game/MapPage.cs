@@ -11,6 +11,7 @@ public partial class MapPage : Control
 
     private readonly TerrainPicture _picture = new();
     private MapSettings? _shownMap;
+    private MapList _ownMaps = null!;
 
     private static MapSettings Map
     {
@@ -20,6 +21,19 @@ public partial class MapPage : Control
 
     public override void _Ready()
     {
+        var kinds = GetNode("%MapKind");
+        SettingRows.AddChoices(kinds, [false, true], isOwn => isOwn ? "My maps" : "Random map", isOwn =>
+        {
+            GameSettings.PlaysOwnMap = isOwn;
+            ShowKind();
+        });
+        kinds.GetChild<Button>(GameSettings.PlaysOwnMap ? 1 : 0).ButtonPressed = true;
+
+        _ownMaps = GetNode<MapList>("%MapList");
+        _ownMaps.SelectionChanged += ChooseOwnMap;
+        VisibilityChanged += ShowKind;
+        ShowKind();
+
         var sizes = GetNode("%MapSize");
         SettingRows.AddChoices(sizes, MapSize.All, size => size.Name, size => Map = Map with { Size = size });
         sizes.GetChild<Button>(MapSize.All.IndexOf(Map.Size)).ButtonPressed = true;
@@ -43,6 +57,27 @@ public partial class MapPage : Control
         var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
         showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;
         showMiniMap.Toggled += isOn => GameSettings.ShowMiniMap = isOn;
+    }
+
+    private void ShowKind()
+    {
+        var isOwn = GameSettings.PlaysOwnMap;
+        GetNode<Control>("%RandomMap").Visible = !isOwn;
+        GetNode<Control>("%ExampleCard").Visible = !isOwn;
+        GetNode<Control>("%OwnMapsCard").Visible = isOwn;
+        if (isOwn && IsVisibleInTree())
+        {
+            _ownMaps.Refresh(GameSettings.OwnMap);
+        }
+    }
+
+    private void ChooseOwnMap()
+    {
+        GameSettings.OwnMap = _ownMaps.Selected ?? GameSettings.OwnMap;
+        GetNode<Label>("%OwnMapsNote").Text = _ownMaps.IsEmpty
+            ? "You have no maps yet, so the maps are random. Build one in the map editor."
+            : _ownMaps.Selected == null ? "Choose a map. Until then, the maps are random."
+            : "Every round starts on a fresh copy of the map.";
     }
 
     // Making a map takes a moment, so at most one for every picture while a slider moves.

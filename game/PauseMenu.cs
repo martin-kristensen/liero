@@ -15,7 +15,9 @@ public partial class PauseMenu : Control
     {
         _continue = GetNode<Button>("%Continue");
         _continue.Pressed += () => SetOpen(false);
-        GetNode<Button>("%MainMenu").Pressed += GoToMainMenu;
+        var mainMenu = GetNode<Button>("%MainMenu");
+        mainMenu.Text = MapTrial.ReturnText;
+        mainMenu.Pressed += LeaveGame;
 
         _mainPage = GetNode<Control>("%MainPage");
         _controlsPage = GetNode<Control>("%ControlsPage");
@@ -58,9 +60,9 @@ public partial class PauseMenu : Control
         (isShown ? _back : _controls).GrabFocus();
     }
 
-    private void GoToMainMenu()
+    private void LeaveGame()
     {
         GetTree().Paused = false;
-        GetTree().ChangeSceneToFile("res://menu.tscn");
+        GetTree().ChangeSceneToFile(MapTrial.ReturnScene);
     }
 }

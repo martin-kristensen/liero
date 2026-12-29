@@ -42,11 +42,19 @@ public static class SavedMaps
     }
 
     /// <summary>Returns null if the file is gone, or is not a picture of a map in one of the sizes.</summary>
-    public static Terrain? Load(string name) =>
-        LoadImage(name) is { } image
-        && MapSize.All.Any(size => size.Width == image.GetWidth() && size.Height == image.GetHeight())
-            ? TerrainPicture.ReadImage(image)
-            : null;
+    public static Terrain? Load(string name)
+    {
+        if (LoadImage(name) is not { } image
+            || !MapSize.All.Any(size => size.Width == image.GetWidth() && size.Height == image.GetHeight()))
+        {
+            return null;
+        }
+
+        // A map that was drawn in another program may not have the frame.
+        var terrain = TerrainPicture.ReadImage(image);
+        MapGenerator.AddBorder(terrain);
+        return terrain;
+    }
 
     public static Texture2D? LoadThumbnail(string name, Vector2I size)
     {

@@ -17,6 +17,7 @@ public partial class Main : Node3D
     private readonly Dictionary<Weapon, Texture2D> _weaponPictures = [];
 
     private World _world = null!;
+    private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
     private TerrainView _terrainView = null!;
@@ -42,7 +43,6 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
-        GetNode<BackWall>("BackWall").Build(GameSettings.Map.Size.Width, GameSettings.Map.Size.Height);
         _winSplash = GetNode<WinSplash>("Hud/WinSplash");
         _winSplash.NewRoundWanted += StartRound;
         _effects = GetNode<Effects>("Effects");
@@ -82,7 +82,21 @@ public partial class Main : Node3D
             AddPlayer(player);
         }
 
+        // Closing the window must not lose a map that is not saved.
+        GetTree().AutoAcceptQuit = !MapTrial.IsOn;
         StartRound();
+    }
+
+    public override void _ExitTree() => GetTree().AutoAcceptQuit = true;
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest && MapTrial.IsOn)
+        {
+            MapTrial.WantsToQuit = true;
+            GetTree().Paused = false;
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, MapTrial.ReturnScene);
+        }
     }
 
     private void StartRound()
@@ -90,8 +104,9 @@ public partial class Main : Node3D
         var seed = GD.Randi();
         GD.Print($"Map seed: {seed}");
         _world = new World(
-            seed,
+            MapTrial.CopyMap() ?? GameSettings.CreateMap(seed),
             Players.Length,
+            seed,
             GameSettings.KillsToWin,
             GameSettings.StartingWeapons,
             GameSettings.CrateWeapons,
@@ -100,8 +115,8 @@ public partial class Main : Node3D
             GameSettings.HealthCrates,
             GameSettings.PowerUpCrates,
             GameSettings.StartWithAllPowerUps,
-            [.. Players.Select(player => player.AutoWeaponSwap)],
-            GameSettings.Map);
+            [.. Players.Select(player => player.AutoWeaponSwap)]);
+        ShowBackWall(_world.Terrain);
 
         _projectiles.Clear();
         _crates.Clear();
@@ -160,6 +175,17 @@ public partial class Main : Node3D
         }
 
         _splatter.Step(_world.Terrain);
+    }
+
+    /// <summary>It only depends on the size of the map, which is mostly the same as in the last round.</summary>
+    private void ShowBackWall(Terrain terrain)
+    {
+        var size = new Vector2I(terrain.Width, terrain.Height);
+        if (size != _backWallSize)
+        {
+            _backWallSize = size;
+            GetNode<BackWall>("BackWall").Build(size.X, size.Y);
+        }
     }
 
     private int? PlayerOf(Worm? worm)

@@ -38,7 +38,8 @@ public partial class WinSplash : Control
         _newRound = GetNode<Button>("%NewRound");
         _newRound.Pressed += () => NewRoundWanted?.Invoke();
         _mainMenu = GetNode<Button>("%MainMenu");
-        _mainMenu.Pressed += () => GetTree().ChangeSceneToFile("res://menu.tscn");
+        _mainMenu.Text = MapTrial.ReturnText;
+        _mainMenu.Pressed += () => GetTree().ChangeSceneToFile(MapTrial.ReturnScene);
         _stage = CreateStage();
     }
 

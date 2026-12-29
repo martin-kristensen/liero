@@ -10,7 +10,7 @@ public partial class MapEditor : Control
 {
     private const string NewName = "My map";
 
-    private readonly MapBuilder _builder = new(CreateDirt(MapSize.Small));
+    private MapBuilder _builder = null!;
 
     private MapCanvas _canvas = null!;
     private Control _tools = null!;
@@ -30,6 +30,9 @@ public partial class MapEditor : Control
 
     public override void _Ready()
     {
+        var tried = MapTrial.Finish();
+        _builder = tried?.Builder ?? new MapBuilder(CreateDirt(MapSize.Small));
+        _openedName = tried?.OpenedName;
         _canvas = GetNode<MapCanvas>("%Canvas");
         _canvas.Open(_builder);
         _tools = GetNode<Control>("%Tools");
@@ -41,10 +44,16 @@ public partial class MapEditor : Control
 
         AddBrushes();
         AddMapButtons();
-        AddFileButtons();
+        AddFileButtons(tried?.Name ?? FindFreeName());
         AddOpenPage();
         GetTree().AutoAcceptQuit = false;
-        GetNode<Button>("%Save").GrabFocus();
+        GetNode<Button>(tried == null ? "%Save" : "%TryIt").GrabFocus();
+
+        if (MapTrial.WantsToQuit)
+        {
+            MapTrial.WantsToQuit = false;
+            AskToSave(() => GetTree().Quit());
+        }
     }
 
     public override void _ExitTree() => GetTree().AutoAcceptQuit = true;
@@ -140,14 +149,15 @@ public partial class MapEditor : Control
             _builder.Replace(MapGenerator.Create(GD.Randi(), GameSettings.Map with { Size = CurrentSize }));
     }
 
-    private void AddFileButtons()
+    private void AddFileButtons(string name)
     {
         _name = GetNode<LineEdit>("%NameEdit");
         _name.MaxLength = SavedMaps.LongestName;
-        _name.Text = FindFreeName();
+        _name.Text = name;
         _name.TextSubmitted += _ => Save();
         GetNode<Button>("%Save").Pressed += () => Save();
         GetNode<Button>("%Open").Pressed += ShowOpenPage;
+        GetNode<Button>("%TryIt").Pressed += TryMap;
         GetNode<Button>("%Back").Pressed += GoBack;
     }
 
@@ -236,6 +246,13 @@ public partial class MapEditor : Control
         _name.Text = name;
         ShowMapSize();
         ShowMessage("Opened");
+    }
+
+    /// <summary>Plays on the map as it is now, saved or not. The game comes back here afterwards.</summary>
+    private void TryMap()
+    {
+        MapTrial.Start(new EditedMap(_builder, _name.Text, _openedName));
+        GetTree().ChangeSceneToFile("res://main.tscn");
     }
 
     private void AskToDelete(string name) =>

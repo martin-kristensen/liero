@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://MapPage.cs" id="1"]
+[ext_resource type="Script" path="res://MapList.cs" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
@@ -44,22 +45,30 @@ theme_override_styles/panel = SubResource("panel")
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/MapCard"]
 theme_override_constants/separation = 12
 
-[node name="SizeLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows"]
-theme_override_font_sizes/font_size = 24
-text = "Size"
-
-[node name="MapSize" type="HBoxContainer" parent="Center/Rows/Cards/MapCard/Rows"]
+[node name="MapKind" type="HBoxContainer" parent="Center/Rows/Cards/MapCard/Rows"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="GroundSpace" type="Control" parent="Center/Rows/Cards/MapCard/Rows"]
+[node name="RandomMap" type="VBoxContainer" parent="Center/Rows/Cards/MapCard/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 12
+
+[node name="SizeLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
+theme_override_font_sizes/font_size = 24
+text = "Size"
+
+[node name="MapSize" type="HBoxContainer" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="GroundSpace" type="Control" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 custom_minimum_size = Vector2(0, 6)
 
-[node name="GroundLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows"]
+[node name="GroundLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 theme_override_font_sizes/font_size = 24
 text = "Ground"
 
-[node name="Ground" type="GridContainer" parent="Center/Rows/Cards/MapCard/Rows"]
+[node name="Ground" type="GridContainer" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 unique_name_in_owner = true
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
@@ -78,6 +87,7 @@ custom_minimum_size = Vector2(0, 46)
 text = "Show the mini-map"
 
 [node name="ExampleCard" type="PanelContainer" parent="Center/Rows/Cards"]
+unique_name_in_owner = true
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/ExampleCard"]
@@ -97,6 +107,28 @@ stretch_mode = 5
 modulate = Color(1, 1, 1, 0.65)
 theme_override_font_sizes/font_size = 16
 text = "Every round gets a new map with these settings."
+
+[node name="OwnMapsCard" type="PanelContainer" parent="Center/Rows/Cards"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/OwnMapsCard"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Center/Rows/Cards/OwnMapsCard/Rows"]
+theme_override_font_sizes/font_size = 24
+text = "My maps"
+
+[node name="MapList" type="ScrollContainer" parent="Center/Rows/Cards/OwnMapsCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 350)
+script = ExtResource("2")
+Columns = 2
+
+[node name="OwnMapsNote" type="Label" parent="Center/Rows/Cards/OwnMapsCard/Rows"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 16
 
 [node name="Back" type="Button" parent="Center/Rows"]
 unique_name_in_owner = true

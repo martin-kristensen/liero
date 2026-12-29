@@ -6,13 +6,13 @@ namespace Liero.Game;
 /// <summary>A list of all saved maps with their pictures, where one can be chosen.</summary>
 public partial class MapList : ScrollContainer
 {
-    private const int Columns = 3;
-
     private static readonly Vector2I ThumbnailSize = new(224, 140);
 
-    private readonly GridContainer _grid = new() { Columns = Columns };
+    private readonly GridContainer _grid = new();
 
     public event Action? SelectionChanged;
+
+    [Export] public int Columns { get; set; } = 3;
 
     public string? Selected { get; private set; }
 
@@ -21,6 +21,7 @@ public partial class MapList : ScrollContainer
     public override void _Ready()
     {
         FollowFocus = true;
+        _grid.Columns = Columns;
         HorizontalScrollMode = ScrollMode.Disabled;
         _grid.AddThemeConstantOverride("h_separation", 10);
         _grid.AddThemeConstantOverride("v_separation", 10);

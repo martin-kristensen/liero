@@ -50,7 +50,7 @@ public static class MapGenerator
         return removed;
     }
 
-    internal static void AddBorder(Terrain terrain)
+    public static void AddBorder(Terrain terrain)
     {
         for (var y = 0; y < terrain.Height; y++)
         {

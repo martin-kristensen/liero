@@ -123,6 +123,11 @@ public static class GameSettings
             {
                 file.SetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action));
             }
+
+            foreach (var action in KeyBinds.GamepadActions)
+            {
+                file.SetValue(section, $"gamepad_{action}", KeyBinds.ButtonOf(player, action).ToString());
+            }
         }
 
         var error = file.Save(File);
@@ -177,6 +182,14 @@ public static class GameSettings
             {
                 var key = file.GetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action)).AsInt64();
                 KeyBinds.Load(player, action, (Key)key);
+            }
+
+            foreach (var action in KeyBinds.GamepadActions)
+            {
+                if (GamepadButtons.FromName(file.GetValue(section, $"gamepad_{action}", "").AsString()) is { } button)
+                {
+                    KeyBinds.Load(player, action, button);
+                }
             }
         }
     }

@@ -42,7 +42,7 @@ The main screen has five pages with settings:
   whether to show the mini-map.
 - Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.
 - Weapon settings: which weapons are in the game.
-- Key settings: the keys for both players.
+- Control settings: the keys and gamepad buttons for both players.
 
 The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
@@ -118,7 +118,7 @@ them shows the whole map, with the worms, the crates and a frame around the part
 through it. The panels and the mini-map fade when a worm is behind them. The pause menu has a page with all the
 controls.
 
-Change the keys under Key settings on the main screen. The standard keys, and the gamepad buttons, are set in
+Change the keys and gamepad buttons under Control settings on the main screen. The standard ones are set in
 Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.

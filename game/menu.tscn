@@ -108,7 +108,7 @@ custom_minimum_size = Vector2(320, 48)
 size_flags_horizontal = 3
 theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
-text = "Key settings"
+text = "Control settings"
 
 [node name="MapEditor" type="Button" parent="MainPage/Center/Rows/Settings"]
 unique_name_in_owner = true

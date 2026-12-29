@@ -34,7 +34,7 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 44
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
 horizontal_alignment = 1
-text = "Key settings"
+text = "Control settings"
 
 [node name="KeyCard" type="PanelContainer" parent="Center/Rows"]
 theme_override_styles/panel = SubResource("panel")
@@ -43,7 +43,7 @@ theme_override_styles/panel = SubResource("panel")
 unique_name_in_owner = true
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
-columns = 3
+columns = 5
 
 [node name="Help" type="Label" parent="Center/Rows"]
 unique_name_in_owner = true
@@ -61,8 +61,8 @@ custom_minimum_size = Vector2(200, 46)
 theme_type_variation = &"BigButton"
 text = "Back"
 
-[node name="StandardKeys" type="Button" parent="Center/Rows/Buttons"]
+[node name="StandardControls" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 46)
+custom_minimum_size = Vector2(300, 46)
 theme_type_variation = &"BigButton"
-text = "Use standard keys"
+text = "Use standard controls"

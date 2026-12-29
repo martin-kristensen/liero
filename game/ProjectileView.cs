@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Liero.Core;
 
@@ -11,6 +12,15 @@ public sealed class ProjectileView
 
     private const ulong BlinkTicks = 15;
 
+    /// <summary>How long something that fades away takes to do it.</summary>
+    private const float FadeTicks = 24;
+
+    /// <summary>Lifts the balls, so they lie on the ground and not halfway in it.</summary>
+    private static readonly Vector3 SpikeBallHeight = new(0, 0.1f, 0);
+
+    /// <summary>These roll on the ground. Other shots point the way they fly.</summary>
+    private static readonly Weapon[] Rolling = [Weapon.Grenade, Weapon.ClusterGrenade, Weapon.SpikeBalls];
+
     // Loaded together with the game, so the first shot does not make it stutter.
     private readonly PackedScene _rocket = GD.Load<PackedScene>("res://rocket.tscn");
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
@@ -18,6 +28,9 @@ public sealed class ProjectileView
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
     private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
     private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
+    private readonly PackedScene _ricochetBullet = GD.Load<PackedScene>("res://ricochet_bullet.tscn");
+    private readonly PackedScene _zap = GD.Load<PackedScene>("res://zap.tscn");
+    private readonly PackedScene _spikeBall = GD.Load<PackedScene>("res://spike_ball.tscn");
     private readonly PackedScene _dirtBall = GD.Load<PackedScene>("res://dirt_ball.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
@@ -27,6 +40,9 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
         : projectile.Weapon == Weapon.ClusterGrenade ? _clusterGrenade
         : projectile.Weapon == Weapon.DirtGun ? _dirtBall
+        : projectile.Weapon == Weapon.RicochetRifle ? _ricochetBullet
+        : projectile.Weapon == Weapon.Zapper ? _zap
+        : projectile.Weapon == Weapon.SpikeBalls ? _spikeBall
         : _bullet;
 
     public static void Place(Projectile projectile, Node3D node)
@@ -40,7 +56,20 @@ public sealed class ProjectileView
             return;
         }
 
-        var angle = projectile.Weapon.Bounce > 0
+        if (projectile.Weapon == Weapon.SpikeBalls)
+        {
+            node.Position += SpikeBallHeight;
+        }
+
+        if (projectile is { Weapon.FadesAway: true, TicksLeft: < (int)FadeTicks })
+        {
+            foreach (var part in node.GetChildren().OfType<GeometryInstance3D>())
+            {
+                part.Transparency = 1 - projectile.TicksLeft.Value / FadeTicks;
+            }
+        }
+
+        var angle = Rolling.Contains(projectile.Weapon)
             ? -node.Position.X * Roll
             : Mathf.Atan2(-projectile.Velocity.Y, projectile.Velocity.X);
         node.Rotation = new Vector3(0, 0, angle);

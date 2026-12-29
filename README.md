@@ -59,6 +59,9 @@ Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones a
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
 the map. Touch one to take the weapon, and keep it until you die.
 
+The ricochet rifle, the Zapper and the spike balls bounce. After a bounce their shots hurt the worm that fired them
+too, once they have left its body. Spike balls on the ground hurt every worm that steps on them.
+
 Game settings decide how many crates there are. All three kinds have the same two settings: the most
 that can be on the map at once, and how long it takes before a new one drops. The clock stands still while the map has
 as many as it can have. Weapons and health start out with two crates and 20 seconds,

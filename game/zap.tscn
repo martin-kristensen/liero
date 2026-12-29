@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="core_material"]
+shading_mode = 0
+albedo_color = Color(0.9, 1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.15, 0.75, 1, 0.55)
+
+[sub_resource type="SphereMesh" id="core_mesh"]
+material = SubResource("core_material")
+radius = 0.13
+height = 0.26
+
+[sub_resource type="SphereMesh" id="glow_mesh"]
+material = SubResource("glow_material")
+radius = 0.24
+height = 0.48
+
+[node name="Zap" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+scale = Vector3(1.7, 1, 1)
+cast_shadow = 0
+mesh = SubResource("core_mesh")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0, 0)
+scale = Vector3(1.9, 1, 1)
+cast_shadow = 0
+mesh = SubResource("glow_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, 0.6)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 2.0
+omni_range = 2.5

@@ -359,6 +359,120 @@ height = 0.05
 material = SubResource("wood_material")
 size = Vector3(0.08, 0.18, 0.08)
 
+[sub_resource type="StandardMaterial3D" id="orange_material"]
+albedo_color = Color(1, 0.5, 0.12, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="dark_material"]
+albedo_color = Color(0.2, 0.22, 0.27, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="spike_material"]
+albedo_color = Color(0.5, 0.52, 0.6, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="zap_material"]
+albedo_color = Color(0.6, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.2, 0.85, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="frame_ricochetrifle"]
+material = SubResource("dark_material")
+size = Vector3(0.4, 0.13, 0.1)
+
+[sub_resource type="CylinderMesh" id="barrel_ricochetrifle"]
+material = SubResource("metal_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.42
+
+[sub_resource type="CylinderMesh" id="ring1_ricochetrifle"]
+material = SubResource("orange_material")
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.035
+
+[sub_resource type="CylinderMesh" id="ring2_ricochetrifle"]
+material = SubResource("orange_material")
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.035
+
+[sub_resource type="CylinderMesh" id="ring3_ricochetrifle"]
+material = SubResource("orange_material")
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.035
+
+[sub_resource type="BoxMesh" id="magazine_ricochetrifle"]
+material = SubResource("orange_material")
+size = Vector3(0.09, 0.2, 0.08)
+
+[sub_resource type="BoxMesh" id="stock_ricochetrifle"]
+material = SubResource("dark_material")
+size = Vector3(0.22, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="body_zapper"]
+material = SubResource("dark_material")
+size = Vector3(0.36, 0.2, 0.16)
+
+[sub_resource type="BoxMesh" id="battery_zapper"]
+material = SubResource("zap_material")
+size = Vector3(0.2, 0.07, 0.18)
+
+[sub_resource type="CylinderMesh" id="barrel_zapper"]
+material = SubResource("metal_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="coil1_zapper"]
+material = SubResource("zap_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="coil2_zapper"]
+material = SubResource("zap_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="coil3_zapper"]
+material = SubResource("zap_material")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.03
+
+[sub_resource type="SphereMesh" id="tip_zapper"]
+material = SubResource("zap_material")
+radius = 0.065
+height = 0.13
+
+[sub_resource type="BoxMesh" id="grip_zapper"]
+material = SubResource("dark_material")
+size = Vector3(0.09, 0.16, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="spiketip_material"]
+albedo_color = Color(1, 0.35, 0.2, 1)
+emission_enabled = true
+emission = Color(0.45, 0.08, 0.03, 1)
+
+[sub_resource type="SphereMesh" id="ball_spikeballs"]
+material = SubResource("spike_material")
+radius = 0.075
+height = 0.15
+
+[sub_resource type="CylinderMesh" id="spike_spikeballs"]
+material = SubResource("spiketip_material")
+top_radius = 0.0
+bottom_radius = 0.025
+height = 0.07
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -712,3 +826,229 @@ mesh = SubResource("dirt_dirtgun")
 [node name="Grip" type="MeshInstance3D" parent="DirtGun"]
 position = Vector3(0.02, -0.15, 0)
 mesh = SubResource("grip_dirtgun")
+
+[node name="RicochetRifle" type="Node3D" parent="."]
+visible = false
+
+[node name="Frame" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.14, 0, 0)
+mesh = SubResource("frame_ricochetrifle")
+
+[node name="Barrel" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.52, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_ricochetrifle")
+
+[node name="Ring1" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.42, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring1_ricochetrifle")
+
+[node name="Ring2" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.52, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring2_ricochetrifle")
+
+[node name="Ring3" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.62, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring3_ricochetrifle")
+
+[node name="Magazine" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(0.2, -0.14, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("magazine_ricochetrifle")
+
+[node name="Stock" type="MeshInstance3D" parent="RicochetRifle"]
+position = Vector3(-0.16, -0.04, 0)
+mesh = SubResource("stock_ricochetrifle")
+
+[node name="Zapper" type="Node3D" parent="."]
+visible = false
+
+[node name="Body" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.1, 0, 0)
+mesh = SubResource("body_zapper")
+
+[node name="Battery" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.08, 0.02, 0)
+mesh = SubResource("battery_zapper")
+
+[node name="Barrel" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.42, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_zapper")
+
+[node name="Coil1" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.34, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("coil1_zapper")
+
+[node name="Coil2" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.42, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("coil2_zapper")
+
+[node name="Coil3" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.5, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("coil3_zapper")
+
+[node name="Tip" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.6, 0, 0)
+mesh = SubResource("tip_zapper")
+
+[node name="Grip" type="MeshInstance3D" parent="Zapper"]
+position = Vector3(0.06, -0.15, 0)
+rotation_degrees = Vector3(0, 0, -15)
+mesh = SubResource("grip_zapper")
+
+[node name="SpikeBalls" type="Node3D" parent="."]
+visible = false
+
+[node name="LeftBall" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.3, -0.05, 0)
+mesh = SubResource("ball_spikeballs")
+
+[node name="LeftSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.401, -0.05, 0)
+rotation_degrees = Vector3(90, 90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.199, -0.05, 0)
+rotation_degrees = Vector3(90, -90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.3, 0.051, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.3, -0.151, 0)
+rotation_degrees = Vector3(180, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.3, -0.05, 0.101)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.358, 0.008, 0.058)
+rotation_degrees = Vector3(54.736, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.358, -0.108, 0.058)
+rotation_degrees = Vector3(125.264, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.242, 0.008, 0.058)
+rotation_degrees = Vector3(54.736, -45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="LeftSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.242, -0.108, 0.058)
+rotation_degrees = Vector3(125.264, -45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightBall" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.49, -0.04, 0.02)
+mesh = SubResource("ball_spikeballs")
+
+[node name="RightSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.591, -0.04, 0.02)
+rotation_degrees = Vector3(90, 90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.389, -0.04, 0.02)
+rotation_degrees = Vector3(90, -90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.49, 0.061, 0.02)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.49, -0.141, 0.02)
+rotation_degrees = Vector3(180, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.49, -0.04, 0.121)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.548, 0.018, 0.078)
+rotation_degrees = Vector3(54.736, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.548, -0.098, 0.078)
+rotation_degrees = Vector3(125.264, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.432, 0.018, 0.078)
+rotation_degrees = Vector3(54.736, -45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="RightSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.432, -0.098, 0.078)
+rotation_degrees = Vector3(125.264, -45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopBall" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.4, 0.11, 0.01)
+mesh = SubResource("ball_spikeballs")
+
+[node name="TopSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.501, 0.11, 0.01)
+rotation_degrees = Vector3(90, 90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.299, 0.11, 0.01)
+rotation_degrees = Vector3(90, -90, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.4, 0.211, 0.01)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.4, 0.009, 0.01)
+rotation_degrees = Vector3(180, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.4, 0.11, 0.111)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.458, 0.168, 0.068)
+rotation_degrees = Vector3(54.736, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.458, 0.052, 0.068)
+rotation_degrees = Vector3(125.264, 45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.342, 0.168, 0.068)
+rotation_degrees = Vector3(54.736, -45, 0)
+mesh = SubResource("spike_spikeballs")
+
+[node name="TopSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+position = Vector3(0.342, 0.052, 0.068)
+rotation_degrees = Vector3(125.264, -45, 0)
+mesh = SubResource("spike_spikeballs")

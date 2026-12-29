@@ -25,7 +25,13 @@ public partial class GunView : Node3D
         [Weapon.SniperRifle] = "SniperRifle",
         [Weapon.Magnum] = "Magnum",
         [Weapon.DirtGun] = "DirtGun",
+        [Weapon.RicochetRifle] = "RicochetRifle",
+        [Weapon.Zapper] = "Zapper",
+        [Weapon.SpikeBalls] = "SpikeBalls",
     };
+
+    /// <summary>These leave the worm's hands, so they are only there when the next one is ready.</summary>
+    private static readonly HashSet<Weapon> Thrown = [Weapon.Grenade, Weapon.Mine, Weapon.SpikeBalls];
 
     private float _kick;
     private int _previousCooldown;
@@ -48,8 +54,7 @@ public partial class GunView : Node3D
         var digs = worm.DigCooldown > 0 || worm.Weapon == null;
         GetNode<Node3D>("Shovel").Visible = digs;
 
-        // Grenades and mines leave the worm's hands, so they are only there when the next one is ready.
-        var isGone = worm.Weapon is { ExplodesOnHit: false } && worm.HeldWeapon?.CooldownLeft > 0;
+        var isGone = worm.Weapon is { } weapon && Thrown.Contains(weapon) && worm.HeldWeapon?.CooldownLeft > 0;
         ShowOnly(digs || isGone ? null : worm.Weapon);
 
         // The cooldowns only go up when a shot is fired or the worm digs. The shovel is thrust forwards.

@@ -332,3 +332,32 @@ planks = [
 ]
 split = crunch(fade(thin(noise(0.2, 5000, 900), 250), 6), 2)
 save("crate_break", mix((1.0, split), (0.8, fade(sweep(0.22, 170, 60), 5)), *planks))
+
+# A dry shot, and a bullet that whines away from a stone.
+save("shot_ricochet", mix(
+    (1.0, gunshot(0.18, brightness=2600, thinness=320, snap=8, grit=9)),
+    (0.2, fade(sweep(0.12, 1400, 900), 6)),
+))
+for number, (start, end) in enumerate(((2900, 1300), (2300, 1500), (3400, 1700)), start=1):
+    whine = [a * (0.7 + 0.3 * b) for a, b in zip(sweep(0.28, start, end), sweep(0.28, 38, 26), strict=True)]
+    save(f"ricochet_{number}", mix((0.6, fade(whine, 5)), (0.7, fade(noise(0.02, 9000, 4000), 6))))
+
+# A fat electric "pew". Each bounce is a short buzz, and a hit is a crackling thump.
+buzz = [a * (0.5 + 0.5 * b) for a, b in zip(sweep(0.45, 1700, 160, square), sweep(0.45, 120, 60), strict=True)]
+save("shot_zapper", mix((0.8, fade(soften(buzz, 4000), 4)), (0.7, fade(sweep(0.3, 220, 60), 5)), (0.4, fade(noise(0.08, 9000, 3000), 6))))
+spark = [a * (0.5 + 0.5 * b) for a, b in zip(sweep(0.12, 900, 1500, square), sweep(0.12, 140, 140), strict=True)]
+save("zap_bounce", mix((0.8, fade(soften(spark, 4500), 5)), (0.3, fade(noise(0.04, 9000, 4000), 6))))
+crackle = [s if random.random() < 0.5 else 0.0 for s in noise(0.4, 12000, 4000)]
+save("zap_hit", mix(
+    (1.0, fade(sweep(0.35, 160, 40), 5)),
+    (0.7, fade(crunch(crackle, 3), 5)),
+    (0.4, fade(soften(sweep(0.35, 1200, 120, square), 3500), 5)),
+))
+
+# A handful of metal balls that leave the hand, and one that lands on its spikes.
+clinks = [
+    (random.uniform(0.3, 0.6), later(0.022 * i, fade(sweep(0.05, pitch, pitch * 0.97), 8)))
+    for i, pitch in enumerate((3100, 2600, 3500, 2900, 3900, 2400, 3300))
+]
+save("spikes_throw", mix((1.0, fade(soften(thin(noise(0.2, 3000, 900), 400), 2800), 4)), *clinks))
+save("spike_land", mix((0.6, fade(sweep(0.05, 2700, 2500), 8)), (1.0, fade(noise(0.05, 2200, 600), 7))))

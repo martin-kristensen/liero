@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="ball_material"]
+albedo_color = Color(0.5, 0.52, 0.6, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="spike_material"]
+albedo_color = Color(1, 0.35, 0.2, 1)
+emission_enabled = true
+emission = Color(0.45, 0.08, 0.03, 1)
+
+[sub_resource type="SphereMesh" id="ball_mesh"]
+material = SubResource("ball_material")
+radius = 0.13
+height = 0.26
+
+[sub_resource type="CylinderMesh" id="spike_mesh"]
+material = SubResource("spike_material")
+top_radius = 0.0
+bottom_radius = 0.05
+height = 0.15
+
+[node name="SpikeBall" type="Node3D"]
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("ball_mesh")
+
+[node name="Spike1" type="MeshInstance3D" parent="."]
+position = Vector3(0.176, 0, 0)
+rotation_degrees = Vector3(90, 90, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.176, 0, 0)
+rotation_degrees = Vector3(90, -90, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.176, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike4" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.176, 0)
+rotation_degrees = Vector3(180, 0, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.176)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike6" type="MeshInstance3D" parent="."]
+position = Vector3(0.101, 0.101, 0.101)
+rotation_degrees = Vector3(54.736, 45, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike7" type="MeshInstance3D" parent="."]
+position = Vector3(0.101, -0.101, 0.101)
+rotation_degrees = Vector3(125.264, 45, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.101, 0.101, 0.101)
+rotation_degrees = Vector3(54.736, -45, 0)
+mesh = SubResource("spike_mesh")
+
+[node name="Spike9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.101, -0.101, 0.101)
+rotation_degrees = Vector3(125.264, -45, 0)
+mesh = SubResource("spike_mesh")

@@ -239,7 +239,9 @@ public sealed class World
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
             var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
-            Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, weapon.Speed));
+            var faster = weapon.SpeedSpread > 0 ? _random.Next(-weapon.SpeedSpread, weapon.SpeedSpread + 1) : 0;
+            var speed = weapon.Speed * (100 + faster) / 100;
+            Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, speed));
         }
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
@@ -325,6 +327,10 @@ public sealed class World
                 {
                     Explode(projectile);
                 }
+            }
+            else if (projectile.HasFadedAway)
+            {
+                _projectiles.RemoveAt(i);
             }
         }
     }

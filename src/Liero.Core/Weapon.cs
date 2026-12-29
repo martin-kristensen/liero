@@ -204,6 +204,60 @@ public sealed record Weapon
         Cooldown = 120,
     };
 
+    /// <summary>
+    /// Like the light machine gun, but its bullets bounce once off the ground before they break it. After the bounce
+    /// they can hit the worm that fired them.
+    /// </summary>
+    public static readonly Weapon RicochetRifle = new()
+    {
+        Name = "Ricochet rifle",
+        FireDelay = 8,
+        Speed = 5000,
+        Gravity = 5,
+        Spread = 10,
+        Bounce = 90,
+        MaxBounces = 1,
+        BlastRadius = MachineGun.BlastRadius,
+        HitDamage = MachineGun.HitDamage,
+        MagazineSize = 30,
+        Cooldown = 90,
+    };
+
+    /// <summary>One big shot that flies in straight lines and bounces around for six seconds, or until it hits.</summary>
+    public static readonly Weapon Zapper = new()
+    {
+        Name = "Zapper",
+        FireDelay = 1,
+        Speed = 4000,
+        Gravity = 0,
+        Bounce = 100,
+        Fuse = 360,
+        FadesAway = true,
+        BlastRadius = 5,
+        HitDamage = 70,
+        MagazineSize = 1,
+        Cooldown = 180,
+    };
+
+    /// <summary>A swarm that hardly bounces. The balls lie on the ground for a while and still hurt who steps on them.</summary>
+    public static readonly Weapon SpikeBalls = new()
+    {
+        Name = "Spike balls",
+        FireDelay = 1,
+        Speed = 1500,
+        SpeedSpread = 25,
+        Gravity = 50,
+        Spread = 120,
+        Pellets = 8,
+        Bounce = 20,
+        RestTime = 270,
+        FadesAway = true,
+        BlastRadius = 0,
+        HitDamage = 25,
+        MagazineSize = 1,
+        Cooldown = 150,
+    };
+
     /// <summary>What a worm digs with. Every worm always has it, so it is not in <see cref="All"/>.</summary>
     public static readonly Weapon Shovel = new()
     {
@@ -219,7 +273,7 @@ public sealed record Weapon
     public static readonly ImmutableArray<Weapon> All =
     [
         MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun, Uzi,
-        SniperRifle, Magnum, DirtGun,
+        SniperRifle, Magnum, DirtGun, RicochetRifle, Zapper, SpikeBalls,
     ];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
@@ -246,14 +300,26 @@ public sealed record Weapon
     /// <summary>How far a shot can stray from the aim, in tenths of a degree.</summary>
     public int Spread { get; init; }
 
+    /// <summary>Up to this many percent faster or slower, so several do not fly side by side.</summary>
+    public int SpeedSpread { get; init; }
+
     /// <summary>How many projectiles one shot sends out. Each strays on its own.</summary>
     public int Pellets { get; init; } = 1;
 
     /// <summary>Percent of its speed it keeps when it bounces, or 0 if it does not bounce.</summary>
     public int Bounce { get; init; }
 
-    /// <summary>Ticks until it explodes by itself, or 0 if it never does.</summary>
+    /// <summary>How many times it bounces before the ground stops it, or 0 if there is no limit.</summary>
+    public int MaxBounces { get; init; }
+
+    /// <summary>Ticks until its time is up, or 0 if it has no limit.</summary>
     public int Fuse { get; init; }
+
+    /// <summary>Ticks from when it first touches the ground until its time is up, or 0 if it has no limit.</summary>
+    public int RestTime { get; init; }
+
+    /// <summary>Whether it disappears when its time is up, instead of exploding.</summary>
+    public bool FadesAway { get; init; }
 
     /// <summary>Up to this many extra ticks on the fuse, so several do not explode at once.</summary>
     public int FuseSpread { get; init; }
@@ -283,7 +349,7 @@ public sealed record Weapon
     public int MaxPlaced { get; init; }
 
     /// <summary>Whether it explodes when it hits a worm. Grenades and mines fly past worms.</summary>
-    public bool ExplodesOnHit => Fuse == 0 && TriggerRadius == 0;
+    public bool ExplodesOnHit => HitDamage > 0 || (Fuse == 0 && TriggerRadius == 0);
 
     /// <summary>The size of the hole a shot makes, in cells.</summary>
     public required int BlastRadius { get; init; }

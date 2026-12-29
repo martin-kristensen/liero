@@ -1,6 +1,6 @@
 namespace Liero.Core;
 
-/// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade or a waiting mine.</summary>
+/// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade, a waiting mine or a spike ball.</summary>
 public sealed class Projectile
 {
     /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
@@ -13,6 +13,9 @@ public sealed class Projectile
     private int _ticksStuck;
     private bool _isStuck;
     private bool _isSetOff;
+    private int _bounces;
+    private int _ticksSinceGround;
+    private bool _hasLeftOwner;
 
     internal Projectile(int id, Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity, int fuse)
     {
@@ -46,6 +49,15 @@ public sealed class Projectile
     /// <summary>Whether it is a mine that reacts to worms.</summary>
     public bool IsArmed => _isStuck && _ticksStuck >= Weapon.ArmDelay;
 
+    /// <summary>Ticks until its time is up, or null if nothing has started the clock.</summary>
+    public int? TicksLeft =>
+        _fuse > 0 ? _fuse - _age
+        : Weapon.RestTime > 0 && _bounces > 0 ? Weapon.RestTime - _ticksSinceGround
+        : null;
+
+    /// <summary>Whether it must disappear without exploding.</summary>
+    internal bool HasFadedAway => Weapon.FadesAway && TicksLeft <= 0;
+
     /// <summary>Makes it explode on its next step.</summary>
     internal void SetOff() => _isSetOff = true;
 
@@ -54,9 +66,14 @@ public sealed class Projectile
     internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms, IReadOnlyList<Crate> crates, List<GameEvent> events)
     {
         _age++;
-        if (_isSetOff || (_fuse > 0 && _age >= _fuse))
+        if (_isSetOff || (!Weapon.FadesAway && TicksLeft <= 0))
         {
             return true;
+        }
+
+        if (_bounces > 0)
+        {
+            _ticksSinceGround++;
         }
 
         if (_isStuck && TouchesGround(terrain))
@@ -81,8 +98,22 @@ public sealed class Projectile
         return IsArmed && worms.Any(worm => worm.IsAlive && Position.DistanceTo(worm.Center) <= reach);
     }
 
+    private bool CanBounce => Weapon.Bounce > 0 && (Weapon.MaxBounces == 0 || _bounces < Weapon.MaxBounces);
+
+    /// <summary>
+    /// A shot starts inside its owner, so it flies through that worm. It is only dangerous to the owner when it comes
+    /// back after a bounce.
+    /// </summary>
+    private bool CanHitOwner => _bounces > 0 && _hasLeftOwner;
+
     private bool Fly(Terrain terrain, IReadOnlyList<Worm> worms, IReadOnlyList<Crate> crates, List<GameEvent> events)
     {
+        if (_bounces > 0 && Weapon.ExplodesOnHit && IsGround(terrain, Position))
+        {
+            // The dirt gun buried it.
+            return true;
+        }
+
         Velocity = Velocity with { Y = Velocity.Y + Weapon.Gravity };
         var start = Position;
 
@@ -93,10 +124,13 @@ public sealed class Projectile
             var next = new Vector(start.X + Velocity.X * step / steps, start.Y + Velocity.Y * step / steps);
             var hitsGround = IsGround(terrain, next);
 
-            if (hitsGround && Weapon.Bounce > 0)
+            if (hitsGround && CanBounce)
             {
                 BounceOff(terrain, next, events);
-                return false;
+
+                // One that lies still never gets further than this, so look for worms that step on it.
+                _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
+                return _hitWorm != null;
             }
 
             if (hitsGround && Weapon.TriggerRadius > 0)
@@ -110,6 +144,7 @@ public sealed class Projectile
             var previous = Position;
             Position = next;
             LastOpenPosition = hitsGround ? LastOpenPosition : next;
+            _hasLeftOwner |= !Owner.Contains(next);
             _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
             _hitCrate = Weapon.ExplodesOnHit && _hitWorm == null ? FindHitCrate(crates, previous) : null;
             if (_hitWorm != null || _hitCrate != null || hitsGround)
@@ -138,6 +173,9 @@ public sealed class Projectile
         checksum.Add(_ticksStuck);
         checksum.Add(_isStuck ? 1 : 0);
         checksum.Add(_isSetOff ? 1 : 0);
+        checksum.Add(_bounces);
+        checksum.Add(_ticksSinceGround);
+        checksum.Add(_hasLeftOwner ? 1 : 0);
     }
 
     private int BlastDamageAt(Vector place)
@@ -158,6 +196,7 @@ public sealed class Projectile
             hitsSide = hitsFloorOrCeiling = true;
         }
 
+        _bounces++;
         var impact = Math.Max(hitsSide ? Math.Abs(Velocity.X) : 0, hitsFloorOrCeiling ? Math.Abs(Velocity.Y) : 0);
         if (impact >= MinSpeedToHearBounce)
         {
@@ -191,12 +230,11 @@ public sealed class Projectile
     private static bool IsGround(Terrain terrain, Vector position) =>
         terrain.IsSolid(Units.ToCell(position.X), Units.ToCell(position.Y));
 
-    /// <summary>A shot starts inside its owner, so it flies through that worm.</summary>
     private Worm? FindHitWorm(IReadOnlyList<Worm> worms)
     {
         foreach (var worm in worms)
         {
-            if (worm != Owner && worm.IsAlive && worm.Contains(Position))
+            if ((worm != Owner || CanHitOwner) && worm.IsAlive && worm.Contains(Position))
             {
                 return worm;
             }

@@ -50,6 +50,15 @@
 [ext_resource type="AudioStream" path="res://sounds/shot_dirt.wav" id="shot_dirt"]
 [ext_resource type="AudioStream" path="res://sounds/dirt_added.wav" id="dirt_added"]
 [ext_resource type="AudioStream" path="res://sounds/power_up.wav" id="power_up"]
+[ext_resource type="AudioStream" path="res://sounds/shot_ricochet.wav" id="shot_ricochet"]
+[ext_resource type="AudioStream" path="res://sounds/shot_zapper.wav" id="shot_zapper"]
+[ext_resource type="AudioStream" path="res://sounds/zap_bounce.wav" id="zap_bounce"]
+[ext_resource type="AudioStream" path="res://sounds/zap_hit.wav" id="zap_hit"]
+[ext_resource type="AudioStream" path="res://sounds/spikes_throw.wav" id="spikes_throw"]
+[ext_resource type="AudioStream" path="res://sounds/spike_land.wav" id="spike_land"]
+[ext_resource type="AudioStream" path="res://sounds/ricochet_1.wav" id="ricochet_1"]
+[ext_resource type="AudioStream" path="res://sounds/ricochet_2.wav" id="ricochet_2"]
+[ext_resource type="AudioStream" path="res://sounds/ricochet_3.wav" id="ricochet_3"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -90,6 +99,12 @@ stream_7/stream = ExtResource("hurt_8")
 streams_count = 2
 stream_0/stream = ExtResource("pickup_1")
 stream_1/stream = ExtResource("pickup_2")
+
+[sub_resource type="AudioStreamRandomizer" id="ricochets"]
+streams_count = 3
+stream_0/stream = ExtResource("ricochet_1")
+stream_1/stream = ExtResource("ricochet_2")
+stream_2/stream = ExtResource("ricochet_3")
 
 [node name="Sounds" type="Node"]
 script = ExtResource("script")
@@ -257,3 +272,38 @@ max_polyphony = 4
 [node name="CrateBreak" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("crate_break")
 volume_db = -8.0
+
+[node name="ShotRicochet" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_ricochet")
+volume_db = -12.0
+max_polyphony = 4
+
+[node name="ShotZapper" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_zapper")
+volume_db = -10.0
+max_polyphony = 2
+
+[node name="ZapBounce" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("zap_bounce")
+volume_db = -19.0
+max_polyphony = 4
+
+[node name="ZapHit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("zap_hit")
+volume_db = -8.0
+max_polyphony = 2
+
+[node name="SpikesThrow" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("spikes_throw")
+volume_db = -13.0
+max_polyphony = 2
+
+[node name="SpikeLand" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("spike_land")
+volume_db = -20.0
+max_polyphony = 4
+
+[node name="Ricochet" type="AudioStreamPlayer" parent="."]
+stream = SubResource("ricochets")
+volume_db = -21.0
+max_polyphony = 5

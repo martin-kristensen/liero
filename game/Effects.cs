@@ -19,6 +19,9 @@ public partial class Effects : Node3D
     private static readonly Color HealColor = new(0.35f, 0.95f, 0.4f);
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
+    private static readonly Color SparkColor = new(1, 0.7f, 0.25f);
+    private static readonly Color ZapColor = new(0.4f, 0.9f, 1);
+
     private float _shake;
 
     [Export] public PackedScene DebrisScene { get; set; } = null!;
@@ -46,12 +49,26 @@ public partial class Effects : Node3D
             case GameEventKind.Exploded:
                 // Hitting rock removes nothing, so then no dirt flies.
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 6);
+                if (gameEvent.Weapon == Weapon.Zapper)
+                {
+                    AddDebris(gameEvent.Position, ZapColor, 40);
+                    _shake = Mathf.Max(_shake, 0.6f);
+                }
+
                 if (gameEvent.Weapon is { BlastDamage: > 0 })
                 {
                     AddFlash(gameEvent.Position, gameEvent.Weapon.BlastRadius * WorldSpace.CellSize);
                     _shake = 1;
                 }
 
+                break;
+
+            case GameEventKind.Bounced when gameEvent.Weapon == Weapon.RicochetRifle:
+                AddDebris(gameEvent.Position, SparkColor, 3);
+                break;
+
+            case GameEventKind.Bounced when gameEvent.Weapon == Weapon.Zapper:
+                AddDebris(gameEvent.Position, ZapColor, 6);
                 break;
 
             case GameEventKind.DirtAdded:

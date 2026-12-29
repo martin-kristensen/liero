@@ -11,7 +11,7 @@ public class CombatTests
 
         AimAndFireAtOpponent(world, rockets: 1);
 
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
         Assert.InRange(world.Worms[1].Health, 40, 80);
     }
 
@@ -27,8 +27,8 @@ public class CombatTests
         Run(world, PlayerInput.None, 60);
 
         Assert.Empty(world.Projectiles);
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
-        Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[1].Health);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class CombatTests
         Run(world, PlayerInput.None, 120);
 
         Assert.True(world.Worms[1].IsAlive);
-        Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[1].Health);
     }
 
     [Theory]
@@ -129,8 +129,8 @@ public class CombatTests
         Run(world, PlayerInput.Fire, 10 * Weapon.MachineGun.FireDelay);
         Run(world, PlayerInput.None, 60);
 
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
-        Assert.Equal(Worm.MaxHealth - 10 * Weapon.MachineGun.HitDamage, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth - 10 * Weapon.MachineGun.HitDamage, world.Worms[1].Health);
     }
 
     [Fact]

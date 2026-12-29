@@ -21,11 +21,12 @@ public static class GameSettings
 
     public const int MostWeaponCrates = 10;
     public const int MostHealthCrates = 5;
+    public const int MostPowerUpCrates = 3;
     public const int FewestCrateSeconds = 5;
-    public const int MostCrateSeconds = 60;
+    public const int MostCrateSeconds = 120;
 
     public const int LeastHealthPerCrate = 25;
-    public const int MostHealthPerCrate = Worm.MaxHealth;
+    public const int MostHealthPerCrate = Worm.StartHealth;
 
     private const string File = "user://settings.cfg";
     private const string GameSection = "game";
@@ -53,6 +54,8 @@ public static class GameSettings
 
     public static CrateDrops HealthCrates { get; set; } = CrateDrops.Default;
 
+    public static CrateDrops PowerUpCrates { get; set; } = CrateDrops.DefaultPowerUps;
+
     /// <summary>How much a health crate heals.</summary>
     public static int HealthPerCrate { get; set; } = World.DefaultHealthPerCrate;
 
@@ -79,6 +82,7 @@ public static class GameSettings
         file.SetValue(GameSection, "start_with", (int)StartWith);
         SaveCrates(file, "weapon_crates", WeaponCrates);
         SaveCrates(file, "health_crates", HealthCrates);
+        SaveCrates(file, "power_up_crates", PowerUpCrates);
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
@@ -110,6 +114,7 @@ public static class GameSettings
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
         WeaponCrates = LoadCrates(file, "weapon_crates", WeaponCrates, FewestWeaponCrates, MostWeaponCrates);
         HealthCrates = LoadCrates(file, "health_crates", HealthCrates, 0, MostHealthCrates);
+        PowerUpCrates = LoadCrates(file, "power_up_crates", PowerUpCrates, 0, MostPowerUpCrates);
         HealthPerCrate = Math.Clamp(
             file.GetValue(GameSection, "health_per_crate", HealthPerCrate).AsInt32(),
             LeastHealthPerCrate,

@@ -79,7 +79,8 @@ public partial class WormView : Node3D
             _aimPivot.ResetPhysicsInterpolation();
         }
 
-        _healthBar.Scale = new Vector3((float)worm.Health / Worm.MaxHealth, 1, 1);
+        // The bar gets longer than usual when a power-up gives more than the normal health.
+        _healthBar.Scale = new Vector3((float)worm.Health / Worm.StartHealth, 1, 1);
         ShowAmmo(worm.HeldWeapon);
 
         // Not when a worm first appears or comes back, only when it switches or picks something up.
@@ -98,6 +99,8 @@ public partial class WormView : Node3D
             ResetPhysicsInterpolation();
         }
     }
+
+    public void ShowPowerUp(PowerUp powerUp, int level) => ShowText($"{powerUp.Name}, level {level}");
 
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
@@ -130,7 +133,7 @@ public partial class WormView : Node3D
 
         var isCoolingDown = held.CooldownLeft > 0;
         var filled = isCoolingDown
-            ? 1 - (float)held.CooldownLeft / held.Weapon.Cooldown
+            ? 1 - (float)held.CooldownLeft / held.CooldownLength
             : (float)held.Ammo / held.Weapon.MagazineSize;
 
         // Never exactly zero, because Godot cannot draw something without a size.

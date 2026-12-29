@@ -189,7 +189,7 @@ public class RopeTests
 
         Assert.Null(worm.Rope);
         Assert.True(rope.HasMissed);
-        Assert.InRange(longest, Rope.MaxReach * 9 / 10, Rope.MaxReach);
+        Assert.InRange(longest, Rope.StartReach * 9 / 10, Rope.StartReach);
         Assert.True(rope.Position.Y > highest + 30 * Units.PerCell);
     }
 

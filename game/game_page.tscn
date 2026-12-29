@@ -29,7 +29,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rows" type="VBoxContainer" parent="Center"]
-theme_override_constants/separation = 28
+theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="Center/Rows"]
 theme_override_font_sizes/font_size = 44
@@ -100,14 +100,14 @@ button_group = SubResource("start_with")
 text = "All weapons in the game"
 
 [node name="Crates" type="VBoxContainer" parent="Center/Rows/Cards"]
-theme_override_constants/separation = 24
+theme_override_constants/separation = 14
 
 [node name="WeaponCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
 unique_name_in_owner = true
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/WeaponCard"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="Heading" type="Label" parent="Center/Rows/Cards/Crates/WeaponCard/Rows"]
 theme_override_font_sizes/font_size = 24
@@ -120,17 +120,33 @@ theme_override_constants/v_separation = 4
 columns = 3
 
 [node name="HealthCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
-size_flags_vertical = 3
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/HealthCard"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="Heading" type="Label" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
 theme_override_font_sizes/font_size = 24
 text = "Health crates"
 
 [node name="HealthCrates" type="GridContainer" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="PowerUpCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/PowerUpCard"]
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Center/Rows/Cards/Crates/PowerUpCard/Rows"]
+theme_override_font_sizes/font_size = 24
+text = "Power-up crates"
+
+[node name="PowerUpCrates" type="GridContainer" parent="Center/Rows/Cards/Crates/PowerUpCard/Rows"]
 unique_name_in_owner = true
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4

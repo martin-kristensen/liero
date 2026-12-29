@@ -5,7 +5,7 @@ namespace Liero.Core;
 /// <summary>A player's worm. Change the constants here to change how it feels to play.</summary>
 public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons)
 {
-    public const int MaxHealth = 100;
+    public const int StartHealth = 100;
     public const int Width = 6 * Units.PerCell;
     public const int Height = 10 * Units.PerCell;
 
@@ -40,6 +40,15 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int RespawnDelay = 120;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
+    // What each level of a power-up adds.
+    private const int HealthPerLevel = 50;
+    private const int CooldownPercentPerLevel = 15;
+    private const int JumpSpeedPerLevel = 300;
+    private const int RunSpeedPerLevel = 250;
+    private const int RopeReachPerLevel = 60 * Units.PerCell;
+    private const int RopeSpeedPerLevel = 1000;
+
+    private readonly int[] _levels = [.. PowerUp.All.Select(_ => 1)];
     private PlayerInput _previousInput;
     private int _weaponIndex;
     private int _clickCountdown;
@@ -65,7 +74,9 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
 
     public Weapon? Weapon => HeldWeapon?.Weapon;
 
-    public int Health { get; private set; } = MaxHealth;
+    public int Health { get; private set; } = StartHealth;
+
+    public int MaxHealth => StartHealth + Bonus(PowerUp.MoreHealth, HealthPerLevel);
 
     public bool IsAlive => Health > 0;
 
@@ -146,7 +157,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             _clickCountdown = fired is { MagazineSize: > 1 } ? fired.FireDelay : ClickDelay;
         }
 
-        if (pressed.HasFlag(PlayerInput.Reload) && HeldWeapon is { } held && held.TryReload())
+        if (pressed.HasFlag(PlayerInput.Reload) && HeldWeapon is { } held && held.TryReload(CooldownOf(held.Weapon)))
         {
             events.Add(new GameEvent(GameEventKind.Reloading, Center, held.Weapon));
         }
@@ -181,6 +192,22 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         return healed;
     }
 
+    /// <summary>The worm's level of this power-up, from 1 to <see cref="PowerUp.MaxLevel"/>.</summary>
+    public int LevelOf(PowerUp powerUp) => _levels[PowerUp.All.IndexOf(powerUp)];
+
+    /// <summary>At the highest level, more health is still good for healing.</summary>
+    internal bool CanUse(PowerUp powerUp) =>
+        LevelOf(powerUp) < PowerUp.MaxLevel || (powerUp == PowerUp.MoreHealth && Health < MaxHealth);
+
+    internal void Take(PowerUp powerUp)
+    {
+        _levels[PowerUp.All.IndexOf(powerUp)] = Math.Min(LevelOf(powerUp) + 1, PowerUp.MaxLevel);
+        if (powerUp == PowerUp.MoreHealth)
+        {
+            Health = MaxHealth;
+        }
+    }
+
     internal void Respawn(Vector position)
     {
         Position = position;
@@ -188,6 +215,13 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         Aim = 0;
         FireCooldown = 0;
         DigCooldown = 0;
+
+        // Each death costs one level of every power-up.
+        for (var i = 0; i < _levels.Length; i++)
+        {
+            _levels[i] = Math.Max(1, _levels[i] - 1);
+        }
+
         Health = MaxHealth;
 
         // Weapons from crates are lost when the worm dies.
@@ -214,6 +248,11 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
 
         checksum.Add(Health);
+        foreach (var level in _levels)
+        {
+            checksum.Add(level);
+        }
+
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
         Rope?.AddTo(ref checksum);
@@ -249,7 +288,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             if (holdsUp && Rope?.IsAttached == true && !IsOnGround(terrain))
             {
                 // On top of the speed upwards from a swing, but a fall does not make it weaker.
-                Velocity = Velocity with { Y = Math.Min(Velocity.Y, 0) - JumpSpeed };
+                Velocity = Velocity with { Y = Math.Min(Velocity.Y, 0) - CurrentJumpSpeed };
                 events.Add(new GameEvent(GameEventKind.Jumped, Position, Worm: this));
             }
 
@@ -271,8 +310,12 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     /// <summary>The hook keeps the worm's own speed, so a throw straight up from a running worm goes forwards too.</summary>
     internal void ThrowRope()
     {
-        var speed = Vector.FromAngle(AimAngle, Rope.ThrowSpeed);
-        Rope = new Rope(Center, new Vector(speed.X + Velocity.X, speed.Y + Velocity.Y));
+        // A longer rope is thrown harder too, or it would never get all the way out.
+        var speed = Vector.FromAngle(AimAngle, Rope.ThrowSpeed + Bonus(PowerUp.LongerRope, RopeSpeedPerLevel));
+        Rope = new Rope(
+            Center,
+            new Vector(speed.X + Velocity.X, speed.Y + Velocity.Y),
+            Rope.StartReach + Bonus(PowerUp.LongerRope, RopeReachPerLevel));
     }
 
     private void Move(int direction, bool jumpPressed, Terrain terrain, List<GameEvent> events)
@@ -286,7 +329,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
         var speedX = (onGround ? RunOnGround(direction) : SteerInAir(direction)) + pull.X;
-        var speedY = (onGround && jumpPressed ? -JumpSpeed : Velocity.Y + Gravity) + pull.Y;
+        var speedY = (onGround && jumpPressed ? -CurrentJumpSpeed : Velocity.Y + Gravity) + pull.Y;
         if (onGround && speedY > 0)
         {
             speedY = 0;
@@ -308,23 +351,33 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         MoveUpOrDown(distance.Y, ref slide, terrain);
     }
 
-    private int RunOnGround(int direction) => MoveTowards(Velocity.X, direction * RunSpeed, RunAcceleration);
+    private int CurrentRunSpeed => RunSpeed + Bonus(PowerUp.FasterRunning, RunSpeedPerLevel);
+
+    private int CurrentJumpSpeed => JumpSpeed + Bonus(PowerUp.HigherJumps, JumpSpeedPerLevel);
+
+    private int CooldownOf(Weapon weapon) =>
+        weapon.Cooldown * (100 - Bonus(PowerUp.FasterReload, CooldownPercentPerLevel)) / 100;
+
+    /// <summary>What the worm has gained from a power-up. Level 1 is where everyone starts, and gives nothing extra.</summary>
+    private int Bonus(PowerUp powerUp, int perLevel) => (LevelOf(powerUp) - 1) * perLevel;
+
+    private int RunOnGround(int direction) => MoveTowards(Velocity.X, direction * CurrentRunSpeed, RunAcceleration);
 
     /// <summary>In the air the worm keeps its speed, so it can swing on a rope and fly off it.</summary>
     private int SteerInAir(int direction)
     {
         var isSwinging = Rope?.IsAttached == true;
-        if (isSwinging && direction != 0 && Velocity.X * direction >= RunSpeed)
+        if (isSwinging && direction != 0 && Velocity.X * direction >= CurrentRunSpeed)
         {
             return Velocity.X * direction >= SwingSpeed
                 ? Velocity.X
                 : MoveTowards(Velocity.X, direction * SwingSpeed, SwingAcceleration);
         }
 
-        var alreadyFaster = direction != 0 && Velocity.X * direction >= RunSpeed;
+        var alreadyFaster = direction != 0 && Velocity.X * direction >= CurrentRunSpeed;
         return direction == 0 || alreadyFaster
             ? MoveTowards(Velocity.X, 0, AirDrag)
-            : MoveTowards(Velocity.X, direction * RunSpeed, RunAcceleration);
+            : MoveTowards(Velocity.X, direction * CurrentRunSpeed, RunAcceleration);
     }
 
     private static int MoveTowards(int value, int target, int maxChange) =>
@@ -480,7 +533,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
         }
 
         FireCooldown = held.Weapon.FireDelay;
-        held.UseShot();
+        held.UseShot(CooldownOf(held.Weapon));
         return held.Weapon;
     }
 

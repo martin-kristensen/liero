@@ -48,7 +48,7 @@ public class NewGunsTests
 
         Run(world, PlayerInput.Fire, 2 * weapon.FireDelay);
         Run(world, PlayerInput.None, 60);
-        Assert.Equal(Worm.MaxHealth - 2 * weapon.HitDamage, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth - 2 * weapon.HitDamage, world.Worms[1].Health);
 
         Run(world, PlayerInput.Fire, 1);
         Run(world, PlayerInput.None, 60);
@@ -78,7 +78,7 @@ public class NewGunsTests
         Run(world, PlayerInput.None, 60);
 
         var hit = world.Worms[1];
-        Assert.Equal(Worm.MaxHealth, hit.Health);
+        Assert.Equal(Worm.StartHealth, hit.Health);
         Assert.True(CountDirt(world) > 0);
         Assert.True(world.Terrain.HasRoom(hit.Position, Worm.Width, Worm.Height));
 

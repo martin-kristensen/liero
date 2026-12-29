@@ -7,4 +7,5 @@ public sealed record CrateDrops(int Max, int Seconds)
 {
     public static readonly CrateDrops None = new(Max: 0, Seconds: 0);
     public static readonly CrateDrops Default = new(Max: 2, Seconds: 20);
+    public static readonly CrateDrops DefaultPowerUps = new(Max: 1, Seconds: 60);
 }

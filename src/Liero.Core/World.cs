@@ -11,7 +11,7 @@ public sealed class World
 {
     public const int TicksPerSecond = 60;
     public const int DefaultKillsToWin = 10;
-    public const int DefaultHealthPerCrate = Worm.MaxHealth / 2;
+    public const int DefaultHealthPerCrate = Worm.StartHealth / 2;
 
     private const int SpawnRadius = 16;
     private const int SpawnMargin = 20;
@@ -35,6 +35,7 @@ public sealed class World
     private readonly int _healthPerCrate;
     private readonly CrateClock _weaponCrateClock;
     private readonly CrateClock _healthCrateClock;
+    private readonly CrateClock _powerUpCrateClock;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
 
@@ -47,6 +48,7 @@ public sealed class World
         int healthPerCrate = DefaultHealthPerCrate,
         CrateDrops? weaponCrates = null,
         CrateDrops? healthCrates = null,
+        CrateDrops? powerUpCrates = null,
         MapSize? mapSize = null)
         : this(
             MapGenerator.Create(seed, mapSize ?? MapSize.Small),
@@ -57,7 +59,8 @@ public sealed class World
             crateWeapons,
             healthPerCrate,
             weaponCrates,
-            healthCrates)
+            healthCrates,
+            powerUpCrates)
     {
     }
 
@@ -70,7 +73,8 @@ public sealed class World
         ImmutableArray<Weapon>? crateWeapons = null,
         int healthPerCrate = DefaultHealthPerCrate,
         CrateDrops? weaponCrates = null,
-        CrateDrops? healthCrates = null)
+        CrateDrops? healthCrates = null,
+        CrateDrops? powerUpCrates = null)
     {
         weaponCrates ??= CrateDrops.Default;
 
@@ -79,6 +83,7 @@ public sealed class World
         _healthPerCrate = healthPerCrate;
         _weaponCrateClock = new CrateClock(weaponCrates);
         _healthCrateClock = new CrateClock(healthCrates ?? CrateDrops.Default);
+        _powerUpCrateClock = new CrateClock(powerUpCrates ?? CrateDrops.DefaultPowerUps);
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
@@ -174,6 +179,7 @@ public sealed class World
         checksum.Add(_nextCrateId);
         _weaponCrateClock.AddTo(ref checksum);
         _healthCrateClock.AddTo(ref checksum);
+        _powerUpCrateClock.AddTo(ref checksum);
         checksum.Add((int)_random.State);
         checksum.Add(Winner == null ? -1 : _worms.IndexOf(Winner));
 
@@ -392,7 +398,7 @@ public sealed class World
 
             foreach (var worm in _worms)
             {
-                if (worm.IsAlive && crate.Touches(worm) && crate.IsUsefulTo(worm))
+                if (worm.IsAlive && crate.Touches(worm) && IsUseful(crate, worm))
                 {
                     Open(crate, worm);
                     _crates.RemoveAt(i);
@@ -402,12 +408,33 @@ public sealed class World
         }
     }
 
+    /// <summary>A worm leaves a crate alone when it has no use for it, so it is not wasted.</summary>
+    private static bool IsUseful(Crate crate, Worm worm) => crate.Kind switch
+    {
+        CrateKind.Health => worm.Health < worm.MaxHealth,
+        CrateKind.PowerUp => PowerUp.All.Any(worm.CanUse),
+        _ => true,
+    };
+
     private void Open(Crate crate, Worm worm)
     {
         if (crate.Weapon != null)
         {
             worm.PickUp(crate.Weapon);
             _events.Add(new GameEvent(GameEventKind.WeaponPickedUp, crate.Position, crate.Weapon));
+        }
+        else if (crate.Kind == CrateKind.PowerUp)
+        {
+            // Chosen now and not when the crate dropped, so it is always something this worm can use.
+            var useful = PowerUp.All.Where(worm.CanUse).ToList();
+            var powerUp = useful[_random.Next(0, useful.Count)];
+            worm.Take(powerUp);
+            _events.Add(new GameEvent(
+                GameEventKind.PowerUpPickedUp,
+                worm.Center,
+                Worm: worm,
+                Amount: worm.LevelOf(powerUp),
+                PowerUp: powerUp));
         }
         else
         {
@@ -418,30 +445,37 @@ public sealed class World
 
     private void DropCrates()
     {
-        if (_weaponCrateClock.Tick(_crates.Count(crate => crate.Weapon != null)))
+        if (_weaponCrateClock.Tick(CountCrates(CrateKind.Weapon)))
         {
             DropWeaponCrate();
         }
 
-        if (_healthCrateClock.Tick(_crates.Count(crate => crate.Weapon == null)))
+        if (_healthCrateClock.Tick(CountCrates(CrateKind.Health)))
         {
-            DropCrate(weapon: null);
+            DropCrate(CrateKind.Health);
+        }
+
+        if (_powerUpCrateClock.Tick(CountCrates(CrateKind.PowerUp)))
+        {
+            DropCrate(CrateKind.PowerUp);
         }
     }
+
+    private int CountCrates(CrateKind kind) => _crates.Count(crate => crate.Kind == kind);
 
     private void DropWeaponCrate()
     {
         if (_crateWeapons.Length > 0)
         {
-            DropCrate(_crateWeapons[_random.Next(0, _crateWeapons.Length)]);
+            DropCrate(CrateKind.Weapon, _crateWeapons[_random.Next(0, _crateWeapons.Length)]);
         }
     }
 
-    private void DropCrate(Weapon? weapon)
+    private void DropCrate(CrateKind kind, Weapon? weapon = null)
     {
         if (FindCratePlace() is { } position)
         {
-            _crates.Add(new Crate(_nextCrateId++, weapon, position));
+            _crates.Add(new Crate(_nextCrateId++, kind, weapon, position));
         }
     }
 

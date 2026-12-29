@@ -10,12 +10,12 @@ public class ShovelTests
         var world = CreateWorld(cellsBetween: 10);
 
         Run(world, button, 1);
-        Assert.Equal(Worm.MaxHealth - 5, world.Worms[1].Health);
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth - 5, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
 
         // Holding the button stabs again and again, but not on every tick.
         Run(world, button, 2 * Weapon.Shovel.FireDelay);
-        Assert.Equal(Worm.MaxHealth - 15, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth - 15, world.Worms[1].Health);
     }
 
     [Fact]
@@ -23,11 +23,11 @@ public class ShovelTests
     {
         var world = CreateWorld(cellsBetween: 20);
         Run(world, PlayerInput.Dig, 60);
-        Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[1].Health);
 
         world = CreateWorld(cellsBetween: 10);
         Run(world, PlayerInput.Left | PlayerInput.Dig, 1);
-        Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[1].Health);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class ShovelTests
         }
 
         Run(world, PlayerInput.None, 30);
-        Assert.Equal(Worm.MaxHealth, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[1].Health);
         return world;
     }
 

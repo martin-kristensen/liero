@@ -317,3 +317,7 @@ puff = fade(soften(noise(0.16, 1800, 400), 1500), 5)
 save("shot_dirt", mix((1.0, fade(sweep(0.16, 240, 90), 6)), (0.9, puff)))
 thud = fade(sweep(0.16, 130, 55), 6)
 save("dirt_added", mix((1.0, thud), (0.6, gravel(pebbles=9, seconds=0.16, low=400, high=1800))))
+
+# Quick bells climbing up a chord, with a rush of air under them.
+climb = [(0.6, later(0.07 * i, fade(sweep(0.4, pitch, pitch), 7))) for i, pitch in enumerate((523, 659, 784, 1047, 1319))]
+save("power_up", mix(*climb, (0.25, fade(soften(sweep(0.5, 200, 900, square), 1800), 4))))

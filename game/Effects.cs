@@ -18,6 +18,7 @@ public partial class Effects : Node3D
     private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
     private static readonly Color BloodColor = new(0.8f, 0.08f, 0.08f);
     private static readonly Color HealColor = new(0.35f, 0.95f, 0.4f);
+    private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
     private float _shake;
 
@@ -64,6 +65,10 @@ public partial class Effects : Node3D
 
             case GameEventKind.HealthPickedUp:
                 AddDebris(gameEvent.Position, HealColor, 16);
+                break;
+
+            case GameEventKind.PowerUpPickedUp:
+                AddDebris(gameEvent.Position, PowerUpColor, 30);
                 break;
 
             case GameEventKind.WormDied:

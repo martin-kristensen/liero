@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://health_crate.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://power_up_crate.tscn" id="power_up_crate"]
 [ext_resource type="Script" path="res://GameCamera.cs" id="14"]
 [ext_resource type="Script" path="res://CrateArrows.cs" id="15"]
 [ext_resource type="Script" path="res://Effects.cs" id="7"]
@@ -27,6 +28,7 @@ script = ExtResource("1")
 WormScene = ExtResource("3")
 CrateScene = ExtResource("6")
 HealthCrateScene = ExtResource("13")
+PowerUpCrateScene = ExtResource("power_up_crate")
 
 [node name="TerrainView" type="Node3D" parent="."]
 script = ExtResource("2")

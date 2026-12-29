@@ -53,6 +53,12 @@ public partial class GamePage : Control
             GameSettings.HealthPerCrate,
             health => $"{health} health",
             health => GameSettings.HealthPerCrate = health);
+
+        AddCrateSliders(
+            GetNode("%PowerUpCrates"),
+            GameSettings.MostPowerUpCrates,
+            GameSettings.PowerUpCrates,
+            crates => GameSettings.PowerUpCrates = crates);
     }
 
     /// <summary>Fills a row with one button for each choice, where only one can be down.</summary>
@@ -106,7 +112,7 @@ public partial class GamePage : Control
         var slider = new HSlider
         {
             Name = text.Replace(" ", ""),
-            CustomMinimumSize = new Vector2(200, 40),
+            CustomMinimumSize = new Vector2(200, 36),
             MinValue = range.Min,
             MaxValue = range.Max,
             Step = range.Step,

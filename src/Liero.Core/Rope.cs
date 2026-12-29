@@ -3,10 +3,11 @@ namespace Liero.Core;
 /// <summary>A ninja rope. The hook flies in an arc until it hits something solid, then holds its worm.
 /// It does not pull the worm in, the worm has to climb.</summary>
 /// <param name="velocity">The speed of the throw, with the worm's own speed added.</param>
-public sealed class Rope(Vector position, Vector velocity)
+/// <param name="reach">How long the rope is.</param>
+public sealed class Rope(Vector position, Vector velocity, int reach)
 {
     public const int ThrowSpeed = 6000;
-    public const int MaxReach = 180 * Units.PerCell;
+    public const int StartReach = 180 * Units.PerCell;
 
     private const int Gravity = 80;
 
@@ -23,6 +24,7 @@ public sealed class Rope(Vector position, Vector velocity)
     /// <summary>Slows bouncing along the rope (1/10 per tick), but not swinging across it.</summary>
     private const int BounceDamping = 10;
 
+    private readonly int _reach = reach;
     private Vector _velocity = velocity;
     private int _flight;
 
@@ -35,7 +37,7 @@ public sealed class Rope(Vector position, Vector velocity)
     public bool HasMissed { get; private set; }
 
     /// <summary>The rope only pulls while the worm is further away from the hook than this.</summary>
-    public int Length { get; private set; } = MaxReach;
+    public int Length { get; private set; } = reach;
 
     /// <summary>Moves the hook one tick. Returns false when the rope is gone.</summary>
     internal bool Step(Terrain terrain, Vector wormCenter)
@@ -57,12 +59,12 @@ public sealed class Rope(Vector position, Vector velocity)
             if (IsInGround(terrain))
             {
                 IsAttached = !HasMissed;
-                Length = Math.Min(MaxReach, Position.DistanceTo(wormCenter));
+                Length = Math.Min(_reach, Position.DistanceTo(wormCenter));
                 return IsAttached;
             }
         }
 
-        if (Position.DistanceTo(wormCenter) > MaxReach)
+        if (Position.DistanceTo(wormCenter) > _reach)
         {
             StopAtTheEnd(wormCenter);
         }
@@ -84,7 +86,7 @@ public sealed class Rope(Vector position, Vector velocity)
             Length = Math.Min(Length, Position.DistanceTo(wormCenter));
         }
 
-        Length = Math.Clamp(Length - direction * ClimbSpeed, MinLength, MaxReach);
+        Length = Math.Clamp(Length - direction * ClimbSpeed, MinLength, _reach);
     }
 
     /// <summary>How much the rope changes the worm's speed this tick.</summary>
@@ -126,8 +128,8 @@ public sealed class Rope(Vector position, Vector velocity)
 
         long distance = Position.DistanceTo(wormCenter);
         Position = new Vector(
-            wormCenter.X + (int)((Position.X - wormCenter.X) * (long)MaxReach / distance),
-            wormCenter.Y + (int)((Position.Y - wormCenter.Y) * (long)MaxReach / distance));
+            wormCenter.X + (int)((Position.X - wormCenter.X) * (long)_reach / distance),
+            wormCenter.Y + (int)((Position.Y - wormCenter.Y) * (long)_reach / distance));
     }
 
     private bool IsInGround(Terrain terrain) =>

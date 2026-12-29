@@ -92,8 +92,8 @@ public class RailGunTests
 
         world.Step(PlayerInput.Fire, PlayerInput.None);
 
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
-        Assert.Equal(Worm.MaxHealth - Weapon.RailGun.HitDamage, world.Worms[1].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth - Weapon.RailGun.HitDamage, world.Worms[1].Health);
     }
 
     [Fact]

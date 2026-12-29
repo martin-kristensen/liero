@@ -15,14 +15,14 @@ public class MineTests
         var armed = false;
         for (var tick = 0; tick < 120 && !armed; tick++)
         {
-            Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
+            Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
             world.Step(PlayerInput.None, PlayerInput.None);
             armed = world.Events.Any(e => e.Kind == GameEventKind.MineArmed);
         }
 
         Assert.True(armed);
         Assert.DoesNotContain(mine, world.Projectiles);
-        Assert.InRange(world.Worms[0].Health, 1, Worm.MaxHealth - 20);
+        Assert.InRange(world.Worms[0].Health, 1, Worm.StartHealth - 20);
     }
 
     [Fact]
@@ -53,8 +53,8 @@ public class MineTests
         }
 
         Assert.DoesNotContain(mine, world.Projectiles);
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
-        Assert.True(world.Worms[1].Health < Worm.MaxHealth);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
+        Assert.True(world.Worms[1].Health < Worm.StartHealth);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class MineTests
         }
 
         Assert.DoesNotContain(mine, world.Projectiles);
-        Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);
+        Assert.Equal(Worm.StartHealth, world.Worms[0].Health);
     }
 
     [Fact]

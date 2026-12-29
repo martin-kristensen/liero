@@ -40,18 +40,31 @@ Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones a
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
 the map. Touch one to take the weapon, and keep it until you die.
 
-Game settings decide how many crates there are. Weapon crates and health crates have the same two settings: the most
+Game settings decide how many crates there are. All three kinds have the same two settings: the most
 that can be on the map at once, and how long it takes before a new one drops. The clock stands still while the map has
-as many as it can have. Both start out with two crates and 20 seconds. None at once turns them off.
+as many as it can have. Weapons and health start out with two crates and 20 seconds,
+power-ups with one crate and 60 seconds. None at once turns them off.
 
 If worms start with nothing, all the weapon crates are there from the beginning, and there is always at least one. If
 they start with all weapons, there are no weapon crates.
 
 Arrows at the edge of the screen point to crates outside the picture: yellow for weapons, white with a red cross for
-health.
+health, and purple for power-ups.
 
 A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu. Worms with full health
 leave it alone.
+
+A purple crate with a yellow arrow has a power-up. It lifts you one level in one of five things, never one you already
+have at the highest level. Everyone starts at level 1, and level 3 is the highest. Each death costs one level of all of
+them.
+
+| Power-up | Level 1 | Level 2 | Level 3 |
+| --- | --- | --- | --- |
+| More health (also heals you completely) | 100 | 150 | 200 |
+| Faster reload | Normal | 15 % shorter | 30 % shorter |
+| Higher jumps, in cells | 22 | 29 | 38 |
+| Faster running | Normal | 25 % faster | 50 % faster |
+| Longer rope, in cells | 180 | 240 | 300 |
 
 The light machine gun has 30 shots, enough for four seconds, and then cools down for one.
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket

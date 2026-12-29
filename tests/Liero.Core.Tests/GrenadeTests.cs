@@ -63,7 +63,7 @@ public class GrenadeTests
         for (var tick = 0; tick < 200 && hurtAt < 0; tick++)
         {
             world.Step(tick == 0 ? PlayerInput.Fire : PlayerInput.None, PlayerInput.None);
-            hurtAt = world.Worms[0].Health < Worm.MaxHealth ? tick : -1;
+            hurtAt = world.Worms[0].Health < Worm.StartHealth ? tick : -1;
         }
 
         Assert.Equal(Weapon.Grenade.Fuse - 1, hurtAt);

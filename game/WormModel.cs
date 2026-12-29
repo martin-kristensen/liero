@@ -61,7 +61,7 @@ public partial class WormModel : Node3D
         _stretchSpeed = 0;
         _hurtGlow = 0;
         _previousFall = 0;
-        _previousHealth = Worm.MaxHealth;
+        _previousHealth = Worm.StartHealth;
     }
 
     public void ShowWorm(Worm worm)

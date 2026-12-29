@@ -63,7 +63,7 @@ public class GameEventTests
         Assert.Same(world.Worms[0], world.Winner);
         Assert.Single(events, e => e.Kind == GameEventKind.WormDied);
         Assert.Single(events, e => e.Kind == GameEventKind.RoundWon);
-        Assert.InRange(events.Where(e => e.Kind == GameEventKind.WormHurt).Sum(e => e.Amount), Worm.MaxHealth, Worm.MaxHealth + 5);
+        Assert.InRange(events.Where(e => e.Kind == GameEventKind.WormHurt).Sum(e => e.Amount), Worm.StartHealth, Worm.StartHealth + 5);
         Assert.Empty(world.Events);
     }
 

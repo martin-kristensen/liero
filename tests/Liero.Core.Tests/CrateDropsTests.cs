@@ -3,33 +3,36 @@ namespace Liero.Core.Tests;
 public class CrateDropsTests
 {
     [Theory]
-    [InlineData(0, 0)]
-    [InlineData(1, 3)]
-    [InlineData(4, 2)]
-    [InlineData(10, 5)]
-    public void Each_kind_has_its_own_most_crates(int weapons, int health)
+    [InlineData(0, 0, 0)]
+    [InlineData(1, 3, 1)]
+    [InlineData(4, 2, 0)]
+    [InlineData(10, 5, 3)]
+    public void Each_kind_has_its_own_most_crates(int weapons, int health, int powerUps)
     {
-        var world = CreateWorld(new CrateDrops(weapons, Seconds: 5), new CrateDrops(health, Seconds: 5));
-        var mostWeapons = 0;
-        var mostHealth = 0;
+        var world = CreateWorld(new CrateDrops(weapons, Seconds: 5), new CrateDrops(health, Seconds: 5), new CrateDrops(powerUps, Seconds: 5));
+        var most = new Dictionary<CrateKind, int>();
         for (var tick = 0; tick < 6000; tick++)
         {
             world.Step(PlayerInput.None);
-            mostWeapons = Math.Max(mostWeapons, world.Crates.Count(crate => crate.Weapon != null));
-            mostHealth = Math.Max(mostHealth, world.Crates.Count(crate => crate.Weapon == null));
+            foreach (var kind in Enum.GetValues<CrateKind>())
+            {
+                most[kind] = Math.Max(most.GetValueOrDefault(kind), world.Crates.Count(crate => crate.Kind == kind));
+            }
         }
 
-        Assert.Equal(weapons, mostWeapons);
-        Assert.Equal(health, mostHealth);
+        Assert.Equal(weapons, most[CrateKind.Weapon]);
+        Assert.Equal(health, most[CrateKind.Health]);
+        Assert.Equal(powerUps, most[CrateKind.PowerUp]);
     }
 
     [Theory]
     [InlineData(20, 10)]
     [InlineData(60, 30)]
-    public void Both_kinds_come_at_the_chosen_pace_and_the_first_one_sooner(int seconds, int firstSeconds)
+    public void All_kinds_come_at_the_chosen_pace_and_the_first_one_sooner(int seconds, int firstSeconds)
     {
         var drops = new CrateDrops(Max: 5, seconds);
-        foreach (var world in new[] { CreateWorld(drops, CrateDrops.None), CreateWorld(CrateDrops.None, drops) })
+        var none = CrateDrops.None;
+        foreach (var world in new[] { CreateWorld(drops, none), CreateWorld(none, drops), CreateWorld(none, none, drops) })
         {
             AssertNextCrateAfter(world, firstSeconds);
             AssertNextCrateAfter(world, seconds);
@@ -86,8 +89,14 @@ public class CrateDropsTests
         }
     }
 
-    private static World CreateWorld(CrateDrops weaponCrates, CrateDrops healthCrates) =>
-        new(OpenMap(), playerCount: 1, seed: 7, weaponCrates: weaponCrates, healthCrates: healthCrates);
+    private static World CreateWorld(CrateDrops weaponCrates, CrateDrops healthCrates, CrateDrops? powerUpCrates = null) =>
+        new(
+            OpenMap(),
+            playerCount: 1,
+            seed: 7,
+            weaponCrates: weaponCrates,
+            healthCrates: healthCrates,
+            powerUpCrates: powerUpCrates ?? CrateDrops.None);
 
     /// <summary>Open air above a floor, where every crate finds a place. The worm stands still in the middle.</summary>
     private static Terrain OpenMap() => TestMaps.RockFloor(width: 1000, height: 100, floorY: 99);

@@ -38,7 +38,7 @@ public class HealthCrateTests
         worm.TakeDamage(10);
         world.Step(PlayerInput.None);
         Assert.Empty(world.Crates);
-        Assert.Equal(Worm.MaxHealth, worm.Health);
+        Assert.Equal(Worm.StartHealth, worm.Health);
     }
 
     /// <summary>Walks until the worm touches the crate, whether it takes it or not.</summary>

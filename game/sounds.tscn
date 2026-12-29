@@ -47,6 +47,7 @@
 [ext_resource type="AudioStream" path="res://sounds/shot_magnum.wav" id="shot_magnum"]
 [ext_resource type="AudioStream" path="res://sounds/shot_dirt.wav" id="shot_dirt"]
 [ext_resource type="AudioStream" path="res://sounds/dirt_added.wav" id="dirt_added"]
+[ext_resource type="AudioStream" path="res://sounds/power_up.wav" id="power_up"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -241,3 +242,7 @@ max_polyphony = 3
 stream = ExtResource("dirt_added")
 volume_db = -13.0
 max_polyphony = 4
+
+[node name="PowerUp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("power_up")
+volume_db = -10.0

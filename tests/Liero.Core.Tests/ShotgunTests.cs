@@ -20,15 +20,15 @@ public class ShotgunTests
         var near = DamageAt(distance: 10);
         var far = DamageAt(distance: 90);
 
-        Assert.InRange(near, 40, Worm.MaxHealth - 1);
+        Assert.InRange(near, 40, Worm.StartHealth - 1);
         Assert.True(far < near / 2, $"Near {near}, far {far}");
     }
 
     [Fact]
     public void The_heavy_one_kills_a_healthy_worm_with_one_shot_up_close_but_not_far_away()
     {
-        Assert.Equal(Worm.MaxHealth, DamageAt(distance: 15, Weapon.HeavyShotgun));
-        Assert.InRange(DamageAt(distance: 100, Weapon.HeavyShotgun), 0, Worm.MaxHealth - 1);
+        Assert.Equal(Worm.StartHealth, DamageAt(distance: 15, Weapon.HeavyShotgun));
+        Assert.InRange(DamageAt(distance: 100, Weapon.HeavyShotgun), 0, Worm.StartHealth - 1);
     }
 
     [Fact]
@@ -36,8 +36,8 @@ public class ShotgunTests
     {
         var heavy = Weapon.HeavyShotgun;
 
-        Assert.True((heavy.Pellets - 2) * heavy.HitDamage >= Worm.MaxHealth);
-        Assert.True((heavy.Pellets - 3) * heavy.HitDamage < Worm.MaxHealth);
+        Assert.True((heavy.Pellets - 2) * heavy.HitDamage >= Worm.StartHealth);
+        Assert.True((heavy.Pellets - 3) * heavy.HitDamage < Worm.StartHealth);
         Assert.True(heavy.Cooldown > 2 * Weapon.Shotgun.FireDelay);
     }
 
@@ -50,7 +50,7 @@ public class ShotgunTests
             world.Step(PlayerInput.None, PlayerInput.None);
         }
 
-        return Worm.MaxHealth - world.Worms[1].Health;
+        return Worm.StartHealth - world.Worms[1].Health;
     }
 
     /// <summary>Two worms on a rock floor. They start a third of the map apart.</summary>

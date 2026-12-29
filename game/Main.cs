@@ -11,15 +11,10 @@ namespace Liero.Game;
 /// </summary>
 public partial class Main : Node3D
 {
-    private static readonly string[] Keys =
-    [
-        "A/D run  W/S aim  Space jump, rope  F fire  H reload  E dig  G weapon  Shift climb",
-        "Arrows run, aim  Enter jump, rope  . fire  M reload  - dig  , weapon  N climb",
-    ];
-
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
     private readonly List<WormView> _wormViews = [];
-    private readonly List<Label> _scores = [];
+    private readonly List<PlayerPanel> _panels = [];
+    private readonly Dictionary<Weapon, Texture2D> _weaponPictures = [];
 
     private World _world = null!;
     private ItemNodes<Projectile> _projectiles = null!;
@@ -66,6 +61,13 @@ public partial class Main : Node3D
             },
             (crate, node) => node.Position = WorldSpace.ToGodot(crate.Position));
 
+        foreach (var weapon in Weapon.All)
+        {
+            var picture = new WeaponPicture(weapon);
+            AddChild(picture);
+            _weaponPictures.Add(weapon, picture.GetTexture());
+        }
+
         for (var player = 0; player < Players.Length; player++)
         {
             AddPlayer(player);
@@ -92,6 +94,7 @@ public partial class Main : Node3D
 
         _projectiles.Clear();
         _crates.Clear();
+        _panels.ForEach(panel => panel.Reset());
 
         ShowWorld();
         _wormViews.ForEach(wormView => wormView.ResetPhysicsInterpolation());
@@ -148,9 +151,9 @@ public partial class Main : Node3D
         _wormViews.Add(wormView);
         _sounds.SetVoice(player, Players[player].Voice);
 
-        var score = GetNode<Label>($"Hud/Score{player + 1}");
-        score.Modulate = Players[player].Color.Lightened(0.4f);
-        _scores.Add(score);
+        var panel = GetNode<PlayerPanel>($"Hud/Panel{player + 1}");
+        panel.SetPlayer(Players[player]);
+        _panels.Add(panel);
     }
 
     private void ShowWorld()
@@ -164,9 +167,14 @@ public partial class Main : Node3D
         {
             var worm = _world.Worms[player];
             _wormViews[player].ShowWorm(worm);
-            _scores[player].Text =
-                $"{Players[player].Name}   Health {worm.Health}   Kills {worm.Kills}/{GameSettings.KillsToWin}   {worm.Weapon?.Name ?? "No weapon"}\n{Keys[player]}";
+            _panels[player].ShowWorm(worm, GameSettings.KillsToWin, _weaponPictures);
         }
+
+        var onScreen = _wormViews
+            .Where(wormView => wormView.Visible)
+            .Select(wormView => _camera.UnprojectPosition(wormView.Position))
+            .ToList();
+        _panels.ForEach(panel => panel.MakeWayFor(onScreen));
 
         ShowWinner();
     }

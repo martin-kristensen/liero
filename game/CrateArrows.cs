@@ -9,10 +9,7 @@ public partial class CrateArrows : Control
 {
     private const float BadgeSize = 24;
     private const float ArrowLength = 14;
-    private const float SideMargin = 34;
-
-    /// <summary>Leaves room for the two lines of text at the top.</summary>
-    private const float TopMargin = 92;
+    private const float Margin = 34;
 
     private static readonly Color Outline = new(0.06f, 0.05f, 0.06f);
     private static readonly Color WeaponColor = new(0.95f, 0.75f, 0.3f);
@@ -25,6 +22,9 @@ public partial class CrateArrows : Control
 
     [Export] public Camera3D Camera { get; set; } = null!;
 
+    /// <summary>The arrows stay out from under these.</summary>
+    [Export] public Control[] Panels { get; set; } = [];
+
     public void ShowCrates(IReadOnlyList<Crate> crates) => _crates = crates;
 
     // The camera moves all the time, so draw again for every picture.
@@ -33,16 +33,35 @@ public partial class CrateArrows : Control
     public override void _Draw()
     {
         var screen = GetRect();
-        var edge = screen.GrowIndividual(-SideMargin, -TopMargin, -SideMargin, -SideMargin);
+        var edge = screen.Grow(-Margin);
         foreach (var crate in _crates)
         {
             var middle = crate.Position with { Y = crate.Position.Y - Crate.Size / 2 };
             var target = Camera.UnprojectPosition(WorldSpace.ToGodot(middle));
             if (!screen.HasPoint(target))
             {
-                DrawArrow(target.Clamp(edge.Position, edge.End), target, crate.Kind);
+                DrawArrow(BesidePanels(target.Clamp(edge.Position, edge.End)), target, crate.Kind);
             }
         }
+    }
+
+    /// <summary>Moves a point that is behind a panel out below it, or towards the middle if that is closer.</summary>
+    private Vector2 BesidePanels(Vector2 point)
+    {
+        foreach (var panel in Panels)
+        {
+            var area = panel.GetRect().Grow(Margin - 6);
+            if (area.HasPoint(point))
+            {
+                var isOnTheLeft = area.GetCenter().X < Size.X / 2;
+                var inner = isOnTheLeft ? area.End.X : area.Position.X;
+                return area.End.Y - point.Y < Mathf.Abs(inner - point.X)
+                    ? point with { Y = area.End.Y }
+                    : point with { X = inner };
+            }
+        }
+
+        return point;
     }
 
     /// <summary>A small picture of the crate, with a tip that points to the real one.</summary>

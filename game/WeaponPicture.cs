@@ -4,7 +4,7 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>Takes a picture of a weapon's 3D model, for showing in the menu. All are at the same scale.</summary>
+/// <summary>Takes a picture of a weapon's 3D model, for the menu and the player panels. All are at the same scale.</summary>
 public partial class WeaponPicture : SubViewport
 {
     public const int Width = 150;
@@ -25,6 +25,9 @@ public partial class WeaponPicture : SubViewport
         OwnWorld3D = true;
         TransparentBg = true;
         Msaa3D = Msaa.Msaa4X;
+
+        // Nothing in it moves, so one picture is enough.
+        RenderTargetUpdateMode = UpdateMode.Once;
     }
 
     public override void _Ready()

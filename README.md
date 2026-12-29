@@ -87,6 +87,10 @@ Reload early to be ready for the next fight. It takes the whole cooldown, even i
 Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 
+Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its
+level: it lights up purple when you gain one and red when a death costs you one. The panel fades when a worm is behind
+it. The pause menu has a page with all the controls.
+
 Change the keys in Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.

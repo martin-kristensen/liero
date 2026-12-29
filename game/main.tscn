@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
 [ext_resource type="Script" path="res://BackWall.cs" id="12"]
+[ext_resource type="PackedScene" path="res://player_panel.tscn" id="player_panel"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -64,7 +65,7 @@ Camera = NodePath("../Camera3D")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="CrateArrows" type="Control" parent="Hud" node_paths=PackedStringArray("Camera")]
+[node name="CrateArrows" type="Control" parent="Hud" node_paths=PackedStringArray("Camera", "Panels")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,25 +73,20 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("15")
 Camera = NodePath("../../Camera3D")
+Panels = [NodePath("../Panel1"), NodePath("../Panel2")]
 
-[node name="Score1" type="Label" parent="Hud"]
+[node name="Panel1" parent="Hud" instance=ExtResource("player_panel")]
 offset_left = 12.0
-offset_right = 600.0
-offset_top = 8.0
-offset_bottom = 60.0
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_top = 12.0
+offset_right = 302.0
 
-[node name="Score2" type="Label" parent="Hud"]
+[node name="Panel2" parent="Hud" instance=ExtResource("player_panel")]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -900.0
+offset_left = -302.0
+offset_top = 12.0
 offset_right = -12.0
-offset_top = 8.0
-offset_bottom = 60.0
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-horizontal_alignment = 2
+grow_horizontal = 0
 
 [node name="WinMessage" type="Label" parent="Hud"]
 visible = false

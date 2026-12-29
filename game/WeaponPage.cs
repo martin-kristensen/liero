@@ -8,6 +8,9 @@ namespace Liero.Game;
 /// <summary>The menu page with a checklist of the weapons in the game.</summary>
 public partial class WeaponPage : Control
 {
+    /// <summary>A little smaller than elsewhere, so all weapons fit on the page.</summary>
+    private const int PictureWidth = WeaponPicture.Width * 6 / 7;
+
     private readonly List<CheckBox> _weapons = [];
 
     public override void _Ready()
@@ -32,7 +35,7 @@ public partial class WeaponPage : Control
             Icon = picture.GetTexture(),
             ButtonPressed = !GameSettings.WeaponsLeftOut.Contains(weapon),
         };
-        checkBox.AddThemeConstantOverride("icon_max_width", WeaponPicture.Width);
+        checkBox.AddThemeConstantOverride("icon_max_width", PictureWidth);
         checkBox.Toggled += isOn => ChooseWeapon(weapon, isOn);
         _weapons.Add(checkBox);
         GetNode("%Weapons").AddChild(checkBox);

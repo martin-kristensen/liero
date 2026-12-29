@@ -361,3 +361,20 @@ clinks = [
 ]
 save("spikes_throw", mix((1.0, fade(soften(thin(noise(0.2, 3000, 900), 400), 2800), 4)), *clinks))
 save("spike_land", mix((0.6, fade(sweep(0.05, 2700, 2500), 8)), (1.0, fade(noise(0.05, 2200, 600), 7))))
+
+# A short breath of fire. The flamethrower plays a new one for each flame, and together they roar.
+roar = soften(thin(noise(0.32, 2600, 900), 90), 1900)
+flicker = [0.75 + 0.25 * a for a in soften(noise(0.32, 60, 40), 60)]
+save("shot_flame", [
+    a * b * math.sin(math.pi * i / len(roar)) ** 1.5 for i, (a, b) in enumerate(zip(roar, flicker, strict=True))
+])
+
+# A softer launch than the bazooka's, with two beeps from the seeker and a long hiss as the rocket leaves.
+beep = fade(sweep(0.07, 1900, 1900), 2)
+hiss = fade(soften(thin(noise(0.8, 5000, 1400), 250), 4200), 3)
+save("homing_launch", mix(
+    (0.9, crunch(fade(sweep(0.3, 190, 60), 5), 2)),
+    (0.8, hiss),
+    (0.22, beep),
+    (0.22, later(0.11, beep)),
+))

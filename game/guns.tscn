@@ -473,6 +473,102 @@ top_radius = 0.0
 bottom_radius = 0.025
 height = 0.07
 
+[sub_resource type="StandardMaterial3D" id="tank_material"]
+albedo_color = Color(0.8, 0.16, 0.12, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="flame_material"]
+albedo_color = Color(1, 0.75, 0.25, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.05, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="white_material"]
+albedo_color = Color(0.88, 0.9, 0.93, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="body_flamethrower"]
+material = SubResource("dark_material")
+size = Vector3(0.34, 0.11, 0.1)
+
+[sub_resource type="CylinderMesh" id="barrel_flamethrower"]
+material = SubResource("metal_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="nozzle_flamethrower"]
+material = SubResource("dark_material")
+top_radius = 0.05
+bottom_radius = 0.075
+height = 0.09
+
+[sub_resource type="CylinderMesh" id="tank_flamethrower"]
+material = SubResource("tank_material")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.32
+
+[sub_resource type="SphereMesh" id="tankfront_flamethrower"]
+material = SubResource("tank_material")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="SphereMesh" id="tankback_flamethrower"]
+material = SubResource("tank_material")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="CylinderMesh" id="hose_flamethrower"]
+material = SubResource("metal_material")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.2
+
+[sub_resource type="SphereMesh" id="pilot_flamethrower"]
+material = SubResource("flame_material")
+radius = 0.03
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="tube_homingrocket"]
+material = SubResource("dark_material")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.72
+
+[sub_resource type="CylinderMesh" id="front_homingrocket"]
+material = SubResource("tank_material")
+top_radius = 0.118
+bottom_radius = 0.118
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="back_homingrocket"]
+material = SubResource("tank_material")
+top_radius = 0.118
+bottom_radius = 0.118
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tip_homingrocket"]
+material = SubResource("white_material")
+top_radius = 0
+bottom_radius = 0.075
+height = 0.14
+
+[sub_resource type="BoxMesh" id="seeker_homingrocket"]
+material = SubResource("metal_material")
+size = Vector3(0.22, 0.08, 0.08)
+
+[sub_resource type="SphereMesh" id="lens_homingrocket"]
+material = SubResource("flame_material")
+radius = 0.035
+height = 0.07
+
+[sub_resource type="BoxMesh" id="grip_homingrocket"]
+material = SubResource("dark_material")
+size = Vector3(0.09, 0.18, 0.08)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1052,3 +1148,78 @@ mesh = SubResource("spike_spikeballs")
 position = Vector3(0.342, 0.052, 0.068)
 rotation_degrees = Vector3(125.264, -45, 0)
 mesh = SubResource("spike_spikeballs")
+
+[node name="Flamethrower" type="Node3D" parent="."]
+visible = false
+
+[node name="Body" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.1, 0, 0)
+mesh = SubResource("body_flamethrower")
+
+[node name="Barrel" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.45, 0.01, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_flamethrower")
+
+[node name="Nozzle" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.67, 0.01, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("nozzle_flamethrower")
+
+[node name="Tank" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.06, -0.16, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("tank_flamethrower")
+
+[node name="TankFront" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.22, -0.16, 0)
+mesh = SubResource("tankfront_flamethrower")
+
+[node name="TankBack" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(-0.1, -0.16, 0)
+mesh = SubResource("tankback_flamethrower")
+
+[node name="Hose" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.36, -0.07, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("hose_flamethrower")
+
+[node name="Pilot" type="MeshInstance3D" parent="Flamethrower"]
+position = Vector3(0.73, -0.045, 0)
+mesh = SubResource("pilot_flamethrower")
+
+[node name="HomingRocket" type="Node3D" parent="."]
+visible = false
+
+[node name="Tube" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.2, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("tube_homingrocket")
+
+[node name="Front" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.55, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("front_homingrocket")
+
+[node name="Back" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(-0.16, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("back_homingrocket")
+
+[node name="Tip" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.64, 0.03, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip_homingrocket")
+
+[node name="Seeker" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.22, 0.17, 0)
+mesh = SubResource("seeker_homingrocket")
+
+[node name="Lens" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.33, 0.17, 0)
+mesh = SubResource("lens_homingrocket")
+
+[node name="Grip" type="MeshInstance3D" parent="HomingRocket"]
+position = Vector3(0.18, -0.13, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("grip_homingrocket")

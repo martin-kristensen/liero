@@ -15,6 +15,9 @@ public sealed class ProjectileView
     /// <summary>How long something that fades away takes to do it.</summary>
     private const float FadeTicks = 24;
 
+    private const float SmallestFlame = 0.75f;
+    private const float LargestFlame = 1.9f;
+
     /// <summary>Lifts the balls, so they lie on the ground and not halfway in it.</summary>
     private static readonly Vector3 SpikeBallHeight = new(0, 0.1f, 0);
 
@@ -31,6 +34,8 @@ public sealed class ProjectileView
     private readonly PackedScene _ricochetBullet = GD.Load<PackedScene>("res://ricochet_bullet.tscn");
     private readonly PackedScene _zap = GD.Load<PackedScene>("res://zap.tscn");
     private readonly PackedScene _spikeBall = GD.Load<PackedScene>("res://spike_ball.tscn");
+    private readonly PackedScene _flame = GD.Load<PackedScene>("res://flame.tscn");
+    private readonly PackedScene _homingRocket = GD.Load<PackedScene>("res://homing_rocket.tscn");
     private readonly PackedScene _dirtBall = GD.Load<PackedScene>("res://dirt_ball.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
@@ -43,6 +48,8 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.RicochetRifle ? _ricochetBullet
         : projectile.Weapon == Weapon.Zapper ? _zap
         : projectile.Weapon == Weapon.SpikeBalls ? _spikeBall
+        : projectile.Weapon == Weapon.Flamethrower ? _flame
+        : projectile.Weapon == Weapon.HomingRocket ? _homingRocket
         : _bullet;
 
     public static void Place(Projectile projectile, Node3D node)
@@ -59,6 +66,13 @@ public sealed class ProjectileView
         if (projectile.Weapon == Weapon.SpikeBalls)
         {
             node.Position += SpikeBallHeight;
+        }
+
+        if (projectile.Weapon == Weapon.Flamethrower)
+        {
+            // A flame starts small at the nozzle and spreads out as it burns.
+            var left = (float)projectile.TicksLeft!.Value / (Weapon.Flamethrower.Fuse + Weapon.Flamethrower.FuseSpread);
+            node.Scale = Vector3.One * Mathf.Lerp(LargestFlame, SmallestFlame, left);
         }
 
         if (projectile is { Weapon.FadesAway: true, TicksLeft: < (int)FadeTicks })

@@ -31,6 +31,7 @@ public partial class WormView : Node3D
     private CarriedWeapon? _shownWeapon;
     private Node3D _rope = null!;
     private Node3D _hook = null!;
+    private CpuParticles3D _fire = null!;
     private Rope? _shownRope;
     private bool _facesRight = true;
     private bool _hasBeenShown;
@@ -46,6 +47,7 @@ public partial class WormView : Node3D
         _text = GetNode<Label3D>("Text");
         _rope = GetNode<Node3D>("Rope");
         _hook = GetNode<Node3D>("Hook");
+        _fire = GetNode<CpuParticles3D>("Fire");
     }
 
     /// <summary>Must be called before the worm is shown.</summary>
@@ -61,6 +63,7 @@ public partial class WormView : Node3D
     {
         var cameBack = worm.IsAlive && !Visible;
         Visible = worm.IsAlive;
+        _fire.Emitting = worm.IsBurning;
         if (!worm.IsAlive)
         {
             return;

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="core_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.3, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.28, 0.04, 0.5)
+
+[sub_resource type="SphereMesh" id="core_mesh"]
+material = SubResource("core_material")
+radius = 0.13
+height = 0.26
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="glow_mesh"]
+material = SubResource("glow_material")
+radius = 0.26
+height = 0.52
+radial_segments = 12
+rings = 6
+
+[node name="Flame" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("core_mesh")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("glow_mesh")

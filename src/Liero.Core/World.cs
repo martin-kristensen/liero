@@ -22,6 +22,11 @@ public sealed class World
     /// <summary>How close to a mine a beam must pass to set it off.</summary>
     private const int BeamReachToMines = 3 * Units.PerCell;
 
+    /// <summary>What a worm on fire loses each time the fire hurts.</summary>
+    private const int BurnDamage = 1;
+
+    private static readonly Vector Up = new(0, -1);
+
     /// <summary>In tenths of a degree.</summary>
     private const int FullCircle = 3600;
 
@@ -188,6 +193,7 @@ public sealed class World
         }
 
         MoveProjectiles();
+        BurnWorms();
         MoveCrates();
         DropCrates();
         RespawnWorms();
@@ -210,6 +216,7 @@ public sealed class World
         foreach (var worm in _worms)
         {
             worm.AddTo(ref checksum);
+            checksum.Add(worm.Burn == null ? -1 : _worms.IndexOf(worm.Burn.Attacker));
         }
 
         foreach (var projectile in _projectiles)
@@ -241,7 +248,7 @@ public sealed class World
             var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
             var faster = weapon.SpeedSpread > 0 ? _random.Next(-weapon.SpeedSpread, weapon.SpeedSpread + 1) : 0;
             var speed = weapon.Speed * (100 + faster) / 100;
-            Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, speed));
+            Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, speed), worm.AimAngle + spread);
         }
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
@@ -304,10 +311,10 @@ public sealed class World
     private bool IsInGround(Vector position) =>
         Terrain.IsSolid(Units.ToCell(position.X), Units.ToCell(position.Y));
 
-    private void Launch(Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity)
+    private void Launch(Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity, int heading = 0)
     {
         var fuse = weapon.Fuse + (weapon.FuseSpread > 0 ? _random.Next(0, weapon.FuseSpread + 1) : 0);
-        _projectiles.Add(new Projectile(_nextProjectileId++, owner, weapon, shot, position, velocity, fuse));
+        _projectiles.Add(new Projectile(_nextProjectileId++, owner, weapon, shot, position, velocity, fuse, heading));
     }
 
     private void MoveProjectiles()
@@ -331,6 +338,29 @@ public sealed class World
             else if (projectile.HasFadedAway)
             {
                 _projectiles.RemoveAt(i);
+            }
+        }
+    }
+
+    private void BurnWorms()
+    {
+        foreach (var worm in _worms)
+        {
+            if (worm.Burn is not { } burn)
+            {
+                continue;
+            }
+
+            var hurts = burn.Step();
+            if (burn.TicksLeft == 0)
+            {
+                worm.Burn = null;
+            }
+
+            if (hurts)
+            {
+                Hurt(worm, BurnDamage, burn.Weapon, burn.Shot, burn.Attacker, Up);
+                EndRoundIfWon(burn.Attacker);
             }
         }
     }
@@ -374,6 +404,10 @@ public sealed class World
             }
 
             Hurt(worm, damage, projectile.Weapon, projectile.Shot, projectile.Owner, worm.Center - projectile.Position);
+            if (projectile.Weapon.BurnTime > 0 && worm.IsAlive && projectile.Hit(worm))
+            {
+                worm.Burn = new Burn(projectile.Owner, projectile.Weapon, projectile.Shot);
+            }
         }
 
         HurtCrates(projectile.DamageTo);

@@ -258,6 +258,46 @@ public sealed record Weapon
         Cooldown = 150,
     };
 
+    /// <summary>
+    /// A stream of flames that slow down and burn out, so it only reaches a short way. It sets worms on fire, but
+    /// hardly hurts the ground.
+    /// </summary>
+    public static readonly Weapon Flamethrower = new()
+    {
+        Name = "Flamethrower",
+        FireDelay = 2,
+        Speed = 2600,
+        SpeedSpread = 10,
+        Drag = 6,
+        Gravity = -8,
+        Spread = 60,
+        Fuse = 30,
+        FuseSpread = 10,
+        FadesAway = true,
+        BlastRadius = 0,
+        HitDamage = 2,
+        BurnTime = 90,
+        MagazineSize = 90,
+        Cooldown = 240,
+    };
+
+    /// <summary>
+    /// Slower than a bazooka's rocket, but it turns towards the nearest other worm until it hits something. It turns
+    /// slowly, so a worm can dodge it, and it does not see walls.
+    /// </summary>
+    public static readonly Weapon HomingRocket = new()
+    {
+        Name = "Homing rocket",
+        FireDelay = 1,
+        Speed = 1600,
+        Gravity = 0,
+        TurnSpeed = 25,
+        BlastRadius = 18,
+        BlastDamage = 65,
+        MagazineSize = 1,
+        Cooldown = 240,
+    };
+
     /// <summary>What a worm digs with. Every worm always has it, so it is not in <see cref="All"/>.</summary>
     public static readonly Weapon Shovel = new()
     {
@@ -269,11 +309,26 @@ public sealed record Weapon
         HitDamage = 5,
     };
 
-    /// <summary>Every weapon a worm can carry.</summary>
+    /// <summary>
+    /// Every weapon a worm can carry, sorted by kind. The menu shows them in this order, and so does a worm that
+    /// starts with all of them. Weapons from crates come in the order the worm finds them.
+    /// </summary>
     public static readonly ImmutableArray<Weapon> All =
     [
-        MachineGun, Bazooka, HeavyMachineGun, Shotgun, HeavyShotgun, Grenade, Mine, ClusterLauncher, RailGun, Uzi,
-        SniperRifle, Magnum, DirtGun, RicochetRifle, Zapper, SpikeBalls,
+        // Automatic guns
+        MachineGun, Uzi, HeavyMachineGun, RicochetRifle,
+
+        // Single shots
+        Magnum, SniperRifle, Shotgun, HeavyShotgun,
+
+        // Launchers
+        Bazooka, HomingRocket, ClusterLauncher,
+
+        // Thrown by hand
+        Grenade, Mine, SpikeBalls,
+
+        // Everything else
+        Flamethrower, RailGun, Zapper, DirtGun,
     ];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
@@ -302,6 +357,17 @@ public sealed record Weapon
 
     /// <summary>Up to this many percent faster or slower, so several do not fly side by side.</summary>
     public int SpeedSpread { get; init; }
+
+    /// <summary>Percent of its speed it loses each tick.</summary>
+    public int Drag { get; init; }
+
+    /// <summary>
+    /// How far it turns towards the nearest other worm each tick, in tenths of a degree, or 0 if it does not.
+    /// </summary>
+    public int TurnSpeed { get; init; }
+
+    /// <summary>Ticks a worm burns after the last hit, or 0 if it does not set worms on fire.</summary>
+    public int BurnTime { get; init; }
 
     /// <summary>How many projectiles one shot sends out. Each strays on its own.</summary>
     public int Pellets { get; init; } = 1;

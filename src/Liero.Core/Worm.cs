@@ -84,6 +84,11 @@ public sealed class Worm(
 
     public bool IsAlive => Health > 0;
 
+    public bool IsBurning => Burn != null;
+
+    /// <summary>The fire it is in, if any.</summary>
+    internal Burn? Burn { get; set; }
+
     /// <summary>The rope the worm has thrown, if any.</summary>
     public Rope? Rope { get; private set; }
 
@@ -196,6 +201,7 @@ public sealed class Worm(
         {
             RespawnCountdown = RespawnDelay;
             Rope = null;
+            Burn = null;
         }
     }
 
@@ -268,13 +274,14 @@ public sealed class Worm(
             checksum.Add(level);
         }
 
+        checksum.Add(Burn?.TicksLeft ?? 0);
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
         Rope?.AddTo(ref checksum);
     }
 
     /// <summary>The aim as a full circle angle, which also depends on the way the worm faces.</summary>
-    private int AimAngle => FacesRight ? Aim : 1800 - Aim;
+    internal int AimAngle => FacesRight ? Aim : 1800 - Aim;
 
     /// <summary>A little ahead of the worm, where it aims.</summary>
     private Vector ShovelPosition

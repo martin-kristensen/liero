@@ -28,6 +28,8 @@ public partial class GunView : Node3D
         [Weapon.RicochetRifle] = "RicochetRifle",
         [Weapon.Zapper] = "Zapper",
         [Weapon.SpikeBalls] = "SpikeBalls",
+        [Weapon.Flamethrower] = "Flamethrower",
+        [Weapon.HomingRocket] = "HomingRocket",
     };
 
     /// <summary>These leave the worm's hands, so they are only there when the next one is ready.</summary>

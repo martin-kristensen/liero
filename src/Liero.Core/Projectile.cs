@@ -1,10 +1,13 @@
 namespace Liero.Core;
 
-/// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade, a waiting mine or a spike ball.</summary>
+/// <summary>Something fired by a worm: a bullet, a rocket, a bouncing grenade, a waiting mine, a flame or a spike ball.</summary>
 public sealed class Projectile
 {
     /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
     private const int MinSpeedToHearBounce = 500;
+
+    /// <summary>For small angles, the sideways part divided by the forward part is the angle in radians.</summary>
+    private const int TenthsPerRadian = 573;
 
     private readonly int _fuse;
     private Worm? _hitWorm;
@@ -16,8 +19,11 @@ public sealed class Projectile
     private int _bounces;
     private int _ticksSinceGround;
     private bool _hasLeftOwner;
+    private int _heading;
 
-    internal Projectile(int id, Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity, int fuse)
+    /// <param name="heading">The way it flies in tenths of a degree. Only used by shots that turn.</param>
+    internal Projectile(
+        int id, Worm owner, Weapon weapon, Shot shot, Vector position, Vector velocity, int fuse, int heading)
     {
         Id = id;
         Owner = owner;
@@ -27,6 +33,7 @@ public sealed class Projectile
         LastOpenPosition = position;
         Velocity = velocity;
         _fuse = fuse;
+        _heading = heading;
     }
 
     /// <summary>Lets the drawing code recognise the same projectile from tick to tick.</summary>
@@ -114,7 +121,14 @@ public sealed class Projectile
             return true;
         }
 
-        Velocity = Velocity with { Y = Velocity.Y + Weapon.Gravity };
+        if (Weapon.TurnSpeed > 0)
+        {
+            TurnTowardsNearest(worms);
+        }
+
+        Velocity = new Vector(
+            Velocity.X * (100 - Weapon.Drag) / 100,
+            Velocity.Y * (100 - Weapon.Drag) / 100 + Weapon.Gravity);
         var start = Position;
 
         // Check the whole path in steps of at most one cell, so a fast shot cannot skip a thin wall.
@@ -156,6 +170,33 @@ public sealed class Projectile
         return false;
     }
 
+    /// <summary>Flies straight on when there is no other worm to look for.</summary>
+    private void TurnTowardsNearest(IReadOnlyList<Worm> worms)
+    {
+        var target = worms
+            .Where(worm => worm != Owner && worm.IsAlive)
+            .MinBy(worm => Position.DistanceTo(worm.Center));
+        if (target == null)
+        {
+            return;
+        }
+
+        var ahead = Vector.FromAngle(_heading, 1000);
+        var way = target.Center - Position;
+
+        // How far the target is to the side, and how far ahead. Together they say how much to turn.
+        var side = (long)ahead.Y * way.X - (long)ahead.X * way.Y;
+        var forwards = (long)ahead.X * way.X + (long)ahead.Y * way.Y;
+        var turn = forwards <= 0
+            ? Weapon.TurnSpeed
+            : (int)Math.Min(Weapon.TurnSpeed, Math.Abs(side) * TenthsPerRadian / forwards);
+        _heading += side >= 0 ? turn : -turn;
+        Velocity = Vector.FromAngle(_heading, Weapon.Speed);
+    }
+
+    /// <summary>Whether it hit this worm directly.</summary>
+    internal bool Hit(Worm worm) => worm == _hitWorm;
+
     /// <summary>How much an explosion at the current position hurts this worm.</summary>
     internal int DamageTo(Worm worm) => BlastDamageAt(worm.Center) + (worm == _hitWorm ? Weapon.HitDamage : 0);
 
@@ -176,6 +217,7 @@ public sealed class Projectile
         checksum.Add(_bounces);
         checksum.Add(_ticksSinceGround);
         checksum.Add(_hasLeftOwner ? 1 : 0);
+        checksum.Add(_heading);
     }
 
     private int BlastDamageAt(Vector place)

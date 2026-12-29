@@ -59,6 +59,9 @@ Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones a
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
 the map. Touch one to take the weapon, and keep it until you die.
 
+The flamethrower only reaches a short way, but a worm it hits burns for a moment longer. The homing rocket turns
+towards the other worm until it hits something, and it does not see walls.
+
 The ricochet rifle, the Zapper and the spike balls bounce. After a bounce their shots hurt the worm that fired them
 too, once they have left its body. Spike balls on the ground hurt every worm that steps on them.
 

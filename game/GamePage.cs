@@ -6,7 +6,7 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The menu page about the match: how to win, the size of the map, what players start with, and which crates drop.</summary>
+/// <summary>The menu page about the match: how to win, the size of the map, what players start with, which crates drop, and the mini-map.</summary>
 public partial class GamePage : Control
 {
     public override void _Ready()
@@ -32,6 +32,10 @@ public partial class GamePage : Control
         var mapSizes = GetNode("%MapSize");
         AddChoices(mapSizes, MapSize.All, size => size.Name, size => GameSettings.MapSize = size);
         mapSizes.GetChild<Button>(MapSize.All.IndexOf(GameSettings.MapSize)).ButtonPressed = true;
+
+        var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
+        showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;
+        showMiniMap.Toggled += isOn => GameSettings.ShowMiniMap = isOn;
 
         AddCrateSliders(
             GetNode("%WeaponCrates"),

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Liero.Core;
 
@@ -25,6 +26,13 @@ public partial class CrateArrows : Control
     /// <summary>The arrows stay out from under these.</summary>
     [Export] public Control[] Panels { get; set; } = [];
 
+    public static Color ColorOf(CrateKind kind) => kind switch
+    {
+        CrateKind.Health => HealthColor,
+        CrateKind.PowerUp => PowerUpColor,
+        _ => WeaponColor,
+    };
+
     public void ShowCrates(IReadOnlyList<Crate> crates) => _crates = crates;
 
     // The camera moves all the time, so draw again for every picture.
@@ -40,24 +48,26 @@ public partial class CrateArrows : Control
             var target = Camera.UnprojectPosition(WorldSpace.ToGodot(middle));
             if (!screen.HasPoint(target))
             {
-                DrawArrow(BesidePanels(target.Clamp(edge.Position, edge.End)), target, crate.Kind);
+                DrawArrow(BesidePanels(target.Clamp(edge.Position, edge.End), edge), target, crate.Kind);
             }
         }
     }
 
-    /// <summary>Moves a point that is behind a panel out below it, or towards the middle if that is closer.</summary>
-    private Vector2 BesidePanels(Vector2 point)
+    /// <summary>Moves a point that is behind a panel out below or beside it, whichever is closer.</summary>
+    private Vector2 BesidePanels(Vector2 point, Rect2 edge)
     {
-        foreach (var panel in Panels)
+        foreach (var panel in Panels.Where(panel => panel.Visible))
         {
             var area = panel.GetRect().Grow(Margin - 6);
             if (area.HasPoint(point))
             {
-                var isOnTheLeft = area.GetCenter().X < Size.X / 2;
-                var inner = isOnTheLeft ? area.End.X : area.Position.X;
-                return area.End.Y - point.Y < Mathf.Abs(inner - point.X)
-                    ? point with { Y = area.End.Y }
-                    : point with { X = inner };
+                Vector2[] ways =
+                [
+                    point with { Y = area.End.Y },
+                    point with { X = area.Position.X },
+                    point with { X = area.End.X },
+                ];
+                return ways.Where(edge.HasPoint).MinBy(point.DistanceSquaredTo);
             }
         }
 
@@ -67,12 +77,7 @@ public partial class CrateArrows : Control
     /// <summary>A small picture of the crate, with a tip that points to the real one.</summary>
     private void DrawArrow(Vector2 position, Vector2 target, CrateKind kind)
     {
-        var color = kind switch
-        {
-            CrateKind.Health => HealthColor,
-            CrateKind.PowerUp => PowerUpColor,
-            _ => WeaponColor,
-        };
+        var color = ColorOf(kind);
         var forward = position.DirectionTo(target);
         var side = forward.Orthogonal();
         var tipStart = position + forward * (BadgeSize * 0.75f);

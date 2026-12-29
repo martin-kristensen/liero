@@ -29,7 +29,7 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
 The main screen has three pages with settings. Game settings: how many kills it takes to win, the size of the map, what the players
-start with, and which crates drop. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
+start with, which crates drop, and whether to show the mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
@@ -88,8 +88,9 @@ Each player can have three mines on the map; placing a fourth sets off the oldes
 the shots left (yellow), or how far it has cooled down (grey).
 
 Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its
-level: it lights up purple when you gain one and red when a death costs you one. The panel fades when a worm is behind
-it. The pause menu has a page with all the controls.
+level: it lights up purple when you gain one and red when a death costs you one. The mini-map between
+them shows the whole map, with the worms, the crates and a frame around the part on the screen. The panels and the
+mini-map fade when a worm is behind them. The pause menu has a page with all the controls.
 
 Change the keys in Project > Project Settings > Input Map.
 

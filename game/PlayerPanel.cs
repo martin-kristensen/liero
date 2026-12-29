@@ -8,9 +8,6 @@ namespace Liero.Game;
 /// <summary>Shows how one player is doing, in a corner of the screen.</summary>
 public partial class PlayerPanel : PanelContainer
 {
-    private const float FadedOpacity = 0.3f;
-    private const float FadeSeconds = 0.2f;
-
     private static readonly Color AmmoColor = new(1f, 0.8f, 0.2f);
 
     /// <summary>Grey while the weapon cools down, like the bar above the worm.</summary>
@@ -27,7 +24,6 @@ public partial class PlayerPanel : PanelContainer
     private Label _weapon = null!;
     private ProgressBar _ammoBar = null!;
     private Label _ammo = null!;
-    private bool _isInTheWay;
 
     public override void _Ready()
     {
@@ -43,12 +39,6 @@ public partial class PlayerPanel : PanelContainer
         {
             GetNode("%PowerUps").AddChild(badge);
         }
-    }
-
-    public override void _Process(double delta)
-    {
-        var opacity = _isInTheWay ? FadedOpacity : 1;
-        Modulate = Modulate with { A = Mathf.MoveToward(Modulate.A, opacity, (float)delta / FadeSeconds) };
     }
 
     public void SetPlayer(PlayerSettings player)
@@ -77,14 +67,6 @@ public partial class PlayerPanel : PanelContainer
         {
             badge.ShowLevel(worm.LevelOf(powerUp));
         }
-    }
-
-    /// <summary>The panel becomes see-through when a worm is behind it.</summary>
-    /// <param name="worms">Where the worms are on the screen.</param>
-    public void MakeWayFor(IEnumerable<Vector2> worms)
-    {
-        var area = GetRect().Grow(20);
-        _isInTheWay = worms.Any(area.HasPoint);
     }
 
     private void ShowWeapon(CarriedWeapon? held, IReadOnlyDictionary<Weapon, Texture2D> pictures)

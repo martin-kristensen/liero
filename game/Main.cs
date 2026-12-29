@@ -24,6 +24,8 @@ public partial class Main : Node3D
     private Effects _effects = null!;
     private GameCamera _camera = null!;
     private CrateArrows _crateArrows = null!;
+    private MiniMap _miniMap = null!;
+    private PanelFader _panelFader = null!;
     private Sounds _sounds = null!;
 
     private static PlayerSettings[] Players => GameSettings.Players;
@@ -44,6 +46,9 @@ public partial class Main : Node3D
         _sounds = GetNode<Sounds>("Sounds");
         _camera = GetNode<GameCamera>("Camera3D");
         _crateArrows = GetNode<CrateArrows>("Hud/CrateArrows");
+        _miniMap = GetNode<MiniMap>("Hud/MiniMap");
+        _miniMap.Visible = GameSettings.ShowMiniMap;
+        _panelFader = GetNode<PanelFader>("Hud/PanelFader");
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
             this,
@@ -162,6 +167,10 @@ public partial class Main : Node3D
         _projectiles.Show(_world.Projectiles);
         _crates.Show(_world.Crates);
         _crateArrows.ShowCrates(_world.Crates);
+        if (_miniMap.Visible)
+        {
+            _miniMap.ShowWorld(_world);
+        }
 
         for (var player = 0; player < Players.Length; player++)
         {
@@ -174,7 +183,7 @@ public partial class Main : Node3D
             .Where(wormView => wormView.Visible)
             .Select(wormView => _camera.UnprojectPosition(wormView.Position))
             .ToList();
-        _panels.ForEach(panel => panel.MakeWayFor(onScreen));
+        _panelFader.MakeWayFor(onScreen);
 
         ShowWinner();
     }

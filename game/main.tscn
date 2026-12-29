@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
 [ext_resource type="Script" path="res://BackWall.cs" id="12"]
 [ext_resource type="PackedScene" path="res://player_panel.tscn" id="player_panel"]
+[ext_resource type="Script" path="res://MiniMap.cs" id="mini_map"]
+[ext_resource type="Script" path="res://PanelFader.cs" id="panel_fader"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -73,7 +75,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("15")
 Camera = NodePath("../../Camera3D")
-Panels = [NodePath("../Panel1"), NodePath("../Panel2")]
+Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../MiniMap")]
 
 [node name="Panel1" parent="Hud" instance=ExtResource("player_panel")]
 offset_left = 12.0
@@ -87,6 +89,21 @@ offset_left = -302.0
 offset_top = 12.0
 offset_right = -12.0
 grow_horizontal = 0
+
+[node name="MiniMap" type="Control" parent="Hud" node_paths=PackedStringArray("Camera")]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 14.0
+offset_right = 120.0
+offset_bottom = 164.0
+mouse_filter = 2
+script = ExtResource("mini_map")
+Camera = NodePath("../../Camera3D")
+
+[node name="PanelFader" type="Node" parent="Hud" node_paths=PackedStringArray("Panels")]
+script = ExtResource("panel_fader")
+Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../MiniMap")]
 
 [node name="WinMessage" type="Label" parent="Hud"]
 visible = false

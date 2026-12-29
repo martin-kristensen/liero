@@ -64,11 +64,16 @@ custom_minimum_size = Vector2(0, 6)
 
 [node name="MapLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
-text = "Map size"
+text = "Map"
 
 [node name="MapSize" type="HBoxContainer" parent="Center/Rows/Cards/MatchCard/Rows"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
+
+[node name="ShowMiniMap" type="CheckBox" parent="Center/Rows/Cards/MatchCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Show the mini-map"
 
 [node name="Space" type="Control" parent="Center/Rows/Cards/MatchCard/Rows"]
 custom_minimum_size = Vector2(0, 6)

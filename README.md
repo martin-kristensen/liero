@@ -1,6 +1,9 @@
-# Liero 2.5D (working title)
+# Mayhem Below
 
 A real-time worm shooter with destructible terrain. Played in 2D, drawn in 3D.
+
+The game used to be called Liero 2.5D. The code still uses that name, and so does the folder with saved settings and
+maps (`custom_user_dir_name` in `game/project.godot`), so nobody loses theirs.
 
 ## Run it
 
@@ -119,8 +122,8 @@ Run the tests with `dotnet test tests/Liero.Core.Tests`.
 
 ## Share it
 
-`pwsh tools/package.ps1` makes `build/Liero-windows.zip`. It runs on any 64-bit Windows computer, without Godot or
-.NET: unpack it and start `Liero.exe`. The first time, Windows may warn that it does not know the game; choose More
+`pwsh tools/package.ps1` makes `build/MayhemBelow-windows.zip`. It runs on any 64-bit Windows computer, without Godot or
+.NET: unpack it and start `MayhemBelow.exe`. The first time, Windows may warn that it does not know the game; choose More
 info > Run anyway. To make the zip you need Godot's export templates (Editor > Manage Export Templates in Godot).
 
 ## How it fits together

@@ -9,6 +9,13 @@ public partial class MiniMap : Control
 {
     private const float WormRadius = 4;
     private const float CrateSize = 6;
+    private const float FrameWidth = 2;
+
+    /// <summary>
+    /// The game can be seen through the ground, but the worms and crates stay clear. <see cref="PanelFader"/> makes
+    /// all of it fainter still while a worm is behind it.
+    /// </summary>
+    private const float GroundOpacity = 0.5f;
 
     private static readonly Color Outline = new(0.06f, 0.05f, 0.06f);
     private static readonly Color ScreenColor = new(1, 1, 1, 0.55f);
@@ -30,8 +37,8 @@ public partial class MiniMap : Control
     public override void _Draw()
     {
         var area = new Rect2(Vector2.Zero, Size);
-        DrawRect(area.Grow(2), Outline);
-        DrawTextureRect(_ground.Texture, area, tile: false);
+        DrawRect(area.Grow(FrameWidth / 2), Outline with { A = GroundOpacity }, filled: false, FrameWidth);
+        DrawTextureRect(_ground.Texture, area, tile: false, Colors.White with { A = GroundOpacity });
         DrawRect(ScreenArea().Intersection(area), ScreenColor, filled: false);
 
         foreach (var crate in _world.Crates)

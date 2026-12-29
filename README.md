@@ -105,8 +105,9 @@ the shots left (yellow), or how far it has cooled down (grey).
 
 Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its
 level: it lights up purple when you gain one and red when a death costs you one. The mini-map between
-them shows the whole map, with the worms, the crates and a frame around the part on the screen. The panels and the
-mini-map fade when a worm is behind them. The pause menu has a page with all the controls.
+them shows the whole map, with the worms, the crates and a frame around the part on the screen. You can see the game
+through it. The panels and the mini-map fade when a worm is behind them. The pause menu has a page with all the
+controls.
 
 Change the keys under Key settings on the main screen. The standard keys, and the gamepad buttons, are set in
 Project > Project Settings > Input Map.

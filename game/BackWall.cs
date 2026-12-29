@@ -19,7 +19,7 @@ public partial class BackWall : MeshInstance3D
 
     public override void _Ready()
     {
-        var size = GameSettings.MapSize;
+        var size = GameSettings.Map.Size;
         var mesh = new MeshBuilder();
         for (var y = 0; y < size.Height / 2; y++)
         {

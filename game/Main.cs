@@ -95,7 +95,7 @@ public partial class Main : Node3D
             GameSettings.WeaponCrates,
             GameSettings.HealthCrates,
             GameSettings.PowerUpCrates,
-            GameSettings.MapSize);
+            GameSettings.Map);
 
         _projectiles.Clear();
         _crates.Clear();

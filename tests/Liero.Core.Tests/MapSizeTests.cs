@@ -8,7 +8,7 @@ public class MapSizeTests
     [InlineData("Large", 800, 500)]
     public void The_map_has_the_chosen_size_with_rock_all_around(string choice, int width, int height)
     {
-        var terrain = new World(seed: 1, playerCount: 2, mapSize: Find(choice)).Terrain;
+        var terrain = new World(seed: 1, playerCount: 2, map: MapSettings.Default with { Size = Find(choice) }).Terrain;
 
         Assert.Equal((width, height), (terrain.Width, terrain.Height));
         Assert.All(Enumerable.Range(0, width), x => Assert.True(terrain[x, 0] == Cell.Rock && terrain[x, height - 1] == Cell.Rock));
@@ -28,8 +28,8 @@ public class MapSizeTests
     [InlineData("Large")]
     public void The_same_seed_and_inputs_give_the_same_game(string choice)
     {
-        var first = new World(seed: 9, playerCount: 2, mapSize: Find(choice));
-        var second = new World(seed: 9, playerCount: 2, mapSize: Find(choice));
+        var first = new World(seed: 9, playerCount: 2, map: MapSettings.Default with { Size = Find(choice) });
+        var second = new World(seed: 9, playerCount: 2, map: MapSettings.Default with { Size = Find(choice) });
 
         for (var tick = 0; tick < 600; tick++)
         {
@@ -47,7 +47,7 @@ public class MapSizeTests
     private static double OpenShare(MapSize size) =>
         Enumerable.Range(1, 20).Average(seed =>
         {
-            var terrain = MapGenerator.Create((uint)seed, size);
+            var terrain = MapGenerator.Create((uint)seed, MapSettings.Default with { Size = size });
             var open = 0;
             for (var y = 0; y < terrain.Height; y++)
             {

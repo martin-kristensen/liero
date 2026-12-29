@@ -30,8 +30,9 @@ while letting go to add a jump. Hold the climb button and press up or down to cl
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins, then R (or Start) begins a new round on a new map. Esc (or Back) pauses the game.
 
-The main screen has four pages with settings. Game settings: how many kills it takes to win, the size of the map, what the players
-start with, which crates drop, and whether to show the mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. Key settings: the
+The main screen has five pages with settings. Game settings: how many kills it takes to win, what the players start
+with, and which crates drop. Map settings: the size of the map, how much dirt and rock it has, and whether to show the
+mini-map. Player settings: names, colors and voices. Weapon settings: which weapons are in the game. Key settings: the
 keys for both players. The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
@@ -141,7 +142,8 @@ no limit to how far it zooms out, so it works for maps of any size.
 
 ## The terrain
 
-The map sizes are in `src/Liero.Core/MapSize.cs`. Bigger maps get more caves and rocks, so they are as open as small ones.
+The map sizes are in `src/Liero.Core/MapSize.cs`, and the limits for dirt and rock in `MapSettings.cs`. Maps are made in
+`MapGenerator.cs`.
 `game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
 from the start. `game/TerrainView.cs` draws the cells, and `game/BackWall.cs` draws the cave wall behind them.
 

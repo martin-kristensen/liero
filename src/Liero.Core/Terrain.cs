@@ -121,6 +121,48 @@ public sealed class Terrain
         }
     }
 
+    /// <summary>Does the same for the whole map. Much faster than doing it circle by circle.</summary>
+    internal void RemoveLoosePieces()
+    {
+        var seen = new bool[_cells.Length];
+        var piece = new List<int>();
+        for (var start = 0; start < _cells.Length; start++)
+        {
+            if (_cells[start] != Cell.Dirt || seen[start])
+            {
+                continue;
+            }
+
+            piece.Clear();
+            var isAttached = false;
+            Visit(start % Width, start / Width);
+            for (var i = 0; i < piece.Count; i++)
+            {
+                var (x, y) = (piece[i] % Width, piece[i] / Width);
+                Visit(x - 1, y);
+                Visit(x + 1, y);
+                Visit(x, y - 1);
+                Visit(x, y + 1);
+            }
+
+            if (!isAttached && piece.Count < MinLoosePiece)
+            {
+                piece.ForEach(cell => this[cell % Width, cell / Width] = Cell.Air);
+            }
+
+            void Visit(int x, int y)
+            {
+                var ground = this[x, y];
+                isAttached |= ground == Cell.Rock;
+                if (ground == Cell.Dirt && !seen[y * Width + x])
+                {
+                    seen[y * Width + x] = true;
+                    piece.Add(y * Width + x);
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Fills the air in a circle with dirt, except where something is in the way. Returns the number of cells filled.
     /// </summary>
@@ -146,6 +188,22 @@ public sealed class Terrain
         {
             this[x, y] = value;
         }
+    }
+
+    /// <summary>Changes one kind of cell in a circle to another. Returns the number of cells changed.</summary>
+    internal int Replace(int centerX, int centerY, int radius, Cell from, Cell to)
+    {
+        var changed = 0;
+        foreach (var (x, y) in Circle(centerX, centerY, radius))
+        {
+            if (Contains(x, y) && this[x, y] == from)
+            {
+                this[x, y] = to;
+                changed++;
+            }
+        }
+
+        return changed;
     }
 
     internal ReadOnlySpan<Cell> Cells => _cells;

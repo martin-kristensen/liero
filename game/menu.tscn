@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://TitlePicture.cs" id="5"]
 [ext_resource type="PackedScene" path="res://game_page.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://key_page.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://map_page.tscn" id="8"]
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 
 [node name="Menu" type="Control"]
@@ -62,6 +63,13 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "Game settings"
 
+[node name="MapSettings" type="Button" parent="MainPage/Center/Rows/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 48)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Map settings"
+
 [node name="PlayerSettings" type="Button" parent="MainPage/Center/Rows/Settings"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
@@ -83,10 +91,10 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "Key settings"
 
-[node name="Quit" type="Button" parent="MainPage/Center/Rows"]
+[node name="Quit" type="Button" parent="MainPage/Center/Rows/Settings"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "Quit"
 
@@ -102,6 +110,10 @@ theme_override_font_sizes/font_size = 34
 text = "Start Game"
 
 [node name="GamePage" parent="." instance=ExtResource("6")]
+visible = false
+layout_mode = 1
+
+[node name="MapPage" parent="." instance=ExtResource("8")]
 visible = false
 layout_mode = 1
 

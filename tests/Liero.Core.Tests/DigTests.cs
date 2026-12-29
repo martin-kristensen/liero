@@ -108,7 +108,7 @@ public class DigTests
     /// <summary>One worm in its small cave, with ground everywhere around it.</summary>
     private static World CreateWorld(Cell ground, params ImmutableArray<Weapon> weapons)
     {
-        var world = new World(new Terrain(700, 500, ground), playerCount: 1, startingWeapons: weapons);
+        var world = new World(new Terrain(700, 500, ground), playerCount: 1, startingWeapons: weapons, crateWeapons: []);
         Run(world, PlayerInput.None, 60);
         return world;
     }

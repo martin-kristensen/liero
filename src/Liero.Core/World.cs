@@ -17,7 +17,7 @@ public sealed class World
     private const int SpawnMargin = 20;
     private const int SpawnCandidates = 10;
 
-    private const int CratePlacesToTry = 50;
+    private const int CratePlacesToTry = 1000;
 
     /// <summary>How close to a mine a beam must pass to set it off.</summary>
     private const int BeamReachToMines = 3 * Units.PerCell;
@@ -49,9 +49,9 @@ public sealed class World
         CrateDrops? weaponCrates = null,
         CrateDrops? healthCrates = null,
         CrateDrops? powerUpCrates = null,
-        MapSize? mapSize = null)
+        MapSettings? map = null)
         : this(
-            MapGenerator.Create(seed, mapSize ?? MapSize.Small),
+            MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
             seed,
             killsToWin,

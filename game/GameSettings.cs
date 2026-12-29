@@ -41,7 +41,7 @@ public static class GameSettings
 
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
-    public static MapSize MapSize { get; set; } = MapSize.Small;
+    public static MapSettings Map { get; set; } = MapSettings.Default;
 
     public static bool ShowMiniMap { get; set; } = true;
 
@@ -80,7 +80,9 @@ public static class GameSettings
     {
         var file = new ConfigFile();
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
-        file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(MapSize));
+        file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(Map.Size));
+        file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
+        file.SetValue(GameSection, "map_rock", Map.RockPercent);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
         file.SetValue(GameSection, "start_with", (int)StartWith);
         SaveCrates(file, "weapon_crates", WeaponCrates);
@@ -117,7 +119,13 @@ public static class GameSettings
         }
 
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
-        MapSize = MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(MapSize), MapSize.All.Length)];
+        Map = new MapSettings(
+            MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(Map.Size), MapSize.All.Length)],
+            Math.Clamp(
+                file.GetValue(GameSection, "map_dirt", Map.DirtPercent).AsInt32(),
+                MapSettings.LeastDirt,
+                MapSettings.MostDirt),
+            Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock));
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
         WeaponCrates = LoadCrates(file, "weapon_crates", WeaponCrates, FewestWeaponCrates, MostWeaponCrates);

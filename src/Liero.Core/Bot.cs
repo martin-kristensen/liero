@@ -76,7 +76,9 @@ public sealed class Bot
         {
             _seen.Clear();
             _shot = null;
-            return FindGoal(worm, null) is { } crate ? _legs.GoTo(worm, crate, _previous) : _legs.Stop(worm, _previous);
+            _values.Clear();
+            var tool = ChooseWeapon(worm);
+            return tool | (FindGoal(worm, null) is { } crate ? _legs.GoTo(worm, crate, _previous) : _legs.Stop(worm, _previous));
         }
 
         Watch(worm, enemy);
@@ -207,7 +209,12 @@ public sealed class Bot
             _wanted = null;
         }
 
-        if (_ticksToSwitch <= 0 && worm.HeldWeapon is { } held)
+        if (_shot == null && _legs.WantedWeapon is { } digger)
+        {
+            // There is nobody to shoot at, but there is dirt in the way.
+            _wanted = digger;
+        }
+        else if (_ticksToSwitch <= 0 && worm.HeldWeapon is { } held)
         {
             _ticksToSwitch = _level.Patience;
             var best = worm.Weapons.MaxBy(carried => _values.GetValueOrDefault(carried.Weapon))!.Weapon;
@@ -270,7 +277,7 @@ public sealed class Bot
 
     /// <summary>Loads a weapon that is almost empty while there is nobody to shoot at.</summary>
     private PlayerInput Prepare(Worm worm) =>
-        _level.ReloadsAhead && worm.HeldWeapon is { CooldownLeft: 0 } held && held.Ammo * 3 < held.Weapon.MagazineSize
+        _level.ReloadsAhead && _legs.WantedWeapon == null && worm.HeldWeapon is { CooldownLeft: 0 } held && held.Ammo * 3 < held.Weapon.MagazineSize
             ? BotLegs.Press(PlayerInput.Reload, _previous)
             : PlayerInput.None;
 

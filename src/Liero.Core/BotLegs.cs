@@ -1,6 +1,6 @@
 namespace Liero.Core;
 
-/// <summary>Gets a bot from one place to another: it runs, jumps, digs and climbs a rope.</summary>
+/// <summary>Gets a bot from one place to another: it runs, jumps, digs, shoots its way up and climbs a rope.</summary>
 internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 {
     /// <summary>Ticks between looking for a new way.</summary>
@@ -20,12 +20,20 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 
     private const int DigTolerance = 150;
     private const int RopeTolerance = 30;
+    private const int ShootTolerance = 20;
 
     /// <summary>It gives up a rope when it has not come any higher for this long.</summary>
     private const int MaxRopeWait = 40;
 
     /// <summary>A worm needs this much room above it to jump.</summary>
     private const int HeadRoom = 6 * Units.PerCell;
+
+    /// <summary>It shoots a shaft when the highest place on its way is at most this far to the side.</summary>
+    private const int ShaftWidth = 25 * Units.PerCell;
+
+    /// <summary>It gives up a shaft after this long, and tries in another way for a while.</summary>
+    private const int MaxShaftTicks = 420;
+    private const int ShaftPause = 300;
 
     /// <summary>The hook stops being useful this close to it.</summary>
     private const int NearHook = 11 * Units.PerCell;
@@ -45,10 +53,16 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
     private int? _ropeAngle;
     private int _ropeWait;
     private int _ropeTop;
+    private int? _shaftTop;
+    private int _shaftTicks;
+
+    /// <summary>The weapon it would like to have in its hands to shoot dirt with, or null when it does not need one.</summary>
+    public Weapon? WantedWeapon { get; private set; }
 
     /// <summary>The buttons for the next tick on the way to the goal.</summary>
     public PlayerInput GoTo(Worm worm, Vector goal, PlayerInput previous)
     {
+        WantedWeapon = null;
         if (--_ticksToLook <= 0)
         {
             _ticksToLook = LookDelay;
@@ -73,6 +87,11 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
             return UseRope(worm, next, way.Count == 0 ? goal.Y : way.Min(place => place.Y), previous);
         }
 
+        if (ShootShaft(worm, way, goal) is { } shoot)
+        {
+            return shoot;
+        }
+
         var input = RunTowards(worm, next);
         var needsDigging = way.Take(StepsAhead + 1).Any(_map.NeedsDigging);
         if (needsDigging)
@@ -86,9 +105,7 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
             var top = way.Min(place => place.Y);
             if (worm.Center.Y - top > HighestJump && FindHook(worm, top) is { } angle)
             {
-                _ropeAngle = angle;
-                _ropeWait = 0;
-                _ropeTop = int.MaxValue;
+                StartRope(angle);
                 return PlayerInput.None;
             }
         }
@@ -107,6 +124,8 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
         _ticksAtPlace = 0;
         _breakFreeTicks = 0;
         _ropeAngle = null;
+        _shaftTop = null;
+        WantedWeapon = null;
         return worm.Rope == null ? PlayerInput.None : Press(PlayerInput.Jump, previous);
     }
 
@@ -132,6 +151,68 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
         return AimAt(worm, aim, tolerance: 15) | (isAimed ? PlayerInput.Dig : PlayerInput.None);
     }
 
+    /// <summary>
+    /// Stands still and shoots straight up until there is room for the rope and the worm. Returns null when there is
+    /// nothing to shoot, or no good weapon for it.
+    /// </summary>
+    private PlayerInput? ShootShaft(Worm worm, List<Vector> way, Vector goal)
+    {
+        _shaftTicks--;
+        if (!worm.IsOnGround(terrain) || way.Count == 0 || (_shaftTop == null && _shaftTicks > 0))
+        {
+            return null;
+        }
+
+        if (_shaftTop == null)
+        {
+            var highest = way.MinBy(place => place.Y);
+            if (Math.Abs(highest.X - worm.Center.X) > ShaftWidth)
+            {
+                return null;
+            }
+
+            _shaftTop = highest.Y;
+            _shaftTicks = MaxShaftTicks;
+        }
+
+        var ceiling = BotDigging.FindCeiling(terrain, worm, _shaftTop.Value);
+        if (ceiling is not { } dirt || _shaftTicks <= 0)
+        {
+            var hasTried = _shaftTicks < MaxShaftTicks;
+            if (ceiling == null && hasTried)
+            {
+                StartRope(900);
+            }
+
+            _shaftTicks = hasTried ? ShaftPause : 0;
+            _shaftTop = null;
+            return _ropeAngle == null ? null : PlayerInput.None;
+        }
+
+        if (worm.HeldWeapon is not { } held || !BotDigging.IsGoodFor(held.Weapon, worm, dirt, goal))
+        {
+            WantedWeapon = BotDigging.BestWeapon(worm, dirt, goal);
+            if (WantedWeapon != null)
+            {
+                // Aims while it switches.
+                return AimAt(worm, 900);
+            }
+
+            _shaftTop = null;
+            _shaftTicks = 0;
+            return null;
+        }
+
+        _ticksAtPlace = 0;
+        WantedWeapon = held.Weapon;
+        var up = dirt - worm.Center;
+        var aim = up.Steepness();
+        var turn = up.X == 0 || up.X > 0 == worm.FacesRight ? PlayerInput.None
+            : up.X > 0 ? PlayerInput.Right : PlayerInput.Left;
+        return turn | AimAt(worm, aim, tolerance: 7)
+            | (Math.Abs(worm.Aim - aim) < ShootTolerance ? PlayerInput.Fire : PlayerInput.None);
+    }
+
     private bool IsStuck(Worm worm)
     {
         if (worm.Position.DistanceTo(_lastPlace) > StuckDistance)
@@ -150,6 +231,13 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
         _breakFreeInput = PlayerInput.Dig
             | (random.Next(0, 2) == 0 ? PlayerInput.Left : PlayerInput.Right)
             | (random.Next(0, 3) == 0 ? PlayerInput.AimDown : PlayerInput.AimUp);
+    }
+
+    private void StartRope(int angle)
+    {
+        _ropeAngle = angle;
+        _ropeWait = 0;
+        _ropeTop = int.MaxValue;
     }
 
     /// <summary>Throws a rope at the angle it has chosen, climbs it, and jumps off at the top.</summary>
@@ -183,7 +271,11 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
                 return LetGo(worm, previous) | PlayerInput.AimUp | RunTowards(worm, next);
             }
 
-            return PlayerInput.Climb | PlayerInput.AimUp | RunTowards(worm, next);
+            // A narrow shaft can need some help, but not where the hook holds on.
+            var isTight = rope.Position.DistanceTo(worm.Center) > 2 * NearHook
+                && _map.NeedsDigging(worm.Center with { Y = worm.Center.Y - HeadRoom });
+            return PlayerInput.Climb | PlayerInput.AimUp | RunTowards(worm, next)
+                | (isTight ? PlayerInput.Dig : PlayerInput.None);
         }
 
         if (_ropeAngle is not { } angle)

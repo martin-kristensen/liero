@@ -74,6 +74,57 @@ public class BotTests
     }
 
     [Theory]
+    [InlineData("Light machine gun")]
+    [InlineData("Shotgun")]
+    [InlineData("Magnum first")]
+    public void A_bot_shoots_its_way_up_to_a_medkit(string weapons)
+    {
+        Weapon[] carried = weapons switch
+        {
+            "Shotgun" => [Weapon.Shotgun],
+            "Magnum first" => [Weapon.Magnum, Weapon.Mine, Weapon.HeavyMachineGun],
+            _ => [Weapon.MachineGun],
+        };
+        var world = CreateCaves(carried);
+        var worm = world.Worms[0];
+        worm.TakeDamage(60);
+        world.AddCrate(CrateKind.Health, null, new Vector(60 * Units.PerCell, 48 * Units.PerCell));
+        var bot = new Bot(world, player: 0, BotLevel.Normal, seed: 1);
+
+        for (var tick = 0; tick < 10 * World.TicksPerSecond && world.Crates.Count > 0; tick++)
+        {
+            world.Step(bot.Think(), PlayerInput.None);
+        }
+
+        Assert.Empty(world.Crates);
+        Assert.True(worm.Stats.Shots > 0);
+    }
+
+    [Fact]
+    public void Only_good_diggers_are_used_for_digging()
+    {
+        var worm = CreateCaves().Worms[0];
+        var ceiling = worm.Center with { Y = worm.Center.Y - 20 * Units.PerCell };
+        var goal = worm.Center with { Y = worm.Center.Y - 70 * Units.PerCell };
+
+        var good = Weapon.All.Where(weapon => BotDigging.IsGoodFor(weapon, worm, ceiling, goal));
+
+        // The bazooka would hurt the worm this close to the ceiling.
+        Assert.Equal([Weapon.MachineGun, Weapon.Uzi, Weapon.HeavyMachineGun, Weapon.Shotgun, Weapon.HeavyShotgun], good);
+    }
+
+    [Fact]
+    public void A_bazooka_digs_from_a_safe_distance()
+    {
+        var worm = CreateCaves().Worms[0];
+        var ceiling = worm.Center with { Y = worm.Center.Y - 40 * Units.PerCell };
+        var goal = worm.Center with { Y = worm.Center.Y - 90 * Units.PerCell };
+
+        Assert.True(BotDigging.IsGoodFor(Weapon.Bazooka, worm, ceiling, goal));
+        Assert.False(BotDigging.IsGoodFor(Weapon.Bazooka, worm, ceiling, ceiling));
+    }
+
+    [Theory]
     [InlineData(100, 0, 0)]
     [InlineData(-100, 0, 0)]
     [InlineData(100, -100, 450)]
@@ -83,6 +134,40 @@ public class BotTests
     public void Steepness_is_the_way_a_worm_must_aim(int x, int y, int expected)
     {
         Assert.InRange(new Vector(x, y).Steepness(), expected - 5, expected + 5);
+    }
+
+    /// <summary>
+    /// Two caves in the dirt, one right above the other. The first worm is in the lower one, and the second one is far
+    /// away behind rock.
+    /// </summary>
+    private static World CreateCaves(params Weapon[] weapons)
+    {
+        var terrain = TestMaps.RockFloor(width: 300, height: 130, floorY: 0, Cell.Dirt);
+        Fill(100, 0, 200, 130, Cell.Rock);
+        Fill(240, 40, 30, 30, Cell.Air);
+        Fill(40, 30, 40, 22, Cell.Air);
+        Fill(40, 85, 40, 22, Cell.Air);
+        var world = new World(
+            terrain,
+            playerCount: 2,
+            startingWeapons: [.. weapons],
+            weaponCrates: new CrateDrops(Max: 0, Seconds: 20),
+            healthCrates: new CrateDrops(Max: 0, Seconds: 20),
+            powerUpCrates: new CrateDrops(Max: 0, Seconds: 20));
+        world.Worms[0].Respawn(new Vector(62 * Units.PerCell, 107 * Units.PerCell));
+        world.Worms[1].Respawn(new Vector(255 * Units.PerCell, 70 * Units.PerCell));
+        return world;
+
+        void Fill(int left, int top, int width, int height, Cell cell)
+        {
+            for (var y = top; y < top + height; y++)
+            {
+                for (var x = left; x < left + width; x++)
+                {
+                    terrain[x, y] = cell;
+                }
+            }
+        }
     }
 
     private static World Fight(

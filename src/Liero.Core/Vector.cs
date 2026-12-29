@@ -10,6 +10,9 @@ public readonly record struct Vector(int X, int Y)
     public static Vector FromAngle(int angle, int length) =>
         new((int)((long)Sin(angle + 900) * length / 1000), (int)(-(long)Sin(angle) * length / 1000));
 
+    /// <summary>The way from the second position to the first.</summary>
+    public static Vector operator -(Vector to, Vector from) => new(to.X - from.X, to.Y - from.Y);
+
     public int DistanceTo(Vector other)
     {
         long dx = X - other.X;

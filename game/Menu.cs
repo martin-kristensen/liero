@@ -6,6 +6,10 @@ namespace Liero.Game;
 public partial class Menu : Control
 {
     private Control _mainPage = null!;
+
+    /// <summary>Darkens the cave behind a page with settings, so the page is easy to read.</summary>
+    private Control _shade = null!;
+
     private KeyPage _keyPage = null!;
     private Control? _openPage;
     private Button? _openedWith;
@@ -13,6 +17,7 @@ public partial class Menu : Control
     public override void _Ready()
     {
         _mainPage = GetNode<Control>("MainPage");
+        _shade = GetNode<Control>("%Shade");
         AddPage("GamePage", "%GameSettings");
         AddPage("MapPage", "%MapSettings");
         AddPage("PlayerPage", "%PlayerSettings");
@@ -60,6 +65,7 @@ public partial class Menu : Control
         _openPage = page;
         _openedWith = openedWith;
         _mainPage.Hide();
+        _shade.Show();
         page.Show();
         BackButtonOf(page).GrabFocus();
     }
@@ -75,7 +81,8 @@ public partial class Menu : Control
         _openPage.Hide();
         _openPage = null;
         _mainPage.Show();
-        GetNode<TitlePicture>("%TitlePicture").ShowColors();
+        _shade.Hide();
+        GetNode<MenuCave>("MenuCave").ShowColors();
         _openedWith?.GrabFocus();
     }
 

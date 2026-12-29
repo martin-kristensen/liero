@@ -65,6 +65,9 @@ public class GameEventTests
         Assert.Single(events, e => e.Kind == GameEventKind.RoundWon);
         Assert.InRange(events.Where(e => e.Kind == GameEventKind.WormHurt).Sum(e => e.Amount), Worm.StartHealth, Worm.StartHealth + 5);
         Assert.Empty(world.Events);
+
+        // The first worm shoots to the right, and the splatter of the second flies the same way.
+        Assert.True(events.Single(e => e.Kind == GameEventKind.WormDied).HitDirection.X > 0);
     }
 
     private static void Step(World world, PlayerInput input, List<GameEvent> events, int ticks = 1)

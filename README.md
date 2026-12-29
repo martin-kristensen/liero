@@ -122,7 +122,8 @@ Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.
 ## Sounds and effects
 
 The rules report what happened each tick in `World.Events`. `game/Sounds.cs` and `game/Effects.cs` turn that
-into sound, flying dirt, flashes and shake. Change volumes in `sounds.tscn`, and the screen shake on the
+into sound, flying dirt, flashes and shake. `game/Splatter.cs` colors the ground where a worm was hit, until that
+ground is destroyed or the round is over. Change volumes in `sounds.tscn`, and the screen shake on the
 Effects node in `main.tscn`. The sound files are made by `tools/make_sounds.py`,
 except the recordings listed in `game/sounds/CREDITS.md`.
 
@@ -147,6 +148,7 @@ The map sizes are in `src/Liero.Core/MapSize.cs`, and the limits for dirt and ro
 `MapGenerator.cs`.
 `game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
 from the start. `game/TerrainView.cs` draws the cells, and `game/BackWall.cs` draws the cave wall behind them.
+The menu uses both too: `game/MenuCave.cs` builds the cave behind it.
 
 ## Rules that keep online play possible
 

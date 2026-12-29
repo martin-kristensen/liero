@@ -45,6 +45,18 @@ public partial class TerrainView : Node3D
         }
     }
 
+    /// <summary>Colors a cell of ground until it is destroyed. It shows the next time the terrain is shown.</summary>
+    public void Stain(int x, int y, Color color)
+    {
+        if (_terrain == null || !_terrain.IsSolid(x, y) || x < 0 || y < 0 || x >= _terrain.Width || y >= _terrain.Height)
+        {
+            return;
+        }
+
+        _colors.Stain(x, y, color);
+        _drawnRevisions[x / Terrain.ChunkSize, y / Terrain.ChunkSize] = -1;
+    }
+
     /// <summary>Starts over with empty chunks, for the first map or a new one.</summary>
     private void CreateChunks(Terrain terrain)
     {
@@ -80,6 +92,11 @@ public partial class TerrainView : Node3D
                 if (terrain.IsSolid(x, y))
                 {
                     AddCell(mesh, terrain, x, y);
+                }
+                else
+                {
+                    // So new dirt from a dirt gun is clean.
+                    _colors.RemoveStain(x, y);
                 }
             }
         }

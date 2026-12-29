@@ -16,7 +16,6 @@ public partial class Effects : Node3D
     private const float GunLength = 0.9f;
 
     private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
-    private static readonly Color BloodColor = new(0.8f, 0.08f, 0.08f);
     private static readonly Color HealColor = new(0.35f, 0.95f, 0.4f);
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
@@ -33,7 +32,8 @@ public partial class Effects : Node3D
     /// <summary>How far the screen moves in a big blast, as a part of its height. Set to 0 to turn it off.</summary>
     [Export] public float ShakeSize { get; set; } = 0.014f;
 
-    public void Show(GameEvent gameEvent)
+    /// <param name="blood">The color of the worm it happened to.</param>
+    public void Show(GameEvent gameEvent, Color blood)
     {
         switch (gameEvent.Kind)
         {
@@ -60,7 +60,7 @@ public partial class Effects : Node3D
                 break;
 
             case GameEventKind.WormHurt:
-                AddDebris(gameEvent.Position, BloodColor, 2 + gameEvent.Amount / 3);
+                AddDebris(gameEvent.Position, blood, 2 + gameEvent.Amount / 3);
                 break;
 
             case GameEventKind.HealthPickedUp:
@@ -72,7 +72,7 @@ public partial class Effects : Node3D
                 break;
 
             case GameEventKind.WormDied:
-                AddDebris(gameEvent.Position, BloodColor, 50);
+                AddDebris(gameEvent.Position, blood, 50);
                 break;
         }
     }

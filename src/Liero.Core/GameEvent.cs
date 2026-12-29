@@ -38,6 +38,7 @@ public enum GameEventKind
 /// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, or its new level
 /// of a power-up.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>
+/// <param name="HitDirection">Which way the hit went, for wounds and deaths. Its length means nothing.</param>
 /// <param name="PowerUp">What was in the crate, for power-ups.</param>
 public readonly record struct GameEvent(
     GameEventKind Kind,
@@ -46,4 +47,5 @@ public readonly record struct GameEvent(
     Worm? Worm = null,
     int Amount = 0,
     Vector? BeamEnd = null,
-    PowerUp? PowerUp = null);
+    PowerUp? PowerUp = null,
+    Vector HitDirection = default);

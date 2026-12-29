@@ -241,7 +241,7 @@ public sealed class World
     {
         foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm)))
         {
-            Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, attacker);
+            Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, attacker, worm.Center - attacker.Center);
         }
 
         EndRoundIfWon(attacker);
@@ -270,7 +270,7 @@ public sealed class World
 
         foreach (var worm in _worms.Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
         {
-            Hurt(worm, weapon.HitDamage, weapon, owner);
+            Hurt(worm, weapon.HitDamage, weapon, owner, path[^1] - owner.Center);
         }
 
         EndRoundIfWon(owner);
@@ -343,19 +343,19 @@ public sealed class World
                 continue;
             }
 
-            Hurt(worm, damage, projectile.Weapon, projectile.Owner);
+            Hurt(worm, damage, projectile.Weapon, projectile.Owner, worm.Center - projectile.Position);
         }
 
         EndRoundIfWon(projectile.Owner);
     }
 
-    private void Hurt(Worm worm, int damage, Weapon weapon, Worm attacker)
+    private void Hurt(Worm worm, int damage, Weapon weapon, Worm attacker, Vector direction)
     {
         worm.TakeDamage(damage);
-        _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, weapon, worm, damage));
+        _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, weapon, worm, damage, HitDirection: direction));
         if (!worm.IsAlive)
         {
-            _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm));
+            _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm, HitDirection: direction));
             attacker.Kills = worm == attacker ? Math.Max(0, attacker.Kills - 1) : attacker.Kills + 1;
         }
     }

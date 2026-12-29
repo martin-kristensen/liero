@@ -17,13 +17,13 @@ public partial class BackWall : MeshInstance3D
 
     private static readonly FastNoiseLite Bumps = new() { Seed = 3, Frequency = 0.045f };
 
-    public override void _Ready()
+    /// <summary>Builds a wall behind a map with this many cells.</summary>
+    public void Build(int width, int height)
     {
-        var size = GameSettings.Map.Size;
         var mesh = new MeshBuilder();
-        for (var y = 0; y < size.Height / 2; y++)
+        for (var y = 0; y < height / 2; y++)
         {
-            for (var x = 0; x < size.Width / 2; x++)
+            for (var x = 0; x < width / 2; x++)
             {
                 AddBlock(mesh, x, y);
             }

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://MenuCave.cs" id="1"]
+[ext_resource type="Script" path="res://TerrainView.cs" id="2"]
+[ext_resource type="Script" path="res://BackWall.cs" id="3"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.8, 1, 1)
+ambient_light_energy = 0.5
+
+[node name="MenuCave" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Cave" type="Node3D" parent="."]
+
+[node name="TerrainView" type="Node3D" parent="Cave"]
+script = ExtResource("2")
+
+[node name="BackWall" type="MeshInstance3D" parent="Cave"]
+script = ExtResource("3")
+
+[node name="Worms" type="Node3D" parent="."]
+position = Vector3(0, 0, -0.5)
+
+[node name="Worm1" type="Node3D" parent="Worms"]
+
+[node name="Worm2" type="Node3D" parent="Worms"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
+position = Vector3(0, 0, 10)
+fov = 30.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-40, -30, 0)
+light_energy = 1.2
+shadow_enabled = true
+shadow_opacity = 0.75
+directional_shadow_max_distance = 40.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")

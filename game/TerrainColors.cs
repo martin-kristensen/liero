@@ -5,11 +5,14 @@ namespace Liero.Game;
 
 /// <summary>
 /// Picks the color of every cell when a map starts. Grass only grows where the map was open from the
-/// start, so freshly dug tunnels show bare dirt.
+/// start, so freshly dug tunnels show bare dirt. Blood colors the ground until that ground is gone.
 /// </summary>
 public sealed class TerrainColors
 {
     private const int MaxGrassDepth = 3;
+
+    /// <summary>How much of the ground is covered by blood. A little still shines through.</summary>
+    private const float StainStrength = 0.8f;
 
     private static readonly Color DryDirt = new(0.62f, 0.41f, 0.24f);
     private static readonly Color WetDirt = new(0.42f, 0.26f, 0.16f);
@@ -28,11 +31,13 @@ public sealed class TerrainColors
     };
 
     private readonly Color[,] _colors;
+    private readonly Color?[,] _stains;
     private readonly bool[,] _hasGrassOnTop;
 
     public TerrainColors(Terrain terrain)
     {
         _colors = new Color[terrain.Width, terrain.Height];
+        _stains = new Color?[terrain.Width, terrain.Height];
         _hasGrassOnTop = new bool[terrain.Width, terrain.Height];
 
         for (var x = 0; x < terrain.Width; x++)
@@ -52,9 +57,14 @@ public sealed class TerrainColors
         }
     }
 
-    public Color this[int x, int y] => _colors[x, y];
+    public Color this[int x, int y] =>
+        _stains[x, y] is { } stain ? _colors[x, y].Lerp(stain, StainStrength) : _colors[x, y];
 
     public bool HasGrassOnTop(int x, int y) => _hasGrassOnTop[x, y];
+
+    public void Stain(int x, int y, Color color) => _stains[x, y] = color.Darkened(0.1f + Random(x, y) * 0.25f);
+
+    public void RemoveStain(int x, int y) => _stains[x, y] = null;
 
     /// <summary>A number from 0 to 1 that looks random, but is always the same for the same cell.</summary>
     public static float Random(int x, int y)

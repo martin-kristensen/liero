@@ -22,6 +22,7 @@ public partial class Main : Node3D
     private TerrainView _terrainView = null!;
     private Label _winMessage = null!;
     private Effects _effects = null!;
+    private Splatter _splatter = null!;
     private GameCamera _camera = null!;
     private CrateArrows _crateArrows = null!;
     private MiniMap _miniMap = null!;
@@ -41,8 +42,10 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
+        GetNode<BackWall>("BackWall").Build(GameSettings.Map.Size.Width, GameSettings.Map.Size.Height);
         _winMessage = GetNode<Label>("Hud/WinMessage");
         _effects = GetNode<Effects>("Effects");
+        _splatter = new Splatter(_terrainView);
         _sounds = GetNode<Sounds>("Sounds");
         _camera = GetNode<GameCamera>("Camera3D");
         _crateArrows = GetNode<CrateArrows>("Hud/CrateArrows");
@@ -101,6 +104,7 @@ public partial class Main : Node3D
 
         _projectiles.Clear();
         _crates.Clear();
+        _splatter.Clear();
         for (var player = 0; player < _panels.Count; player++)
         {
             _panels[player].Reset(_world.Worms[player]);
@@ -124,8 +128,10 @@ public partial class Main : Node3D
 
         foreach (var gameEvent in _world.Events)
         {
-            _effects.Show(gameEvent);
             var player = PlayerOf(gameEvent.Worm);
+            var blood = player is { } bleeding ? Players[bleeding].Color : Colors.Transparent;
+            _effects.Show(gameEvent, blood);
+            _splatter.Show(gameEvent, blood);
             _sounds.Play(gameEvent, player);
             if (gameEvent.Kind == GameEventKind.HealthPickedUp && player is { } healed)
             {
@@ -145,6 +151,8 @@ public partial class Main : Node3D
                 _wormViews[stronger].ShowPowerUp(powerUp, gameEvent.Amount);
             }
         }
+
+        _splatter.Step(_world.Terrain);
     }
 
     private int? PlayerOf(Worm? worm)

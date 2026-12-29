@@ -17,6 +17,10 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private const int MaxFallSpeed = 3000;
     private const int MaxSpeed = 4000;
     private const int AirDrag = 10;
+
+    // Pushing along while swinging on a rope builds up more speed than running, so a worm can fling itself off.
+    private const int SwingSpeed = 2600;
+    private const int SwingAcceleration = 30;
     private const int AimSpeed = 15;
     private const int MaxAim = 900;
     private const int MaxStepHeight = 3;
@@ -123,7 +127,7 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
             Aim = Math.Clamp(Aim + upOrDown * AimSpeed, -MaxAim, MaxAim);
         }
 
-        UseRope(pressed, terrain, events);
+        UseRope(pressed, holdsUp: input.HasFlag(PlayerInput.AimUp), terrain, events);
         Move(direction, jumpPressed, terrain, events);
 
         // Without a weapon, the fire button digs too.
@@ -210,21 +214,31 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     private int AimAngle => FacesRight ? Aim : 1800 - Aim;
 
     /// <summary>
-    /// Jumping in the air throws a rope, and jumping again lets go of it. The rope button always
-    /// throws a new one.
+    /// Jumping in the air throws a rope, and jumping again lets go of it. After a miss, jumping throws a
+    /// new one right away. The rope button always throws a new one. Holding up while letting go adds a
+    /// jump.
     /// </summary>
-    private void UseRope(PlayerInput pressed, Terrain terrain, List<GameEvent> events)
+    private void UseRope(PlayerInput pressed, bool holdsUp, Terrain terrain, List<GameEvent> events)
     {
         var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
-        var jumpedInAir = jumpPressed && Rope == null && !IsOnGround(terrain);
+        var jumpedInAir = jumpPressed && Rope is null or { HasMissed: true } && !IsOnGround(terrain);
 
         if (pressed.HasFlag(PlayerInput.Rope) || jumpedInAir)
         {
-            Rope = new Rope(Center, Vector.FromAngle(AimAngle, Rope.ThrowSpeed));
+            // The hook keeps the worm's own speed, so a throw straight up from a running worm goes forwards too.
+            var speed = Vector.FromAngle(AimAngle, Rope.ThrowSpeed);
+            Rope = new Rope(Center, new Vector(speed.X + Velocity.X, speed.Y + Velocity.Y));
             events.Add(new GameEvent(GameEventKind.RopeThrown, Center));
         }
         else if (jumpPressed)
         {
+            if (holdsUp && Rope?.IsAttached == true && !IsOnGround(terrain))
+            {
+                // On top of the speed upwards from a swing, but a fall does not make it weaker.
+                Velocity = Velocity with { Y = Math.Min(Velocity.Y, 0) - JumpSpeed };
+                events.Add(new GameEvent(GameEventKind.Jumped, Position, Worm: this));
+            }
+
             Rope = null;
         }
 
@@ -278,6 +292,14 @@ public sealed class Worm(Vector position, ImmutableArray<Weapon> startingWeapons
     /// <summary>In the air the worm keeps its speed, so it can swing on a rope and fly off it.</summary>
     private int SteerInAir(int direction)
     {
+        var isSwinging = Rope?.IsAttached == true;
+        if (isSwinging && direction != 0 && Velocity.X * direction >= RunSpeed)
+        {
+            return Velocity.X * direction >= SwingSpeed
+                ? Velocity.X
+                : MoveTowards(Velocity.X, direction * SwingSpeed, SwingAcceleration);
+        }
+
         var alreadyFaster = direction != 0 && Velocity.X * direction >= RunSpeed;
         return direction == 0 || alreadyFaster
             ? MoveTowards(Velocity.X, 0, AirDrag)

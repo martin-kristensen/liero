@@ -1,26 +1,38 @@
 namespace Liero.Core;
 
-/// <summary>A ninja rope. The hook flies until it hits something solid, then holds its worm.
+/// <summary>A ninja rope. The hook flies in an arc until it hits something solid, then holds its worm.
 /// It does not pull the worm in, the worm has to climb.</summary>
+/// <param name="velocity">The speed of the throw, with the worm's own speed added.</param>
 public sealed class Rope(Vector position, Vector velocity)
 {
-    public const int ThrowSpeed = 5000;
-    private const int MaxReach = 120 * Units.PerCell;
+    public const int ThrowSpeed = 6000;
+    public const int MaxReach = 180 * Units.PerCell;
+
+    private const int Gravity = 80;
+
+    /// <summary>A hook that has flown this long has lost its force. Straight up, that is at the top of the throw.</summary>
+    private const int MaxFlight = 70;
 
     private const int MinLength = 8 * Units.PerCell;
     private const int ClimbSpeed = 900;
 
     // The rope is a spring: the further it is stretched, the harder it pulls, up to a limit.
     private const int Stretchiness = 50;
-    private const int MaxPull = 200;
+    private const int MaxPull = 400;
 
     /// <summary>Slows bouncing along the rope (1/10 per tick), but not swinging across it.</summary>
     private const int BounceDamping = 10;
+
+    private Vector _velocity = velocity;
+    private int _flight;
 
     /// <summary>Where the hook is.</summary>
     public Vector Position { get; private set; } = position;
 
     public bool IsAttached { get; private set; }
+
+    /// <summary>Whether the throw missed. The hook then falls down, and is gone when it lands.</summary>
+    public bool HasMissed { get; private set; }
 
     /// <summary>The rope only pulls while the worm is further away from the hook than this.</summary>
     public int Length { get; private set; } = MaxReach;
@@ -34,20 +46,28 @@ public sealed class Rope(Vector position, Vector velocity)
             return IsInGround(terrain);
         }
 
+        _velocity = _velocity with { Y = _velocity.Y + Gravity };
+        HasMissed |= ++_flight > MaxFlight;
+
         var start = Position;
-        var steps = ThrowSpeed / Units.PerCell;
+        var steps = Math.Max(Math.Abs(_velocity.X), Math.Abs(_velocity.Y)) / Units.PerCell + 1;
         for (var step = 1; step <= steps; step++)
         {
-            Position = new Vector(start.X + velocity.X * step / steps, start.Y + velocity.Y * step / steps);
+            Position = new Vector(start.X + _velocity.X * step / steps, start.Y + _velocity.Y * step / steps);
             if (IsInGround(terrain))
             {
-                IsAttached = true;
-                Length = Position.DistanceTo(wormCenter);
-                return true;
+                IsAttached = !HasMissed;
+                Length = Math.Min(MaxReach, Position.DistanceTo(wormCenter));
+                return IsAttached;
             }
         }
 
-        return Position.DistanceTo(wormCenter) <= MaxReach;
+        if (Position.DistanceTo(wormCenter) > MaxReach)
+        {
+            StopAtTheEnd(wormCenter);
+        }
+
+        return true;
     }
 
     /// <summary>Climbs for one tick: 1 is up towards the hook, -1 is down.</summary>
@@ -87,10 +107,27 @@ public sealed class Rope(Vector position, Vector velocity)
     {
         checksum.Add(Position.X);
         checksum.Add(Position.Y);
-        checksum.Add(velocity.X);
-        checksum.Add(velocity.Y);
+        checksum.Add(_velocity.X);
+        checksum.Add(_velocity.Y);
+        checksum.Add(_flight);
         checksum.Add(IsAttached ? 1 : 0);
+        checksum.Add(HasMissed ? 1 : 0);
         checksum.Add(Length);
+    }
+
+    /// <summary>The rope is all out: it holds the hook back, which then only falls.</summary>
+    private void StopAtTheEnd(Vector wormCenter)
+    {
+        if (!HasMissed)
+        {
+            HasMissed = true;
+            _velocity = default;
+        }
+
+        long distance = Position.DistanceTo(wormCenter);
+        Position = new Vector(
+            wormCenter.X + (int)((Position.X - wormCenter.X) * (long)MaxReach / distance),
+            wormCenter.Y + (int)((Position.Y - wormCenter.Y) * (long)MaxReach / distance));
     }
 
     private bool IsInGround(Terrain terrain) =>

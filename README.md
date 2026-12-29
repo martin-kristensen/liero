@@ -20,7 +20,11 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
 In the menus, A chooses and B goes back.
 
-Press jump in the air to throw the rope, and again to let go. It flies where you aim and holds you, but does not pull you in. Hold the climb
+Press jump in the air to throw the rope, and again to let go. The hook
+flies in an arc and takes your own speed with it. It holds you, but does not pull you in. If it hits nothing, it falls
+back down, and you can throw again at once. Push
+left and right in time with a swing to build up speed, and let go on the way up to fling yourself higher.
+Hold up while letting go to add a jump. Hold the climb
 button and press up or down to climb. The rope
 button throws a new rope at any time, also while you hang.
 

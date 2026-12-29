@@ -42,6 +42,30 @@ public class RopeTests
         Assert.Equal(FloorY * Units.PerCell, world.Worms[0].Position.Y);
     }
 
+    [Theory]
+    [InlineData(PlayerInput.None, false)]
+    [InlineData(PlayerInput.AimUp, true)]
+    public void Letting_go_adds_a_jump_only_while_holding_up(PlayerInput held, bool jumps)
+    {
+        var world = HangingWorld();
+        var worm = world.Worms[0];
+        var startY = worm.Position.Y;
+
+        Run(world, PlayerInput.Jump | held, 1);
+        Assert.Null(worm.Rope);
+        Assert.Equal(jumps, world.Events.Any(e => e.Kind == GameEventKind.Jumped));
+
+        // As high as a jump from the ground: about 20 cells.
+        var highest = startY;
+        for (var tick = 0; tick < 60; tick++)
+        {
+            world.Step(PlayerInput.None);
+            highest = Math.Min(highest, worm.Position.Y);
+        }
+
+        Assert.InRange(startY - highest, jumps ? 18 * Units.PerCell : 0, jumps ? 25 * Units.PerCell : Units.PerCell);
+    }
+
     [Fact]
     public void Up_and_down_climb_while_the_climb_button_is_held()
     {
@@ -111,15 +135,81 @@ public class RopeTests
     }
 
     [Fact]
-    public void Disappears_when_it_reaches_nothing()
+    public void The_hook_flies_in_an_arc()
     {
-        var world = CreateWorld();
+        var (world, rope) = ThrowInTheOpen(aimUp: 20);
+        var startY = rope.Position.Y;
 
-        Run(world, PlayerInput.Rope, 10);
-        Assert.False(world.Worms[0].Rope!.IsAttached);
+        Run(world, PlayerInput.None, 10);
+        var early = rope.Position.Y - startY;
+        Run(world, PlayerInput.None, 10);
+        var late = rope.Position.Y - startY - early;
 
-        Run(world, PlayerInput.None, 30);
-        Assert.Null(world.Worms[0].Rope);
+        // It goes up, but slower and slower.
+        Assert.True(early < 0);
+        Assert.True(late > early + 5 * Units.PerCell);
+    }
+
+    [Theory]
+    [InlineData(PlayerInput.None, 0)]
+    [InlineData(PlayerInput.Right, 1)]
+    [InlineData(PlayerInput.Left, -1)]
+    public void The_hook_keeps_the_speed_of_the_worm(PlayerInput run, int direction)
+    {
+        var (world, rope) = ThrowInTheOpen(aimUp: 60, run);
+        var startX = rope.Position.X;
+
+        Run(world, PlayerInput.None, 20);
+
+        // Straight up, so all of the way sideways comes from running.
+        Assert.InRange((rope.Position.X - startX) * direction, direction == 0 ? 0 : 15 * Units.PerCell, 25 * Units.PerCell);
+        Assert.True(direction != 0 || rope.Position.X == startX);
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(40)]
+    [InlineData(60)]
+    public void A_throw_that_hits_nothing_stops_at_its_full_length_and_falls_down(int aimUp)
+    {
+        var (world, rope) = ThrowInTheOpen(aimUp);
+        var worm = world.Worms[0];
+        var longest = 0;
+        var highest = int.MaxValue;
+        var ticks = 0;
+
+        while (worm.Rope != null && ticks++ < 600)
+        {
+            longest = Math.Max(longest, rope.Position.DistanceTo(worm.Center));
+            highest = Math.Min(highest, rope.Position.Y);
+            Assert.False(rope.IsAttached);
+            world.Step(PlayerInput.None);
+        }
+
+        Assert.Null(worm.Rope);
+        Assert.True(rope.HasMissed);
+        Assert.InRange(longest, Rope.MaxReach * 9 / 10, Rope.MaxReach);
+        Assert.True(rope.Position.Y > highest + 30 * Units.PerCell);
+    }
+
+    [Fact]
+    public void Jumping_after_a_miss_throws_a_new_rope_right_away()
+    {
+        // High up, so the worm is still falling when the first throw has missed.
+        var terrain = new Terrain(1000, 2000);
+        var world = new World(terrain, playerCount: 1);
+        var worm = world.Worms[0];
+        Run(world, PlayerInput.Jump, 1);
+        var first = worm.Rope!;
+        for (var tick = 0; tick < 100 && !first.HasMissed; tick++)
+        {
+            world.Step(PlayerInput.None);
+        }
+
+        Run(world, PlayerInput.Jump, 1);
+
+        Assert.NotNull(worm.Rope);
+        Assert.NotSame(first, worm.Rope);
     }
 
     [Fact]
@@ -140,6 +230,18 @@ public class RopeTests
         }
 
         Assert.InRange(topSpeed, 1500, 4000);
+    }
+
+    [Fact]
+    public void Pushing_along_while_swinging_and_letting_go_in_time_flings_the_worm_above_the_hook()
+    {
+        var highest = int.MaxValue;
+        for (var release = 100; release <= 300; release += 5)
+        {
+            highest = Math.Min(highest, HighestAfterSwinging(release));
+        }
+
+        Assert.True(highest < 0, $"The best was {highest / Units.PerCell} cells below the hook");
     }
 
     [Theory]
@@ -188,6 +290,55 @@ public class RopeTests
                 terrain[x, y] = Cell.Dirt;
             }
         }
+    }
+
+    /// <summary>
+    /// Swings on a 50 cell rope in the open, always pushing the way it already moves. Returns how far below the hook
+    /// the worm gets at most after letting go, or a negative number if it gets above it.
+    /// </summary>
+    private static int HighestAfterSwinging(int ticks)
+    {
+        var world = new World(TestMaps.RockFloor(width: 1200, height: 1200, floorY: 620), playerCount: 1);
+        world.Terrain.Fill(600, 564, radius: 2, Cell.Rock);
+        Run(world, PlayerInput.AimUp, 100);
+        Run(world, PlayerInput.Rope, 1);
+        Run(world, PlayerInput.None, 40);
+        for (var x = 0; x < world.Terrain.Width; x++)
+        {
+            for (var y = 620; y < world.Terrain.Height; y++)
+            {
+                world.Terrain[x, y] = Cell.Air;
+            }
+        }
+
+        Run(world, PlayerInput.None, 100);
+        var worm = world.Worms[0];
+        var hookY = worm.Rope!.Position.Y;
+        for (var tick = 0; tick < ticks; tick++)
+        {
+            world.Step(worm.Velocity.X >= 0 ? PlayerInput.Right : PlayerInput.Left);
+        }
+
+        Run(world, PlayerInput.Jump, 1);
+        var highest = int.MaxValue;
+        for (var tick = 0; tick < 60; tick++)
+        {
+            world.Step(PlayerInput.None);
+            highest = Math.Min(highest, worm.Center.Y - hookY);
+        }
+
+        return highest;
+    }
+
+    /// <summary>Throws from a floor without a ceiling, after aiming up and running for a moment.</summary>
+    private static (World World, Rope Rope) ThrowInTheOpen(int aimUp, PlayerInput run = PlayerInput.None)
+    {
+        var world = new World(TestMaps.RockFloor(width: 1000, height: 420, floorY: 400), playerCount: 1);
+        Run(world, PlayerInput.None, 200);
+        Run(world, PlayerInput.AimUp, aimUp);
+        Run(world, run, 30);
+        Run(world, run | PlayerInput.Rope, 1);
+        return (world, world.Worms[0].Rope!);
     }
 
     private static World HangingWorld()

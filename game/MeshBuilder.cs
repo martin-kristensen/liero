@@ -26,6 +26,20 @@ public sealed class MeshBuilder
         _indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
     }
 
+    /// <summary>
+    /// Adds a box, given the top left corner of its front. It has no back or bottom, since they are never seen.
+    /// </summary>
+    public void AddBox(Vector3 topLeft, Vector3 size, Color color)
+    {
+        var right = new Vector3(size.X, 0, 0);
+        var down = new Vector3(0, -size.Y, 0);
+        var back = new Vector3(0, 0, -size.Z);
+        AddQuad(topLeft, right, down, Vector3.Back, color);
+        AddQuad(topLeft + back, right, -back, Vector3.Up, color);
+        AddQuad(topLeft + back, -back, down, Vector3.Left, color);
+        AddQuad(topLeft + right, back, down, Vector3.Right, color);
+    }
+
     public ArrayMesh? Build(Material material)
     {
         if (_vertices.Count == 0)

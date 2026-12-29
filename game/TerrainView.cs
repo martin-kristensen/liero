@@ -19,6 +19,7 @@ public partial class TerrainView : Node3D
 
     private Terrain? _terrain;
     private TerrainColors _colors = null!;
+    private Foliage _foliage = null!;
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
     private int[,] _drawnRevisions = new int[0, 0];
 
@@ -28,6 +29,7 @@ public partial class TerrainView : Node3D
         {
             _terrain = terrain;
             _colors = new TerrainColors(terrain);
+            _foliage = new Foliage(terrain, _colors);
             CreateChunks(terrain);
         }
 
@@ -95,8 +97,8 @@ public partial class TerrainView : Node3D
                 }
                 else
                 {
-                    // So new dirt from a dirt gun is clean.
-                    _colors.RemoveStain(x, y);
+                    _colors.Clear(x, y);
+                    _foliage.Remove(x, y);
                 }
             }
         }
@@ -119,6 +121,7 @@ public partial class TerrainView : Node3D
         if (!terrain.IsSolid(x - 1, y)) mesh.AddQuad(topLeft + back, -back, down, Vector3.Left, color);
         if (!terrain.IsSolid(x + 1, y)) mesh.AddQuad(topLeft + right, back, down, Vector3.Right, color);
         if (_colors.HasGrassOnTop(x, y)) AddBladeOfGrass(mesh, topLeft, color, TerrainColors.Random(x, y));
+        _foliage.AddTo(mesh, terrain, x, y, topLeft);
     }
 
     private static void AddBladeOfGrass(MeshBuilder mesh, Vector3 ground, Color color, float random)

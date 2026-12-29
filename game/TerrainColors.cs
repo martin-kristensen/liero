@@ -64,7 +64,12 @@ public sealed class TerrainColors
 
     public void Stain(int x, int y, Color color) => _stains[x, y] = color.Darkened(0.1f + Random(x, y) * 0.25f);
 
-    public void RemoveStain(int x, int y) => _stains[x, y] = null;
+    /// <summary>For a cell that is destroyed, so new dirt from a dirt gun is clean and bare.</summary>
+    public void Clear(int x, int y)
+    {
+        _stains[x, y] = null;
+        _hasGrassOnTop[x, y] = false;
+    }
 
     /// <summary>A number from 0 to 1 that looks random, but is always the same for the same cell.</summary>
     public static float Random(int x, int y)

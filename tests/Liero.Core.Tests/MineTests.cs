@@ -26,6 +26,17 @@ public class MineTests
     }
 
     [Fact]
+    public void Aiming_up_throws_it_far_from_its_owner()
+    {
+        var world = CreateWorld();
+        Run(world, PlayerInput.AimUp, 20);
+        var mine = PlaceMine(world);
+        Run(world, PlayerInput.None, 120);
+
+        Assert.InRange(mine.Position.X - world.Worms[0].Position.X, 40 * Units.PerCell, 60 * Units.PerCell);
+    }
+
+    [Fact]
     public void It_waits_until_a_worm_comes_near()
     {
         var world = CreateWorld();

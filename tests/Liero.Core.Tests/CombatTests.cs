@@ -126,7 +126,7 @@ public class CombatTests
         var world = TwoWormsOnRock();
         Run(world, PlayerInput.NextWeapon, 1);
 
-        Run(world, PlayerInput.Fire, 60);
+        Run(world, PlayerInput.Fire, 10 * Weapon.MachineGun.FireDelay);
         Run(world, PlayerInput.None, 60);
 
         Assert.Equal(Worm.MaxHealth, world.Worms[0].Health);

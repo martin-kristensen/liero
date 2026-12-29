@@ -12,6 +12,13 @@ public class HeavyMachineGunTests
     }
 
     [Fact]
+    public void The_light_one_fires_slower_but_is_ready_again_sooner()
+    {
+        Assert.True(Weapon.MachineGun.FireDelay > Gun.FireDelay);
+        Assert.InRange(Weapon.MachineGun.Cooldown, 1, Gun.Cooldown / 2);
+    }
+
+    [Fact]
     public void Sprays_one_magazine_then_cools_down_before_it_fires_again()
     {
         var world = WorldWithGun();

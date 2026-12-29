@@ -12,7 +12,7 @@ public sealed record Weapon
         FireDelay = 1,
         Speed = 3000,
         Gravity = 20,
-        BlastRadius = 21,
+        BlastRadius = 26,
         BlastDamage = 60,
         MagazineSize = 1,
         Cooldown = 60,
@@ -21,12 +21,14 @@ public sealed record Weapon
     public static readonly Weapon MachineGun = new()
     {
         Name = "Light machine gun",
-        FireDelay = 6,
+        FireDelay = 8,
         Speed = 5000,
         Gravity = 5,
         Spread = 20,
         BlastRadius = 4,
         HitDamage = 6,
+        MagazineSize = 30,
+        Cooldown = 60,
     };
 
     /// <summary>Sprays bullets for three seconds, then has to cool down for three.</summary>
@@ -80,7 +82,7 @@ public sealed record Weapon
         Gravity = 45,
         Bounce = 55,
         Fuse = 120,
-        BlastRadius = 24,
+        BlastRadius = 29,
         BlastDamage = 75,
         MagazineSize = 1,
         Cooldown = 90,
@@ -91,7 +93,7 @@ public sealed record Weapon
     {
         Name = "Mine",
         FireDelay = 15,
-        Speed = 800,
+        Speed = 1700,
         Gravity = 60,
         TriggerRadius = 10,
         ArmDelay = 60,

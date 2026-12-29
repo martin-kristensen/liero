@@ -57,6 +57,7 @@ A white crate with a red cross gives back health: 50 of 100, unless you change i
 turn them off. There is never more than one on the map, and the next
 comes 15 seconds after the last was taken. Worms with full health leave it alone.
 
+The light machine gun has 30 shots, enough for four seconds, and then cools down for one.
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
 and then cools down for one second. The shotgun is strong up close and weak far away.
 The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past

@@ -68,7 +68,7 @@ public partial class Main : Node3D
                 CrateKind.PowerUp => PowerUpCrateScene,
                 _ => CrateScene,
             },
-            (crate, node) => node.Position = WorldSpace.ToGodot(crate.Position));
+            (crate, node) => ((CrateView)node).ShowCrate(crate));
 
         foreach (var weapon in Weapon.All)
         {
@@ -115,7 +115,8 @@ public partial class Main : Node3D
             GameSettings.HealthCrates,
             GameSettings.PowerUpCrates,
             GameSettings.StartWithAllPowerUps,
-            [.. Players.Select(player => player.AutoWeaponSwap)]);
+            [.. Players.Select(player => player.AutoWeaponSwap)],
+            GameSettings.CratesCanBreak);
         ShowBackWall(_world.Terrain);
 
         _projectiles.Clear();

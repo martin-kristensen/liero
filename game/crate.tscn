@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://CrateView.cs" id="script"]
+[ext_resource type="PackedScene" path="res://crate_health_bar.tscn" id="health_bar"]
+
 [sub_resource type="StandardMaterial3D" id="wood_material"]
 albedo_color = Color(0.95, 0.75, 0.3, 1)
 
@@ -15,6 +18,7 @@ material = SubResource("band_material")
 size = Vector3(0.82, 0.2, 0.82)
 
 [node name="Crate" type="Node3D"]
+script = ExtResource("script")
 
 [node name="Box" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.4)
@@ -23,3 +27,5 @@ mesh = SubResource("box_mesh")
 [node name="Band" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.4)
 mesh = SubResource("band_mesh")
+
+[node name="HealthBar" parent="." instance=ExtResource("health_bar")]

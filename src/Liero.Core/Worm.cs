@@ -186,8 +186,8 @@ public sealed class Worm(
     internal bool Contains(Vector point) =>
         Math.Abs(point.X - Position.X) <= Width / 2 && point.Y <= Position.Y && point.Y >= Position.Y - Height;
 
-    /// <summary>Whether a stab with the shovel, the way this worm aims, reaches another one.</summary>
-    internal bool CanStab(Worm other) => ShovelPosition.DistanceTo(other.Center) <= StabReach;
+    /// <summary>Whether a stab with the shovel, the way this worm aims, reaches something with its middle here.</summary>
+    internal bool CanStab(Vector center) => ShovelPosition.DistanceTo(center) <= StabReach;
 
     internal void TakeDamage(int damage)
     {

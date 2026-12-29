@@ -8,6 +8,7 @@ public sealed class Projectile
 
     private readonly int _fuse;
     private Worm? _hitWorm;
+    private Crate? _hitCrate;
     private int _age;
     private int _ticksStuck;
     private bool _isStuck;
@@ -49,7 +50,8 @@ public sealed class Projectile
     internal void SetOff() => _isSetOff = true;
 
     /// <summary>Moves or waits for one tick. Returns true if it must explode.</summary>
-    internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms, List<GameEvent> events)
+    /// <param name="crates">The crates that can be hit.</param>
+    internal bool Step(Terrain terrain, IReadOnlyList<Worm> worms, IReadOnlyList<Crate> crates, List<GameEvent> events)
     {
         _age++;
         if (_isSetOff || (_fuse > 0 && _age >= _fuse))
@@ -63,7 +65,7 @@ public sealed class Projectile
         }
 
         _isStuck = false;
-        return Fly(terrain, worms, events);
+        return Fly(terrain, worms, crates, events);
     }
 
     /// <summary>A mine lies still. It arms itself, and then explodes when a worm comes near.</summary>
@@ -79,7 +81,7 @@ public sealed class Projectile
         return IsArmed && worms.Any(worm => worm.IsAlive && Position.DistanceTo(worm.Center) <= reach);
     }
 
-    private bool Fly(Terrain terrain, IReadOnlyList<Worm> worms, List<GameEvent> events)
+    private bool Fly(Terrain terrain, IReadOnlyList<Worm> worms, IReadOnlyList<Crate> crates, List<GameEvent> events)
     {
         Velocity = Velocity with { Y = Velocity.Y + Weapon.Gravity };
         var start = Position;
@@ -105,10 +107,12 @@ public sealed class Projectile
                 return false;
             }
 
+            var previous = Position;
             Position = next;
             LastOpenPosition = hitsGround ? LastOpenPosition : next;
             _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
-            if (_hitWorm != null || hitsGround)
+            _hitCrate = Weapon.ExplodesOnHit && _hitWorm == null ? FindHitCrate(crates, previous) : null;
+            if (_hitWorm != null || _hitCrate != null || hitsGround)
             {
                 return true;
             }
@@ -118,13 +122,9 @@ public sealed class Projectile
     }
 
     /// <summary>How much an explosion at the current position hurts this worm.</summary>
-    internal int DamageTo(Worm worm)
-    {
-        var radius = Weapon.BlastRadius * Units.PerCell;
-        var distance = Position.DistanceTo(worm.Center);
-        var blastDamage = distance >= radius ? 0 : Weapon.BlastDamage * (radius - distance) / radius;
-        return blastDamage + (worm == _hitWorm ? Weapon.HitDamage : 0);
-    }
+    internal int DamageTo(Worm worm) => BlastDamageAt(worm.Center) + (worm == _hitWorm ? Weapon.HitDamage : 0);
+
+    internal int DamageTo(Crate crate) => BlastDamageAt(crate.Center) + (crate == _hitCrate ? Weapon.HitDamage : 0);
 
     internal void AddTo(ref Checksum checksum)
     {
@@ -138,6 +138,13 @@ public sealed class Projectile
         checksum.Add(_ticksStuck);
         checksum.Add(_isStuck ? 1 : 0);
         checksum.Add(_isSetOff ? 1 : 0);
+    }
+
+    private int BlastDamageAt(Vector place)
+    {
+        var radius = Weapon.BlastRadius * Units.PerCell;
+        var distance = Position.DistanceTo(place);
+        return distance >= radius ? 0 : Weapon.BlastDamage * (radius - distance) / radius;
     }
 
     /// <summary>Turns around the part of the speed that points into the ground, and slows down.</summary>
@@ -197,4 +204,10 @@ public sealed class Projectile
 
         return null;
     }
+
+    /// <summary>
+    /// Only from the outside. A worm can stand in front of a crate it has no use for, and then its shots start inside.
+    /// </summary>
+    private Crate? FindHitCrate(IReadOnlyList<Crate> crates, Vector previous) =>
+        crates.FirstOrDefault(crate => crate.Contains(Position) && !crate.Contains(previous));
 }

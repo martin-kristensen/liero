@@ -71,6 +71,14 @@ public partial class Effects : Node3D
                 AddDebris(gameEvent.Position, PowerUpColor, 30);
                 break;
 
+            case GameEventKind.CrateHit when gameEvent.CrateKind is { } hit:
+                AddDebris(gameEvent.Position, CrateArrows.ColorOf(hit), 1 + gameEvent.Amount / 8);
+                break;
+
+            case GameEventKind.CrateDestroyed when gameEvent.CrateKind is { } destroyed:
+                AddDebris(gameEvent.Position, CrateArrows.ColorOf(destroyed), 60);
+                break;
+
             case GameEventKind.WormDied:
                 AddDebris(gameEvent.Position, blood, 50);
                 break;

@@ -34,7 +34,7 @@ with R or Start). Esc (or Back) pauses the game.
 The main screen has five pages with settings:
 
 - Game settings: how many kills it takes to win, what the players start with (weapons, and maybe all power-ups at
-  the highest level), and which crates drop.
+  the highest level), which crates drop, and whether they can be destroyed.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: names, colors, voices, and whether to switch to a weapon when taking it from a crate.
@@ -63,6 +63,9 @@ power-ups with one crate and 60 seconds. None at once turns them off.
 
 If worms start with nothing, all the weapon crates are there from the beginning, and there is always at least one. If
 they start with all weapons, there are no weapon crates.
+
+If crates can be destroyed, each has 200 health, twice as much as a worm. All weapons hurt them, and what is inside is
+lost when they break. Bullets and rockets stop at them, so they give cover. Otherwise shots fly past them.
 
 Arrows at the edge of the screen point to crates outside the picture: yellow for weapons, white with a red cross for
 health, and purple for power-ups.

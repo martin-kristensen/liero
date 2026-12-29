@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://sounds/explosion_huge.wav" id="explosion_huge"]
 [ext_resource type="AudioStream" path="res://sounds/dirt_hit.wav" id="dirt_hit"]
 [ext_resource type="AudioStream" path="res://sounds/dirt_hit_long.wav" id="dirt_hit_long"]
+[ext_resource type="AudioStream" path="res://sounds/crate_hit.wav" id="crate_hit"]
+[ext_resource type="AudioStream" path="res://sounds/crate_break.wav" id="crate_break"]
 [ext_resource type="AudioStream" path="res://sounds/rope_throw.wav" id="rope_throw"]
 [ext_resource type="AudioStream" path="res://sounds/rope_attach.wav" id="rope_attach"]
 [ext_resource type="AudioStream" path="res://sounds/pickup_1.wav" id="pickup_1"]
@@ -246,3 +248,12 @@ max_polyphony = 4
 [node name="PowerUp" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("power_up")
 volume_db = -10.0
+
+[node name="CrateHit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("crate_hit")
+volume_db = -16.0
+max_polyphony = 4
+
+[node name="CrateBreak" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("crate_break")
+volume_db = -8.0

@@ -321,3 +321,14 @@ save("dirt_added", mix((1.0, thud), (0.6, gravel(pebbles=9, seconds=0.16, low=40
 # Quick bells climbing up a chord, with a rush of air under them.
 climb = [(0.6, later(0.07 * i, fade(sweep(0.4, pitch, pitch), 7))) for i, pitch in enumerate((523, 659, 784, 1047, 1319))]
 save("power_up", mix(*climb, (0.25, fade(soften(sweep(0.5, 200, 900, square), 1800), 4))))
+
+# A knock on a hollow wooden box.
+save("crate_hit", mix((1.0, fade(sweep(0.09, 430, 250), 7)), (0.5, fade(noise(0.05, 3500, 900), 8))))
+
+# The box gives way with a crack, and then the pieces rattle down.
+planks = [
+    (0.6, later(at, mix((1.0, fade(sweep(0.07, pitch, pitch * 0.6), 7)), (0.6, fade(noise(0.05, 4000, 1000), 8)))))
+    for at, pitch in ((0.0, 380), (0.07, 520), (0.15, 330), (0.24, 450), (0.36, 290))
+]
+split = crunch(fade(thin(noise(0.2, 5000, 900), 250), 6), 2)
+save("crate_break", mix((1.0, split), (0.8, fade(sweep(0.22, 170, 60), 5)), *planks))

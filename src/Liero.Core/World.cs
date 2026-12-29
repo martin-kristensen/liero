@@ -33,6 +33,7 @@ public sealed class World
     private readonly int _killsToWin;
     private readonly ImmutableArray<Weapon> _crateWeapons;
     private readonly int _healthPerCrate;
+    private readonly bool _cratesCanBreak;
     private readonly CrateClock _weaponCrateClock;
     private readonly CrateClock _healthCrateClock;
     private readonly CrateClock _powerUpCrateClock;
@@ -51,6 +52,7 @@ public sealed class World
         CrateDrops? powerUpCrates = null,
         bool startWithAllPowerUps = false,
         ImmutableArray<bool>? switchesToPickups = null,
+        bool cratesCanBreak = false,
         MapSettings? map = null)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
@@ -64,11 +66,13 @@ public sealed class World
             healthCrates,
             powerUpCrates,
             startWithAllPowerUps,
-            switchesToPickups)
+            switchesToPickups,
+            cratesCanBreak)
     {
     }
 
     /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
+    /// <param name="cratesCanBreak">Whether weapons hurt crates. If not, shots fly past them.</param>
     public World(
         Terrain terrain,
         int playerCount,
@@ -81,13 +85,15 @@ public sealed class World
         CrateDrops? healthCrates = null,
         CrateDrops? powerUpCrates = null,
         bool startWithAllPowerUps = false,
-        ImmutableArray<bool>? switchesToPickups = null)
+        ImmutableArray<bool>? switchesToPickups = null,
+        bool cratesCanBreak = false)
     {
         weaponCrates ??= CrateDrops.Default;
 
         _killsToWin = killsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
+        _cratesCanBreak = cratesCanBreak;
         _weaponCrateClock = new CrateClock(weaponCrates);
         _healthCrateClock = new CrateClock(healthCrates ?? CrateDrops.Default);
         _powerUpCrateClock = new CrateClock(powerUpCrates ?? CrateDrops.DefaultPowerUps);
@@ -133,6 +139,8 @@ public sealed class World
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
     public IReadOnlyList<Crate> Crates => _crates;
+
+    private IReadOnlyList<Crate> BreakableCrates => _cratesCanBreak ? _crates : [];
 
     /// <summary>What happened during the last tick, for sounds and effects.</summary>
     public IReadOnlyList<GameEvent> Events => _events;
@@ -246,10 +254,12 @@ public sealed class World
 
     private void Stab(Worm attacker)
     {
-        foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm)))
+        foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm.Center)))
         {
             Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, null, attacker, worm.Center - attacker.Center);
         }
+
+        HurtCrates(crate => attacker.CanStab(crate.Center) ? Weapon.Shovel.HitDamage : 0);
 
         EndRoundIfWon(attacker);
     }
@@ -284,6 +294,8 @@ public sealed class World
             Hurt(worm, weapon.HitDamage, weapon, shot, owner, path[^1] - owner.Center);
         }
 
+        HurtCrates(crate => path.Any(crate.Contains) ? weapon.HitDamage : 0);
+
         EndRoundIfWon(owner);
     }
 
@@ -302,7 +314,7 @@ public sealed class World
         for (var i = _projectiles.Count - 1; i >= 0; i--)
         {
             var projectile = _projectiles[i];
-            if (projectile.Step(Terrain, _worms, _events))
+            if (projectile.Step(Terrain, _worms, BreakableCrates, _events))
             {
                 _projectiles.RemoveAt(i);
                 if (projectile.Weapon.DirtRadius > 0)
@@ -358,7 +370,30 @@ public sealed class World
             Hurt(worm, damage, projectile.Weapon, projectile.Shot, projectile.Owner, worm.Center - projectile.Position);
         }
 
+        HurtCrates(projectile.DamageTo);
+
         EndRoundIfWon(projectile.Owner);
+    }
+
+    /// <summary>What is in a destroyed crate is lost.</summary>
+    private void HurtCrates(Func<Crate, int> damageTo)
+    {
+        foreach (var crate in BreakableCrates.ToList())
+        {
+            var damage = damageTo(crate);
+            if (damage == 0)
+            {
+                continue;
+            }
+
+            crate.TakeDamage(damage);
+            _events.Add(new GameEvent(GameEventKind.CrateHit, crate.Center, Amount: damage, CrateKind: crate.Kind));
+            if (crate.IsDestroyed)
+            {
+                _crates.Remove(crate);
+                _events.Add(new GameEvent(GameEventKind.CrateDestroyed, crate.Center, CrateKind: crate.Kind));
+            }
+        }
     }
 
     /// <param name="shot">The shot that did it, or null for the shovel.</param>
@@ -519,8 +554,15 @@ public sealed class World
     {
         if (FindCratePlace() is { } position)
         {
-            _crates.Add(new Crate(_nextCrateId++, kind, weapon, position));
+            AddCrate(kind, weapon, position);
         }
+    }
+
+    internal Crate AddCrate(CrateKind kind, Weapon? weapon, Vector position)
+    {
+        var crate = new Crate(_nextCrateId++, kind, weapon, position);
+        _crates.Add(crate);
+        return crate;
     }
 
     /// <summary>A random place in the open, or null if none of the places it tries has room.</summary>

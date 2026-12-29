@@ -103,6 +103,8 @@ public partial class Sounds : Node
         GameEventKind.WeaponPickedUp => "Pickup",
         GameEventKind.HealthPickedUp => "Heal",
         GameEventKind.PowerUpPickedUp => "PowerUp",
+        GameEventKind.CrateHit => "CrateHit",
+        GameEventKind.CrateDestroyed => "CrateBreak",
         GameEventKind.WormHurt => "Hurt",
         GameEventKind.WormDied => "Death",
         GameEventKind.WormRespawned => "Respawn",

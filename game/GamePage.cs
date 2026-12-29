@@ -32,6 +32,10 @@ public partial class GamePage : Control
         allPowerUps.ButtonPressed = GameSettings.StartWithAllPowerUps;
         allPowerUps.Toggled += isOn => GameSettings.StartWithAllPowerUps = isOn;
 
+        var cratesCanBreak = GetNode<CheckBox>("%CratesCanBreak");
+        cratesCanBreak.ButtonPressed = GameSettings.CratesCanBreak;
+        cratesCanBreak.Toggled += isOn => GameSettings.CratesCanBreak = isOn;
+
         AddCrateSliders(
             GetNode("%WeaponCrates"),
             GameSettings.MostWeaponCrates,

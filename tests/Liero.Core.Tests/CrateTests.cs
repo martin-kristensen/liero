@@ -97,22 +97,6 @@ public class CrateTests
         Assert.Equal(Weapon.Bazooka, worm.Weapon);
     }
 
-    [Fact]
-    public void There_are_never_more_than_three_weapon_crates()
-    {
-        // The worm stands still in its cave, so crates pile up elsewhere.
-        var world = new World(seed: 5, playerCount: 1);
-        var most = 0;
-
-        for (var tick = 0; tick < 6000; tick++)
-        {
-            world.Step(PlayerInput.None);
-            most = Math.Max(most, world.Crates.Count(crate => crate.Weapon != null));
-        }
-
-        Assert.Equal(3, most);
-    }
-
     private static World WorldWithCrate()
     {
         var world = CreateWorld();
@@ -135,6 +119,6 @@ public class CrateTests
             }
         }
 
-        return new World(terrain, playerCount: 1);
+        return new World(terrain, playerCount: 1, healthCrates: CrateDrops.None);
     }
 }

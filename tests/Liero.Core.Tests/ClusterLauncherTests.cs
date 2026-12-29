@@ -56,7 +56,7 @@ public class ClusterLauncherTests
     /// <summary>Fires down at an angle, and stops at the tick when the shot hits the floor.</summary>
     private static World FireAtFloor(Cell ground)
     {
-        var world = new World(TestMaps.RockFloor(width: 400, height: 120, FloorY, ground), playerCount: 1, healthPerCrate: 0);
+        var world = new World(TestMaps.RockFloor(width: 400, height: 120, FloorY, ground), playerCount: 1, healthCrates: CrateDrops.None);
         world.Worms[0].PickUp(Weapon.ClusterLauncher);
         for (var tick = 0; tick < 120; tick++)
         {

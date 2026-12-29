@@ -38,25 +38,20 @@ The shovel also hurts worms right in front of you: 5 health for each stab, about
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
-the map. Touch one to take the weapon, and keep it until you die. Game settings decide how many there are:
+the map. Touch one to take the weapon, and keep it until you die.
 
-| Weapon crates | Most at once | A new one every |
-| --- | --- | --- |
-| None | 0 | - |
-| Rare | 2 | 20 seconds |
-| Normal | 3 | 10 seconds |
-| Many | 6 | 4 seconds |
+Game settings decide how many crates there are. Weapon crates and health crates have the same two settings: the most
+that can be on the map at once, and how long it takes before a new one drops. The clock stands still while the map has
+as many as it can have. Both start out with two crates and 20 seconds. None at once turns them off.
 
-If worms start with nothing, the most crates are there from the beginning, and None cannot be chosen. If they start
-with all weapons, there are no weapon crates. The numbers are for the small map. The large map is twice
-as wide, so it gets twice as many, twice as often. They are in `src/Liero.Core/WeaponDrops.cs`.
+If worms start with nothing, all the weapon crates are there from the beginning, and there is always at least one. If
+they start with all weapons, there are no weapon crates.
 
 Arrows at the edge of the screen point to crates outside the picture: yellow for weapons, white with a red cross for
 health.
 
-A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu, where you can also
-turn them off. There is never more than one on the map, and the next
-comes 15 seconds after the last was taken. Worms with full health leave it alone.
+A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu. Worms with full health
+leave it alone.
 
 The light machine gun has 30 shots, enough for four seconds, and then cools down for one.
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket

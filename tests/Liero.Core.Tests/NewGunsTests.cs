@@ -99,7 +99,7 @@ public class NewGunsTests
     public void Dirt_never_covers_worms_or_crates(int seed)
     {
         var buttons = new Random(seed);
-        var world = new World((uint)seed, playerCount: 2, startingWeapons: [Weapon.DirtGun], weaponDrops: WeaponDrops.Many);
+        var world = new World((uint)seed, playerCount: 2, startingWeapons: [Weapon.DirtGun], weaponCrates: new CrateDrops(Max: 6, Seconds: 4));
         var builds = 0;
         for (var tick = 0; tick < 3000; tick++)
         {

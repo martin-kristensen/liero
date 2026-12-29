@@ -88,7 +88,7 @@ public class HeavyMachineGunTests
 
     private static World WorldWithGun()
     {
-        var world = new World(new Terrain(200, 100), playerCount: 1);
+        var world = new World(new Terrain(200, 100), playerCount: 1, crateWeapons: [], healthCrates: CrateDrops.None);
         world.Worms[0].PickUp(Gun);
         return world;
     }

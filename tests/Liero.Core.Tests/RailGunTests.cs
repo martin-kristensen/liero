@@ -168,7 +168,7 @@ public class RailGunTests
             TestMaps.RockFloor(width: 400, height: 120, FloorY),
             playerCount: 1,
             startingWeapons: [Weapon.RailGun],
-            healthPerCrate: 0);
+            healthCrates: CrateDrops.None);
         LetFall(world, PlayerInput.None);
         if (fill != Cell.Air)
         {
@@ -185,7 +185,7 @@ public class RailGunTests
             TestMaps.RockFloor(width: 400, height: 120, FloorY),
             playerCount: 2,
             startingWeapons: [Weapon.RailGun],
-            healthPerCrate: 0);
+            healthCrates: CrateDrops.None);
         LetFall(world, PlayerInput.None, PlayerInput.None);
         return world;
     }

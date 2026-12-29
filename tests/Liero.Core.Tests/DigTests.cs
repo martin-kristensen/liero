@@ -81,7 +81,7 @@ public class DigTests
     [Fact]
     public void Starting_without_weapons_puts_crates_on_the_map_at_once()
     {
-        Assert.Equal(3, new World(seed: 1, playerCount: 2, startingWeapons: []).Crates.Count);
+        Assert.Equal(CrateDrops.Default.Max, new World(seed: 1, playerCount: 2, startingWeapons: []).Crates.Count);
         Assert.Empty(new World(seed: 1, playerCount: 2).Crates);
     }
 

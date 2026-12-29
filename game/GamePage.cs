@@ -25,7 +25,7 @@ public partial class GamePage : Control
             startButtons[i].Pressed += () =>
             {
                 GameSettings.StartWith = choice;
-                ShowWeaponDrops();
+                ShowWeaponCrates();
             };
         }
 
@@ -33,9 +33,26 @@ public partial class GamePage : Control
         AddChoices(mapSizes, MapSize.All, size => size.Name, size => GameSettings.MapSize = size);
         mapSizes.GetChild<Button>(MapSize.All.IndexOf(GameSettings.MapSize)).ButtonPressed = true;
 
-        AddChoices(GetNode("%WeaponDrops"), WeaponDrops.All, drops => drops.Name, drops => GameSettings.WeaponDrops = drops);
-        ShowWeaponDrops();
-        ShowHealthChoices();
+        AddCrateSliders(
+            GetNode("%WeaponCrates"),
+            GameSettings.MostWeaponCrates,
+            GameSettings.WeaponCrates,
+            crates => GameSettings.WeaponCrates = crates);
+        ShowWeaponCrates();
+
+        var healthCrates = GetNode("%HealthCrates");
+        AddCrateSliders(
+            healthCrates,
+            GameSettings.MostHealthCrates,
+            GameSettings.HealthCrates,
+            crates => GameSettings.HealthCrates = crates);
+        AddSlider(
+            healthCrates,
+            "Heals",
+            (GameSettings.LeastHealthPerCrate, GameSettings.MostHealthPerCrate, Step: 5),
+            GameSettings.HealthPerCrate,
+            health => $"{health} health",
+            health => GameSettings.HealthPerCrate = health);
     }
 
     /// <summary>Fills a row with one button for each choice, where only one can be down.</summary>
@@ -58,50 +75,67 @@ public partial class GamePage : Control
         }
     }
 
-    /// <summary>What players start with decides which choices make sense.</summary>
-    private void ShowWeaponDrops()
+    /// <summary>The two settings that every kind of crate has.</summary>
+    private static void AddCrateSliders(Node grid, int most, CrateDrops current, Action<CrateDrops> choose)
+    {
+        AddSlider(
+            grid,
+            "Most at once",
+            (0, most, Step: 1),
+            current.Max,
+            max => max == 0 ? "None" : $"{max}",
+            max => choose(current = current with { Max = max }));
+        AddSlider(
+            grid,
+            "New one every",
+            (GameSettings.FewestCrateSeconds, GameSettings.MostCrateSeconds, Step: 5),
+            current.Seconds,
+            seconds => $"{seconds} seconds",
+            seconds => choose(current = current with { Seconds = seconds }));
+    }
+
+    /// <summary>Adds a row to a grid with three columns: what it is, a slider, and what it is set to.</summary>
+    private static void AddSlider(
+        Node grid,
+        string text,
+        (int Min, int Max, int Step) range,
+        int current,
+        Func<int, string> describe,
+        Action<int> choose)
+    {
+        var slider = new HSlider
+        {
+            Name = text.Replace(" ", ""),
+            CustomMinimumSize = new Vector2(200, 40),
+            MinValue = range.Min,
+            MaxValue = range.Max,
+            Step = range.Step,
+            Value = current,
+        };
+        var value = new Label { Text = describe(current), CustomMinimumSize = new Vector2(110, 0) };
+        slider.ValueChanged += number =>
+        {
+            value.Text = describe((int)number);
+            choose((int)number);
+        };
+
+        grid.AddChild(new Label { Text = text });
+        grid.AddChild(slider);
+        grid.AddChild(value);
+    }
+
+    /// <summary>What players start with decides whether there can be weapon crates, and whether there must be.</summary>
+    private void ShowWeaponCrates()
     {
         var hasAll = GameSettings.StartWith == StartWith.AllWeapons;
         GetNode<Control>("%WeaponCard").Modulate = new Color(1, 1, 1, hasAll ? 0.35f : 1);
 
-        var buttons = GetNode("%WeaponDrops").GetChildren().Cast<Button>().ToArray();
-        for (var i = 0; i < buttons.Length; i++)
+        var sliders = GetNode("%WeaponCrates").GetChildren().OfType<Slider>().ToArray();
+        sliders[0].MinValue = GameSettings.FewestWeaponCrates;
+        foreach (var slider in sliders)
         {
-            var drops = WeaponDrops.All[i];
-            buttons[i].SetPressedNoSignal(drops == GameSettings.WeaponDropsInGame);
-            buttons[i].Disabled = hasAll || (drops == WeaponDrops.None && GameSettings.StartWith == StartWith.Nothing);
-        }
-    }
-
-    private void ShowHealthChoices()
-    {
-        var hasCrates = GetNode<CheckBox>("%HealthCrates");
-        var amount = GetNode<Slider>("%HealthPerCrate");
-        amount.MinValue = GameSettings.LeastHealthPerCrate;
-        amount.MaxValue = GameSettings.MostHealthPerCrate;
-        amount.Value = GameSettings.HealthPerCrate;
-        hasCrates.ButtonPressed = GameSettings.HasHealthCrates;
-        ShowAmount();
-
-        amount.ValueChanged += health =>
-        {
-            GameSettings.HealthPerCrate = (int)health;
-            ShowAmount();
-        };
-        hasCrates.Toggled += isOn =>
-        {
-            GameSettings.HasHealthCrates = isOn;
-            ShowAmount();
-        };
-
-        void ShowAmount()
-        {
-            GetNode<Label>("%HealthAmount").Text = $"Heals {GameSettings.HealthPerCrate} health";
-
-            // The amount means nothing without crates, so it is dimmed then.
-            amount.Editable = GameSettings.HasHealthCrates;
-            amount.FocusMode = GameSettings.HasHealthCrates ? FocusModeEnum.All : FocusModeEnum.None;
-            GetNode<Control>("%HealthAmountRows").Modulate = new Color(1, 1, 1, GameSettings.HasHealthCrates ? 1 : 0.35f);
+            slider.Editable = !hasAll;
+            slider.FocusMode = hasAll ? FocusModeEnum.None : FocusModeEnum.All;
         }
     }
 }

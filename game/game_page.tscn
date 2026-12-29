@@ -113,9 +113,11 @@ theme_override_constants/separation = 12
 theme_override_font_sizes/font_size = 24
 text = "Weapon crates"
 
-[node name="WeaponDrops" type="HBoxContainer" parent="Center/Rows/Cards/Crates/WeaponCard/Rows"]
+[node name="WeaponCrates" type="GridContainer" parent="Center/Rows/Cards/Crates/WeaponCard/Rows"]
 unique_name_in_owner = true
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+columns = 3
 
 [node name="HealthCard" type="PanelContainer" parent="Center/Rows/Cards/Crates"]
 size_flags_vertical = 3
@@ -128,25 +130,11 @@ theme_override_constants/separation = 12
 theme_override_font_sizes/font_size = 24
 text = "Health crates"
 
-[node name="HealthCrates" type="CheckBox" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
+[node name="HealthCrates" type="GridContainer" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 46)
-text = "Drop health crates"
-
-[node name="HealthAmountRows" type="VBoxContainer" parent="Center/Rows/Cards/Crates/HealthCard/Rows"]
-unique_name_in_owner = true
-theme_override_constants/separation = 6
-
-[node name="HealthAmount" type="Label" parent="Center/Rows/Cards/Crates/HealthCard/Rows/HealthAmountRows"]
-unique_name_in_owner = true
-text = "Heals 50 health"
-
-[node name="HealthPerCrate" type="HSlider" parent="Center/Rows/Cards/Crates/HealthCard/Rows/HealthAmountRows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 36)
-min_value = 25.0
-step = 5.0
-value = 50.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+columns = 3
 
 [node name="Back" type="Button" parent="Center/Rows"]
 unique_name_in_owner = true

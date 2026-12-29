@@ -41,47 +41,6 @@ public class HealthCrateTests
         Assert.Equal(Worm.MaxHealth, worm.Health);
     }
 
-    [Fact]
-    public void There_is_never_more_than_one_and_it_does_not_take_the_place_of_a_weapon()
-    {
-        var world = new World(FlatMap(), playerCount: 1, startingWeapons: [], seed: 3);
-        var mostHealth = 0;
-        var mostInAll = 0;
-
-        for (var tick = 0; tick < 6000; tick++)
-        {
-            world.Step(PlayerInput.None);
-            mostHealth = Math.Max(mostHealth, world.Crates.Count(crate => crate.Weapon == null));
-            mostInAll = Math.Max(mostInAll, world.Crates.Count);
-        }
-
-        Assert.Equal(1, mostHealth);
-        Assert.Equal(4, mostInAll);
-    }
-
-    [Fact]
-    public void The_next_one_comes_fifteen_seconds_after_the_last_was_taken()
-    {
-        var world = WorldWithHealthCrate();
-        world.Worms[0].TakeDamage(10);
-        WalkToCrate(world);
-
-        // The clock already moved once in the tick when the crate was taken.
-        Step(world, 15 * World.TicksPerSecond - 2);
-        Assert.Empty(world.Crates);
-
-        world.Step(PlayerInput.None);
-        Assert.Null(Assert.Single(world.Crates).Weapon);
-    }
-
-    [Fact]
-    public void Health_crates_can_be_turned_off()
-    {
-        var world = WorldWithHealthCrate(healthPerCrate: 0);
-        Step(world, 1000);
-        Assert.Empty(world.Crates);
-    }
-
     /// <summary>Walks until the worm touches the crate, whether it takes it or not.</summary>
     private static void WalkToCrate(World world)
     {
@@ -96,7 +55,12 @@ public class HealthCrateTests
 
     private static World WorldWithHealthCrate(int healthPerCrate = World.DefaultHealthPerCrate)
     {
-        var world = new World(FlatMap(), playerCount: 1, crateWeapons: [], healthPerCrate: healthPerCrate);
+        var world = new World(
+            FlatMap(),
+            playerCount: 1,
+            crateWeapons: [],
+            healthPerCrate: healthPerCrate,
+            healthCrates: new CrateDrops(Max: 1, Seconds: 30));
         Step(world, 15 * World.TicksPerSecond);
         return world;
     }

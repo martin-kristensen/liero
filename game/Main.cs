@@ -77,8 +77,9 @@ public partial class Main : Node3D
             GameSettings.KillsToWin,
             GameSettings.StartingWeapons,
             GameSettings.CrateWeapons,
-            GameSettings.HasHealthCrates ? GameSettings.HealthPerCrate : 0,
-            GameSettings.WeaponDropsInGame,
+            GameSettings.HealthPerCrate,
+            GameSettings.WeaponCrates,
+            GameSettings.HealthCrates,
             GameSettings.MapSize);
 
         _projectiles.Clear();

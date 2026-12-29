@@ -77,7 +77,7 @@ public class CombatTests
             TestMaps.RockFloor(width: 60, height: 100, floorY: 80),
             playerCount: 2,
             startingWeapons: [Weapon.Bazooka with { BlastRadius = 200, BlastDamage = 1000 }],
-            healthPerCrate: 0);
+            healthCrates: CrateDrops.None);
         Run(world, PlayerInput.None, 120);
 
         for (var tick = 0; tick < 100 && world.Worms[0].IsAlive; tick++)

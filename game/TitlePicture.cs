@@ -17,7 +17,7 @@ public partial class TitlePicture : SubViewportContainer
         GameSettings.Players.Length,
         startingWeapons: [Weapon.Bazooka],
         crateWeapons: [],
-        healthPerCrate: 0);
+        healthCrates: CrateDrops.None);
 
     public override void _Ready()
     {

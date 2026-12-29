@@ -19,6 +19,11 @@ public static class GameSettings
 {
     public const int MostKillsToWin = 50;
 
+    public const int MostWeaponCrates = 10;
+    public const int MostHealthCrates = 5;
+    public const int FewestCrateSeconds = 5;
+    public const int MostCrateSeconds = 60;
+
     public const int LeastHealthPerCrate = 25;
     public const int MostHealthPerCrate = Worm.MaxHealth;
 
@@ -40,20 +45,15 @@ public static class GameSettings
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
-    /// <summary>What was chosen in the menu. See <see cref="WeaponDropsInGame"/> for what it comes to.</summary>
-    public static WeaponDrops WeaponDrops { get; set; } = WeaponDrops.Normal;
+    /// <summary>There are none when everyone starts with all weapons, since then there is nothing left to find.</summary>
+    public static CrateDrops WeaponCrates { get; set; } = CrateDrops.Default;
 
-    /// <summary>There is nothing to drop when everyone has it all, and without any weapons nobody could win.</summary>
-    public static WeaponDrops WeaponDropsInGame => StartWith switch
-    {
-        StartWith.AllWeapons => WeaponDrops.None,
-        StartWith.Nothing when WeaponDrops == WeaponDrops.None => WeaponDrops.Rare,
-        _ => WeaponDrops,
-    };
+    /// <summary>Players who start with nothing must be able to find a weapon.</summary>
+    public static int FewestWeaponCrates => StartWith == StartWith.Nothing ? 1 : 0;
 
-    public static bool HasHealthCrates { get; set; } = true;
+    public static CrateDrops HealthCrates { get; set; } = CrateDrops.Default;
 
-    /// <summary>How much a health crate heals. Kept while they are turned off, for when they are turned on again.</summary>
+    /// <summary>How much a health crate heals.</summary>
     public static int HealthPerCrate { get; set; } = World.DefaultHealthPerCrate;
 
     /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
@@ -77,8 +77,8 @@ public static class GameSettings
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(MapSize));
         file.SetValue(GameSection, "start_with", (int)StartWith);
-        file.SetValue(GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops));
-        file.SetValue(GameSection, "health_crates", HasHealthCrates);
+        SaveCrates(file, "weapon_crates", WeaponCrates);
+        SaveCrates(file, "health_crates", HealthCrates);
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
@@ -108,9 +108,8 @@ public static class GameSettings
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         MapSize = MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(MapSize), MapSize.All.Length)];
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
-        WeaponDrops = WeaponDrops.All[
-            LoadIndex(file, GameSection, "weapon_drops", WeaponDrops.All.IndexOf(WeaponDrops), WeaponDrops.All.Length)];
-        HasHealthCrates = file.GetValue(GameSection, "health_crates", HasHealthCrates).AsBool();
+        WeaponCrates = LoadCrates(file, "weapon_crates", WeaponCrates, FewestWeaponCrates, MostWeaponCrates);
+        HealthCrates = LoadCrates(file, "health_crates", HealthCrates, 0, MostHealthCrates);
         HealthPerCrate = Math.Clamp(
             file.GetValue(GameSection, "health_per_crate", HealthPerCrate).AsInt32(),
             LeastHealthPerCrate,
@@ -126,6 +125,19 @@ public static class GameSettings
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
         }
     }
+
+    private static void SaveCrates(ConfigFile file, string name, CrateDrops crates)
+    {
+        file.SetValue(GameSection, $"{name}_max", crates.Max);
+        file.SetValue(GameSection, $"{name}_seconds", crates.Seconds);
+    }
+
+    private static CrateDrops LoadCrates(ConfigFile file, string name, CrateDrops current, int fewest, int most) => new(
+        Math.Clamp(file.GetValue(GameSection, $"{name}_max", current.Max).AsInt32(), fewest, most),
+        Math.Clamp(
+            file.GetValue(GameSection, $"{name}_seconds", current.Seconds).AsInt32(),
+            FewestCrateSeconds,
+            MostCrateSeconds));
 
     private static int LoadIndex(ConfigFile file, string section, string key, int current, int count) =>
         Math.Clamp(file.GetValue(section, key, current).AsInt32(), 0, count - 1);

@@ -38,10 +38,14 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins. Then you see what both players did, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.
 
+In capture the flag (CTF), each player has a flag on a platform, and starts and comes back there. Take the other flag and
+bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its owner sends it home
+by touching it, and otherwise it goes home after 30 seconds. The first to 3 rounds wins (also a setting).
+
 The main screen has five pages with settings:
 
-- Game settings: a normal game or a gun game (start with all weapons, lose each one after a kill with it, and win when
-  none is left; the shovel and the dirt gun do not count), how many kills it takes to win, what the
+- Game settings: a normal game, capture the flag or a gun game (start with all weapons, lose each one after a kill with it, and win when
+  none is left; the shovel and the dirt gun do not count), how many kills or rounds it takes to win, what the
   players start with (weapons, and maybe all power-ups at the highest level), which crates drop, and whether they can be
   destroyed.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and

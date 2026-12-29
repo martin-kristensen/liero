@@ -10,8 +10,15 @@ public partial class GamePage : Control
 {
     public override void _Ready()
     {
-        AddMode("%Normal", isGunGame: false);
-        AddMode("%GunGame", isGunGame: true);
+        AddMode("%Normal", GameMode.Normal);
+        AddMode("%GunGame", GameMode.GunGame);
+        AddMode("%CaptureTheFlag", GameMode.CaptureTheFlag);
+
+        var flagsToWin = GetNode<SpinBox>("%FlagsToWin");
+        flagsToWin.MaxValue = GameSettings.MostFlagsToWin;
+        flagsToWin.Value = GameSettings.FlagsToWin;
+        flagsToWin.UpdateOnTextChanged = true;
+        flagsToWin.ValueChanged += flags => GameSettings.FlagsToWin = (int)flags;
 
         var killsToWin = GetNode<SpinBox>("%KillsToWin");
         killsToWin.MaxValue = GameSettings.MostKillsToWin;
@@ -86,13 +93,13 @@ public partial class GamePage : Control
             seconds => choose(current = current with { Seconds = seconds }));
     }
 
-    private void AddMode(string buttonName, bool isGunGame)
+    private void AddMode(string buttonName, GameMode mode)
     {
         var button = GetNode<Button>(buttonName);
-        button.ButtonPressed = GameSettings.IsGunGame == isGunGame;
+        button.ButtonPressed = GameSettings.Mode == mode;
         button.Pressed += () =>
         {
-            GameSettings.IsGunGame = isGunGame;
+            GameSettings.Mode = mode;
             ShowWhatApplies();
         };
     }
@@ -103,17 +110,18 @@ public partial class GamePage : Control
     /// </summary>
     private void ShowWhatApplies()
     {
-        var isNormal = !GameSettings.IsGunGame;
-        GetNode<Control>("%GunGameHelp").Visible = !isNormal;
-        GetNode<Control>("%KillsRow").Visible = isNormal;
-        GetNode<Control>("%StartWith").Modulate = Faded(isNormal);
+        var canChooseStart = GameSettings.Mode != GameMode.GunGame;
+        GetNode<Control>("%GunGameHelp").Visible = !canChooseStart;
+        GetNode<Control>("%KillsRow").Visible = GameSettings.Mode == GameMode.Normal;
+        GetNode<Control>("%FlagsRow").Visible = GameSettings.Mode == GameMode.CaptureTheFlag;
+        GetNode<Control>("%StartWith").Modulate = Faded(canChooseStart);
         foreach (var button in GetNode("%StartWith").GetChildren().Cast<Button>())
         {
-            button.Disabled = !isNormal;
-            button.FocusMode = isNormal ? FocusModeEnum.All : FocusModeEnum.None;
+            button.Disabled = !canChooseStart;
+            button.FocusMode = canChooseStart ? FocusModeEnum.All : FocusModeEnum.None;
         }
 
-        var hasWeaponCrates = isNormal && GameSettings.StartWith != StartWith.AllWeapons;
+        var hasWeaponCrates = canChooseStart && GameSettings.StartWith != StartWith.AllWeapons;
         GetNode<Control>("%WeaponCard").Modulate = Faded(hasWeaponCrates);
         var sliders = GetNode("%WeaponCrates").GetChildren().OfType<Slider>().ToArray();
         sliders[0].MinValue = GameSettings.FewestWeaponCrates;

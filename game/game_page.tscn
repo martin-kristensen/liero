@@ -58,7 +58,7 @@ theme_override_constants/separation = 8
 
 [node name="Normal" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/Mode"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(156, 46)
+custom_minimum_size = Vector2(100, 46)
 size_flags_horizontal = 3
 toggle_mode = true
 button_group = SubResource("mode")
@@ -66,11 +66,20 @@ text = "Normal"
 
 [node name="GunGame" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/Mode"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(156, 46)
+custom_minimum_size = Vector2(100, 46)
 size_flags_horizontal = 3
 toggle_mode = true
 button_group = SubResource("mode")
 text = "Gun game"
+
+[node name="CaptureTheFlag" type="Button" parent="Center/Rows/Cards/MatchCard/Rows/Mode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 46)
+size_flags_horizontal = 3
+tooltip_text = "Capture the flag: bring the other player's flag home to your own"
+toggle_mode = true
+button_group = SubResource("mode")
+text = "CTF"
 
 [node name="HowToWin" type="MarginContainer" parent="Center/Rows/Cards/MatchCard/Rows"]
 custom_minimum_size = Vector2(0, 46)
@@ -88,6 +97,22 @@ custom_minimum_size = Vector2(140, 46)
 min_value = 1.0
 max_value = 50.0
 value = 10.0
+alignment = 1
+
+[node name="FlagsRow" type="HBoxContainer" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin"]
+unique_name_in_owner = true
+visible = false
+
+[node name="FlagsLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin/FlagsRow"]
+size_flags_horizontal = 3
+text = "Rounds to win"
+
+[node name="FlagsToWin" type="SpinBox" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin/FlagsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 46)
+min_value = 1.0
+max_value = 20.0
+value = 3.0
 alignment = 1
 
 [node name="GunGameHelp" type="Label" parent="Center/Rows/Cards/MatchCard/Rows/HowToWin"]

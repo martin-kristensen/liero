@@ -78,25 +78,31 @@ public sealed class Bot
             _shot = null;
             _values.Clear();
             var tool = ChooseWeapon(worm);
-            return tool | (FindGoal(worm, null) is { } crate ? _legs.GoTo(worm, crate, _previous) : _legs.Stop(worm, _previous));
+            var alone = FindGoal(worm, null) ?? BotPlan.FindFlagGoal(_world, worm);
+            return tool | (alone is { } place ? _legs.GoTo(worm, place, _previous) : _legs.Stop(worm, _previous));
         }
 
         Watch(worm, enemy);
         var switching = ChooseWeapon(worm);
 
-        if (_shot is { } shot)
+        var flagGoal = BotPlan.FindFlagGoal(_world, worm);
+        var isInAHurry = flagGoal is { } flag && BotPlan.IsInAHurry(_world, worm, enemy, flag);
+        if (_shot is { } shot && !isInAHurry)
         {
             _ticksWithShot++;
             return switching | Fight(worm, enemy, shot);
         }
 
         _ticksWithShot = 0;
-        if (worm.Center.DistanceTo(enemy.Center) < StabDistance)
+        if (worm.Center.DistanceTo(enemy.Center) < StabDistance && !isInAHurry)
         {
             return switching | Stab(worm, enemy);
         }
 
-        return switching | Prepare(worm) | _legs.GoTo(worm, FindGoal(worm, enemy) ?? enemy.Center, _previous);
+        return switching | Prepare(worm) | _legs.GoTo(
+            worm,
+            (isInAHurry ? flagGoal : FindGoal(worm, enemy) ?? flagGoal) ?? enemy.Center,
+            _previous);
     }
 
     /// <summary>Remembers where the enemy was a moment ago, and finds out how to hit it with the weapon it holds.</summary>

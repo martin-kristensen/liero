@@ -50,6 +50,39 @@ public class BotTests
         Assert.All(world.Worms, worm => Assert.NotNull(worm.Stats.MostUsedWeapon));
     }
 
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void A_bot_brings_home_flags(string levelName)
+    {
+        var level = BotLevel.All.Single(level => level.Name == levelName);
+        var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag, flagsToWin: 2);
+        var bot = new Bot(world, player: 1, level, seed: 1);
+
+        for (var tick = 0; tick < 3 * Minute && world.Winner == null; tick++)
+        {
+            world.Step(PlayerInput.None, bot.Think());
+        }
+
+        Assert.Equal(world.Worms[1], world.Winner);
+    }
+
+    [Fact]
+    public void A_bot_sends_its_own_flag_home()
+    {
+        var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag);
+        var bot = new Bot(world, player: 1, BotLevel.Normal, seed: 1);
+        var flag = world.Flags[1];
+        flag.GiveTo(world.Worms[0]);
+        world.Worms[0].TakeDamage(1000);
+
+        for (var tick = 0; tick < 25 * World.TicksPerSecond && !flag.IsHome; tick++)
+        {
+            world.Step(PlayerInput.None, bot.Think());
+        }
+
+        Assert.True(flag.IsHome);
+    }
+
     [Fact]
     public void The_same_seeds_give_the_same_fight()
     {

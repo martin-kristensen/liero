@@ -119,6 +119,22 @@ public partial class WormView : Node3D
     /// <summary>In a gun game, when it got a kill with this weapon.</summary>
     public void ShowFinished(Weapon weapon) => ShowText($"{weapon.Name} done!");
 
+    /// <summary>Does nothing for events that are not about flags.</summary>
+    public void ShowFlagEvent(GameEventKind kind)
+    {
+        var text = kind switch
+        {
+            GameEventKind.FlagTaken => "Got the flag!",
+            GameEventKind.FlagReturned => "Flag is safe!",
+            GameEventKind.FlagCaptured => "Score!",
+            _ => null,
+        };
+        if (text != null)
+        {
+            ShowText(text);
+        }
+    }
+
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
     /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>

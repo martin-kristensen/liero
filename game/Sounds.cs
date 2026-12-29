@@ -120,6 +120,12 @@ public partial class Sounds : Node
         GameEventKind.HealthPickedUp => "Heal",
         GameEventKind.PowerUpPickedUp => "PowerUp",
         GameEventKind.WeaponFinished => "PowerUp",
+        GameEventKind.FlagTaken => "Pickup",
+        GameEventKind.FlagReturned => "Heal",
+        GameEventKind.FlagCaptured => "PowerUp",
+
+        // The worm has just died, and that can be heard.
+        GameEventKind.FlagDropped => null,
         GameEventKind.CrateHit => "CrateHit",
         GameEventKind.CrateDestroyed => "CrateBreak",
         GameEventKind.WormHurt => "Hurt",

@@ -18,6 +18,7 @@ public enum StartWith
 public static class GameSettings
 {
     public const int MostKillsToWin = 50;
+    public const int MostFlagsToWin = 20;
 
     public const int MostWeaponCrates = 10;
     public const int MostHealthCrates = 5;
@@ -39,8 +40,10 @@ public static class GameSettings
         new() { Name = "Blue", ColorIndex = 1 },
     ];
 
-    /// <summary>Whether players need a kill with each weapon to win, instead of a number of kills.</summary>
-    public static bool IsGunGame { get; set; }
+    public static GameMode Mode { get; set; }
+
+    /// <summary>In capture the flag. The menu calls them rounds.</summary>
+    public static int FlagsToWin { get; set; } = World.DefaultFlagsToWin;
 
     public static int KillsToWin { get; set; } = World.DefaultKillsToWin;
 
@@ -80,7 +83,7 @@ public static class GameSettings
     /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
     public static HashSet<Weapon> WeaponsLeftOut { get; } = [];
 
-    public static ImmutableArray<Weapon> StartingWeapons => IsGunGame ? ChosenWeapons : StartWith switch
+    public static ImmutableArray<Weapon> StartingWeapons => Mode == GameMode.GunGame ? ChosenWeapons : StartWith switch
     {
         StartWith.Nothing => [],
         StartWith.LightMachineGun => Weapon.AtStart,
@@ -99,7 +102,8 @@ public static class GameSettings
     public static void Save()
     {
         var file = new ConfigFile();
-        file.SetValue(GameSection, "gun_game", IsGunGame);
+        file.SetValue(GameSection, "mode", (int)Mode);
+        file.SetValue(GameSection, "flags_to_win", FlagsToWin);
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(Map.Size));
         file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
@@ -151,7 +155,8 @@ public static class GameSettings
             return;
         }
 
-        IsGunGame = file.GetValue(GameSection, "gun_game", IsGunGame).AsBool();
+        Mode = (GameMode)LoadIndex(file, GameSection, "mode", (int)Mode, Enum.GetValues<GameMode>().Length);
+        FlagsToWin = Math.Clamp(file.GetValue(GameSection, "flags_to_win", FlagsToWin).AsInt32(), 1, MostFlagsToWin);
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         Map = new MapSettings(
             MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(Map.Size), MapSize.All.Length)],

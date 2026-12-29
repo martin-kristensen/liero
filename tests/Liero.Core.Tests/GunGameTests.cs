@@ -109,7 +109,7 @@ public class GunGameTests
     [Fact]
     public void There_are_no_weapons_in_crates()
     {
-        var world = new World(seed: 1, playerCount: 2, isGunGame: true);
+        var world = new World(seed: 1, playerCount: 2, mode: GameMode.GunGame);
         for (var tick = 0; tick < 60 * World.TicksPerSecond; tick++)
         {
             world.Step(PlayerInput.None, PlayerInput.None);
@@ -145,7 +145,7 @@ public class GunGameTests
             startingWeapons: [.. weapons],
             healthCrates: new CrateDrops(Max: 0, Seconds: 20),
             powerUpCrates: new CrateDrops(Max: 0, Seconds: 20),
-            isGunGame: true);
+            mode: GameMode.GunGame);
         for (var tick = 0; tick < 120; tick++)
         {
             world.Step(PlayerInput.None, PlayerInput.None);

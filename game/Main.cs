@@ -14,6 +14,7 @@ public partial class Main : Node3D
     private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
     private readonly List<WormView> _wormViews = [];
     private readonly List<PlayerPanel> _panels = [];
+    private readonly List<FlagView> _flagViews = [];
     private readonly Dictionary<Weapon, Texture2D> _weaponPictures = [];
 
     private World _world = null!;
@@ -28,7 +29,7 @@ public partial class Main : Node3D
     private Effects _effects = null!;
     private Splatter _splatter = null!;
     private GameCamera _camera = null!;
-    private CrateArrows _crateArrows = null!;
+    private Arrows _arrows = null!;
     private MiniMap _miniMap = null!;
     private PanelFader _panelFader = null!;
     private Sounds _sounds = null!;
@@ -52,7 +53,7 @@ public partial class Main : Node3D
         _splatter = new Splatter(_terrainView);
         _sounds = GetNode<Sounds>("Sounds");
         _camera = GetNode<GameCamera>("Camera3D");
-        _crateArrows = GetNode<CrateArrows>("Hud/CrateArrows");
+        _arrows = GetNode<Arrows>("Hud/Arrows");
         _miniMap = GetNode<MiniMap>("Hud/MiniMap");
         _miniMap.Visible = GameSettings.ShowMiniMap;
         _panelFader = GetNode<PanelFader>("Hud/PanelFader");
@@ -120,13 +121,15 @@ public partial class Main : Node3D
             GameSettings.StartWithAllPowerUps,
             [.. Players.Select(player => player.AutoWeaponSwap)],
             GameSettings.CratesCanBreak,
-            GameSettings.IsGunGame);
+            GameSettings.Mode,
+            GameSettings.FlagsToWin);
         _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 
         _projectiles.Clear();
         _crates.Clear();
         _splatter.Clear();
+        AddFlags();
         _winSplash.Close();
         for (var player = 0; player < _panels.Count; player++)
         {
@@ -169,6 +172,11 @@ public partial class Main : Node3D
             if (gameEvent.Kind == GameEventKind.WeaponFinished && player is { } killer)
             {
                 _wormViews[killer].ShowFinished(gameEvent.Weapon!);
+            }
+
+            if (player is { } runner)
+            {
+                _wormViews[runner].ShowFlagEvent(gameEvent.Kind);
             }
 
             // When the worm switches to the weapon, its name is shown anyway.
@@ -226,12 +234,30 @@ public partial class Main : Node3D
         _panels.Add(panel);
     }
 
+    /// <summary>There are only flags in capture the flag, and they are in new places in each round.</summary>
+    private void AddFlags()
+    {
+        _flagViews.ForEach(view => view.QueueFree());
+        _flagViews.Clear();
+        for (var player = 0; player < _world.Flags.Count; player++)
+        {
+            var view = new FlagView(_world.Flags[player], Players[player].Color);
+            AddChild(view);
+            _flagViews.Add(view);
+        }
+    }
+
     private void ShowWorld()
     {
         _terrainView.ShowTerrain(_world.Terrain);
         _projectiles.Show(_world.Projectiles);
         _crates.Show(_world.Crates);
-        _crateArrows.ShowCrates(_world.Crates);
+        _arrows.ShowWorld(_world);
+        for (var i = 0; i < _flagViews.Count; i++)
+        {
+            _flagViews[i].ShowFlag(_world.Flags[i]);
+        }
+
         if (_miniMap.Visible)
         {
             _miniMap.ShowWorld(_world);
@@ -241,7 +267,7 @@ public partial class Main : Node3D
         {
             var worm = _world.Worms[player];
             _wormViews[player].ShowWorm(worm);
-            _panels[player].ShowScore(worm, _world.IsGunGame ? null : GameSettings.KillsToWin);
+            _panels[player].ShowScore(worm, _world.Mode);
             _panels[player].ShowWorm(worm, _weaponPictures);
         }
 

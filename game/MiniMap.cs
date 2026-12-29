@@ -10,6 +10,7 @@ public partial class MiniMap : Control
     private const float WormRadius = 4;
     private const float CrateSize = 6;
     private const float FrameWidth = 2;
+    private const float FlagSize = 14;
 
     /// <summary>
     /// The game can be seen through the ground, but the worms and crates stay clear. <see cref="PanelFader"/> makes
@@ -46,7 +47,7 @@ public partial class MiniMap : Control
             var size = new Vector2(CrateSize, CrateSize);
             var corner = ToMap(crate.Position) - size / 2;
             DrawRect(new Rect2(corner, size).Grow(1), Outline);
-            DrawRect(new Rect2(corner, size), CrateArrows.ColorOf(crate.Kind));
+            DrawRect(new Rect2(corner, size), Arrows.ColorOf(crate.Kind));
         }
 
         for (var player = 0; player < _world.Worms.Count; player++)
@@ -58,6 +59,24 @@ public partial class MiniMap : Control
                 DrawCircle(position, WormRadius + 1.5f, Outline);
                 DrawCircle(position, WormRadius, GameSettings.Players[player].Color);
             }
+        }
+
+        DrawFlags();
+    }
+
+    /// <summary>The platforms stay where they are when the flags are taken.</summary>
+    private void DrawFlags()
+    {
+        for (var player = 0; player < _world.Flags.Count; player++)
+        {
+            var flag = _world.Flags[player];
+            var color = GameSettings.Players[player].Color;
+            var platform = new Rect2(ToMap(flag.Home) - new Vector2(5, 0), new Vector2(10, 3));
+            DrawRect(platform.Grow(1), Outline);
+            DrawRect(platform, color);
+
+            // The pole stands in the middle of the platform, or on the worm.
+            Arrows.DrawFlag(this, ToMap(flag.Position) + new Vector2(FlagSize * 0.3f, -FlagSize / 2), FlagSize, color);
         }
     }
 

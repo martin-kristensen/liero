@@ -1,25 +1,26 @@
-using System.Collections.Generic;
+using System;
 using System.Linq;
 using Godot;
 using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>Points from the edge of the screen to each crate outside the picture.</summary>
-public partial class CrateArrows : Control
+/// <summary>Points from the edge of the screen to the crates, flags and empty platforms outside the picture.</summary>
+public partial class Arrows : Control
 {
     private const float BadgeSize = 24;
     private const float ArrowLength = 14;
     private const float Margin = 34;
 
     private static readonly Color Outline = new(0.06f, 0.05f, 0.06f);
+    private static readonly Color FlagBackground = new(0.25f, 0.2f, 0.18f);
     private static readonly Color WeaponColor = new(0.95f, 0.75f, 0.3f);
     private static readonly Color HealthColor = new(0.95f, 0.95f, 0.95f);
     private static readonly Color PowerUpColor = new(0.62f, 0.34f, 0.95f);
     private static readonly Color Yellow = new(1f, 0.88f, 0.3f);
     private static readonly Color Red = new(0.88f, 0.16f, 0.13f);
 
-    private IReadOnlyList<Crate> _crates = [];
+    private World? _world;
 
     [Export] public Camera3D Camera { get; set; } = null!;
 
@@ -33,25 +34,61 @@ public partial class CrateArrows : Control
         _ => WeaponColor,
     };
 
-    public void ShowCrates(IReadOnlyList<Crate> crates) => _crates = crates;
+    /// <summary>A small flag with its pole to the left, for the arrows and the mini-map.</summary>
+    public static void DrawFlag(CanvasItem canvas, Vector2 middle, float height, Color color)
+    {
+        var top = middle + new Vector2(-height * 0.35f, -height / 2);
+        canvas.DrawRect(new Rect2(top, new Vector2(height * 0.14f, height)), Colors.White);
+        canvas.DrawRect(new Rect2(top + new Vector2(height * 0.14f, 0), new Vector2(height * 0.65f, height * 0.5f)), color);
+    }
+
+    public void ShowWorld(World world) => _world = world;
 
     // The camera moves all the time, so draw again for every picture.
     public override void _Process(double delta) => QueueRedraw();
 
     public override void _Draw()
     {
-        var screen = GetRect();
-        var edge = screen.Grow(-Margin);
-        foreach (var crate in _crates)
+        if (_world == null)
         {
-            var middle = crate.Position with { Y = crate.Position.Y - Crate.Size / 2 };
-            var target = Camera.UnprojectPosition(WorldSpace.ToGodot(middle));
-            if (!screen.HasPoint(target))
+            return;
+        }
+
+        foreach (var crate in _world.Crates)
+        {
+            PointTo(crate.Center, ColorOf(crate.Kind), middle => DrawMark(middle, crate.Kind));
+        }
+
+        for (var player = 0; player < _world.Flags.Count; player++)
+        {
+            var flag = _world.Flags[player];
+            var color = GameSettings.Players[player].Color;
+            if (!flag.IsHome)
             {
-                DrawArrow(BesidePanels(target.Clamp(edge.Position, edge.End), edge), target, crate.Kind);
+                PointTo(flag.Home, color, DrawPlatform);
             }
+
+            PointTo(
+                flag.Position with { Y = flag.Position.Y - Flag.Height / 2 },
+                FlagBackground,
+                middle => DrawFlag(this, middle, BadgeSize * 0.8f, color));
         }
     }
+
+    private void PointTo(Vector place, Color color, Action<Vector2> drawMark)
+    {
+        var screen = GetRect();
+        var edge = screen.Grow(-Margin);
+        var target = Camera.UnprojectPosition(WorldSpace.ToGodot(place));
+        if (!screen.HasPoint(target))
+        {
+            DrawArrow(BesidePanels(target.Clamp(edge.Position, edge.End), edge), target, color, drawMark);
+        }
+    }
+
+    /// <summary>A platform without its flag.</summary>
+    private void DrawPlatform(Vector2 middle) =>
+        DrawBox(middle + Vector2.Down * BadgeSize * 0.2f, new Vector2(BadgeSize * 0.75f, BadgeSize * 0.25f), Outline);
 
     /// <summary>Moves a point that is behind a panel out below or beside it, whichever is closer.</summary>
     private Vector2 BesidePanels(Vector2 point, Rect2 edge)
@@ -74,10 +111,9 @@ public partial class CrateArrows : Control
         return point;
     }
 
-    /// <summary>A small picture of the crate, with a tip that points to the real one.</summary>
-    private void DrawArrow(Vector2 position, Vector2 target, CrateKind kind)
+    /// <summary>A small picture of the thing, with a tip that points to the real one.</summary>
+    private void DrawArrow(Vector2 position, Vector2 target, Color color, Action<Vector2> drawMark)
     {
-        var color = ColorOf(kind);
         var forward = position.DirectionTo(target);
         var side = forward.Orthogonal();
         var tipStart = position + forward * (BadgeSize * 0.75f);
@@ -86,7 +122,7 @@ public partial class CrateArrows : Control
 
         DrawBox(position, new Vector2(BadgeSize + 6, BadgeSize + 6), Outline);
         DrawBox(position, new Vector2(BadgeSize, BadgeSize), color);
-        DrawMark(position, kind);
+        drawMark(position);
 
         void DrawTip(Vector2 start, float length, float halfWidth, Color tipColor) =>
             DrawColoredPolygon([start - side * halfWidth, start + forward * length, start + side * halfWidth], tipColor);

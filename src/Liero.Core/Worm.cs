@@ -41,7 +41,7 @@ public sealed class Worm(
     /// <summary>Ticks between two clicks when the player holds the fire button on an empty weapon.</summary>
     private const int ClickDelay = 12;
 
-    private const int RespawnDelay = 120;
+    internal const int RespawnDelay = 120;
 
     // What each level of a power-up adds.
     private const int HealthPerLevel = 50;
@@ -102,6 +102,9 @@ public sealed class Worm(
 
     /// <summary>Worms this player has killed, minus the times it killed itself. Never below zero.</summary>
     public int Kills { get; internal set; }
+
+    /// <summary>In capture the flag, how many flags this player has brought home.</summary>
+    public int FlagsCaptured { get; internal set; }
 
     /// <summary>In a gun game, how many weapons this player has got a kill with.</summary>
     public int WeaponsFinished => _weaponsToFinish - _startingWeapons.Length;
@@ -316,6 +319,7 @@ public sealed class Worm(
         checksum.Add(Burn?.TicksLeft ?? 0);
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
+        checksum.Add(FlagsCaptured);
         foreach (var weapon in _startingWeapons)
         {
             checksum.Add(Core.Weapon.All.IndexOf(weapon));

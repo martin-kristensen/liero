@@ -152,7 +152,12 @@ public partial class WinSplash : Control
         }
 
         AddRow("", [.. players.Select(player => CreateText(player.Name, player.Color.Lightened(0.4f)))]);
-        if (world.IsGunGame)
+        if (world.Mode == GameMode.CaptureTheFlag)
+        {
+            AddNumbers("Flags brought home", worms, worm => worm.FlagsCaptured);
+        }
+
+        if (world.Mode == GameMode.GunGame)
         {
             AddNumbers("Weapons done", worms, worm => worm.WeaponsFinished);
         }

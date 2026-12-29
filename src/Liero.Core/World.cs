@@ -11,6 +11,7 @@ public sealed class World
 {
     public const int TicksPerSecond = 60;
     public const int DefaultKillsToWin = 10;
+    public const int DefaultFlagsToWin = 3;
     public const int DefaultHealthPerCrate = Worm.StartHealth / 2;
 
     public const int SpawnRadius = 16;
@@ -33,9 +34,11 @@ public sealed class World
     private readonly List<Worm> _worms = [];
     private readonly List<Projectile> _projectiles = [];
     private readonly List<Crate> _crates = [];
+    private readonly List<Flag> _flags = [];
     private readonly List<GameEvent> _events = [];
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
+    private readonly int _flagsToWin;
     private readonly ImmutableArray<Weapon> _crateWeapons;
     private readonly int _healthPerCrate;
     private readonly bool _cratesCanBreak;
@@ -59,7 +62,8 @@ public sealed class World
         ImmutableArray<bool>? switchesToPickups = null,
         bool cratesCanBreak = false,
         MapSettings? map = null,
-        bool isGunGame = false)
+        GameMode mode = GameMode.Normal,
+        int flagsToWin = DefaultFlagsToWin)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -74,15 +78,14 @@ public sealed class World
             startWithAllPowerUps,
             switchesToPickups,
             cratesCanBreak,
-            isGunGame)
+            mode,
+            flagsToWin)
     {
     }
 
     /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
     /// <param name="cratesCanBreak">Whether weapons hurt crates. If not, shots fly past them.</param>
-    /// <param name="isGunGame">
-    /// Whether the winner is the first to get a kill with each of the starting weapons, instead of a number of kills.
-    /// </param>
+    /// <param name="flagsToWin">Only used in capture the flag.</param>
     public World(
         Terrain terrain,
         int playerCount,
@@ -97,18 +100,20 @@ public sealed class World
         bool startWithAllPowerUps = false,
         ImmutableArray<bool>? switchesToPickups = null,
         bool cratesCanBreak = false,
-        bool isGunGame = false)
+        GameMode mode = GameMode.Normal,
+        int flagsToWin = DefaultFlagsToWin)
     {
         weaponCrates ??= CrateDrops.Default;
         startingWeapons ??= Weapon.AtStart;
-        IsGunGame = isGunGame;
-        if (isGunGame)
+        Mode = mode;
+        if (mode == GameMode.GunGame)
         {
             startingWeapons = WeaponsForGunGame(startingWeapons.Value);
             crateWeapons = [];
         }
 
         _killsToWin = killsToWin;
+        _flagsToWin = flagsToWin;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
         _cratesCanBreak = cratesCanBreak;
@@ -118,14 +123,29 @@ public sealed class World
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
+        var starts = Enumerable.Range(0, playerCount)
+            .Select(player => StartPlace(terrain, player, playerCount))
+            .Select(place => DigSpawnCave(place.X, place.Y))
+            .ToList();
+        if (mode == GameMode.CaptureTheFlag)
+        {
+            // The caves in the middle are left open, and the worms start at their flags instead.
+            var middle = starts[0];
+            starts = [.. starts.Select((_, player) => FlagPlaces.Create(terrain, _random, IsOnLeft(player), middle))];
+        }
+
         for (var player = 0; player < playerCount; player++)
         {
-            var (x, y) = StartPlace(terrain, player, playerCount);
             _worms.Add(new Worm(
-                DigSpawnCave(x, y),
+                starts[player],
                 startingWeapons.Value,
                 startWithAllPowerUps ? PowerUp.MaxLevel : 1,
                 switchesToPickups?[player] ?? true));
+        }
+
+        if (mode == GameMode.CaptureTheFlag)
+        {
+            _flags.AddRange(_worms.Select(worm => new Flag(worm, home: worm.Position)));
         }
 
         // Worms without weapons need something to look for right away.
@@ -139,18 +159,15 @@ public sealed class World
     }
 
     /// <summary>
-    /// The cell where a worm starts, in the middle of a small cave that is dug for it. The worms are spread evenly
+    /// The cell where a worm starts, except in capture the flag, in the middle of a small cave that is dug for it. The worms are spread evenly
     /// across the map.
     /// </summary>
     public static (int X, int Y) StartPlace(Terrain terrain, int player, int playerCount) =>
         (terrain.Width * (player + 1) / (playerCount + 1), terrain.Height / 2);
 
-    /// <summary>
-    /// Whether worms lose each weapon they get a kill with, and win when none is left. The shovel does not count.
-    /// </summary>
-    public bool IsGunGame { get; }
+    public GameMode Mode { get; }
 
-    /// <summary>The first worm to reach the kills needed, or to finish all its weapons in a gun game, or null while the round is on.</summary>
+    /// <summary>The first worm to do what it takes in this <see cref="Mode"/>, or null while the round is on.</summary>
     public Worm? Winner { get; private set; }
 
     public int Tick { get; private set; }
@@ -162,6 +179,9 @@ public sealed class World
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
     public IReadOnlyList<Crate> Crates => _crates;
+
+    /// <summary>One for each worm, in the same order, but only in capture the flag.</summary>
+    public IReadOnlyList<Flag> Flags => _flags;
 
     private IReadOnlyList<Crate> BreakableCrates => _cratesCanBreak ? _crates : [];
 
@@ -214,6 +234,7 @@ public sealed class World
         BurnWorms();
         MoveCrates();
         DropCrates();
+        MoveFlags();
         RespawnWorms();
         Tick++;
     }
@@ -247,6 +268,12 @@ public sealed class World
         foreach (var crate in _crates)
         {
             crate.AddTo(ref checksum);
+        }
+
+        foreach (var flag in _flags)
+        {
+            flag.AddTo(ref checksum);
+            checksum.Add(flag.Carrier == null ? -1 : _worms.IndexOf(flag.Carrier));
         }
 
         foreach (var cell in Terrain.Cells)
@@ -383,7 +410,7 @@ public sealed class World
         }
     }
 
-    /// <summary>Leaves a blob of dirt, but never on top of worms or crates.</summary>
+    /// <summary>Leaves a blob of dirt, but never on top of worms, crates or flags.</summary>
     private void AddDirt(Projectile projectile)
     {
         var position = projectile.LastOpenPosition;
@@ -392,7 +419,8 @@ public sealed class World
             Units.ToCell(position.Y),
             projectile.Weapon.DirtRadius,
             (x, y) => _worms.Any(w => w.IsAlive && Units.BoxCovers(w.Position, Worm.Width, Worm.Height, x, y))
-                || _crates.Any(crate => Units.BoxCovers(crate.Position, Crate.Size, Crate.Size, x, y)));
+                || _crates.Any(crate => Units.BoxCovers(crate.Position, Crate.Size, Crate.Size, x, y))
+                || _flags.Any(flag => flag.Covers(x, y)));
         _events.Add(new GameEvent(GameEventKind.DirtAdded, position, projectile.Weapon, Amount: added));
     }
 
@@ -475,8 +503,8 @@ public sealed class World
             worm.Stats.AddDeath();
             if (worm == attacker)
             {
-                // Kills do not decide a gun game, so there is nothing to lose there.
-                attacker.Kills = IsGunGame ? attacker.Kills : Math.Max(0, attacker.Kills - 1);
+                // Kills only decide a normal game, so there is nothing to lose in the others.
+                attacker.Kills = Mode == GameMode.Normal ? Math.Max(0, attacker.Kills - 1) : attacker.Kills;
             }
             else
             {
@@ -484,7 +512,7 @@ public sealed class World
                 attacker.Stats.AddKill();
 
                 // The weapon it was fired with, also when a small grenade from a cluster did it.
-                if (IsGunGame && shot != null && attacker.Finish(shot.Weapon))
+                if (Mode == GameMode.GunGame && shot != null && attacker.Finish(shot.Weapon))
                 {
                     _events.Add(new GameEvent(GameEventKind.WeaponFinished, attacker.Center, shot.Weapon, attacker));
                 }
@@ -494,7 +522,12 @@ public sealed class World
 
     private void EndRoundIfWon(Worm worm)
     {
-        var hasWon = IsGunGame ? worm.WeaponsFinished == worm.WeaponsToFinish : worm.Kills >= _killsToWin;
+        var hasWon = Mode switch
+        {
+            GameMode.GunGame => worm.WeaponsFinished == worm.WeaponsToFinish,
+            GameMode.CaptureTheFlag => worm.FlagsCaptured >= _flagsToWin,
+            _ => worm.Kills >= _killsToWin,
+        };
         if (Winner == null && hasWon)
         {
             Winner = worm;
@@ -588,6 +621,49 @@ public sealed class World
         }
     }
 
+    private void MoveFlags()
+    {
+        foreach (var flag in _flags)
+        {
+            flag.Step(Terrain);
+            if (flag.Carrier is { } carrier)
+            {
+                Carry(flag, carrier);
+            }
+            else if (!flag.IsHome && (flag.TicksToReturn <= 0 || (flag.Owner.IsAlive && flag.IsTouchedBy(flag.Owner))))
+            {
+                var finder = flag.TicksToReturn <= 0 ? null : flag.Owner;
+                flag.GoHome();
+                _events.Add(new GameEvent(GameEventKind.FlagReturned, flag.Position, Worm: finder));
+            }
+            else if (_worms.Find(worm => worm != flag.Owner && worm.IsAlive && flag.IsTouchedBy(worm)) is { } thief)
+            {
+                flag.GiveTo(thief);
+                _events.Add(new GameEvent(GameEventKind.FlagTaken, thief.Center, Worm: thief));
+            }
+        }
+    }
+
+    private void Carry(Flag flag, Worm carrier)
+    {
+        if (!carrier.IsAlive)
+        {
+            flag.Drop();
+            _events.Add(new GameEvent(GameEventKind.FlagDropped, flag.Position, Worm: carrier));
+            return;
+        }
+
+        // Its own flag must be there too, so two worms with each other's flags have to fight about it.
+        var own = _flags.Find(other => other.Owner == carrier)!;
+        if (own.IsHome && own.IsPlatformTouchedBy(carrier))
+        {
+            flag.GoHome();
+            carrier.FlagsCaptured++;
+            _events.Add(new GameEvent(GameEventKind.FlagCaptured, carrier.Center, Worm: carrier));
+            EndRoundIfWon(carrier);
+        }
+    }
+
     private void DropCrates()
     {
         if (_weaponCrateClock.Tick(CountCrates(CrateKind.Weapon)))
@@ -652,15 +728,23 @@ public sealed class World
         {
             if (!worm.IsAlive && worm.RespawnCountdown <= 0)
             {
-                worm.Respawn(FindSpawn());
+                worm.Respawn(FindSpawn(worm));
                 _events.Add(new GameEvent(GameEventKind.WormRespawned, worm.Center));
             }
         }
     }
 
-    /// <summary>Tries some random places and picks the one farthest from the living worms.</summary>
-    private Vector FindSpawn()
+    /// <summary>
+    /// In capture the flag, a worm always comes back at its flag. Otherwise it tries some random places and picks the
+    /// one farthest from the living worms.
+    /// </summary>
+    private Vector FindSpawn(Worm worm)
     {
+        if (_flags.Find(flag => flag.Owner == worm) is { } own)
+        {
+            return own.Home;
+        }
+
         var best = (X: 0, Y: 0, Distance: -1);
 
         for (var i = 0; i < SpawnCandidates; i++)
@@ -676,6 +760,8 @@ public sealed class World
 
         return DigSpawnCave(best.X, best.Y);
     }
+
+    private static bool IsOnLeft(int player) => player % 2 == 0;
 
     private int DistanceToNearestWorm(Vector position)
     {

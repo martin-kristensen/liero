@@ -59,13 +59,15 @@ public partial class PlayerPanel : PanelContainer
         }
     }
 
-    /// <param name="killsToWin">Null in a gun game, where finished weapons count instead of kills.</param>
-    public void ShowScore(Worm worm, int? killsToWin)
+    /// <summary>What counts depends on the kind of game.</summary>
+    public void ShowScore(Worm worm, GameMode mode)
     {
-        _killsLabel.Text = killsToWin == null ? "Weapons" : "Kills";
-        _kills.Text = killsToWin == null
-            ? $"{worm.WeaponsFinished} / {worm.WeaponsToFinish}"
-            : $"{worm.Kills} / {killsToWin}";
+        (_killsLabel.Text, _kills.Text) = mode switch
+        {
+            GameMode.GunGame => ("Weapons", $"{worm.WeaponsFinished} / {worm.WeaponsToFinish}"),
+            GameMode.CaptureTheFlag => ("Flags", $"{worm.FlagsCaptured} / {GameSettings.FlagsToWin}"),
+            _ => ("Kills", $"{worm.Kills} / {GameSettings.KillsToWin}"),
+        };
     }
 
     public void ShowWorm(Worm worm, IReadOnlyDictionary<Weapon, Texture2D> weaponPictures)

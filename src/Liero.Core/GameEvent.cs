@@ -31,6 +31,18 @@ public enum GameEventKind
 
     /// <summary>In a gun game, a worm got a kill with a weapon and has lost it.</summary>
     WeaponFinished,
+
+    /// <summary>A worm took another worm's flag.</summary>
+    FlagTaken,
+
+    /// <summary>The worm that carried a flag died.</summary>
+    FlagDropped,
+
+    /// <summary>A flag went home, because its owner touched it or because nobody did for a long time.</summary>
+    FlagReturned,
+
+    /// <summary>A worm brought another worm's flag to its own platform.</summary>
+    FlagCaptured,
     RoundWon,
 }
 
@@ -39,7 +51,7 @@ public enum GameEventKind
 /// so they are not part of the checksum.
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces, pickups and finished weapons.</param>
-/// <param name="Worm">The worm it happened to, for jumps, wounds, pickups, deaths and finished weapons.</param>
+/// <param name="Worm">The worm it happened to, for jumps, wounds, pickups, deaths, finished weapons and flags.</param>
 /// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, its new level
 /// of a power-up, or health lost by a crate.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>

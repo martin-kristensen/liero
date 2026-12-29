@@ -16,6 +16,10 @@ $zip = Join-Path $root "build\MayhemBelow-windows.zip"
 if (Test-Path $folder) { Remove-Item $folder -Recurse }
 New-Item $folder -ItemType Directory | Out-Null
 
+# Otherwise the C# build leaves programs running for the next build, and Godot waits for them to close.
+$env:UseSharedCompilation = "false"
+$env:MSBUILDDISABLENODEREUSE = "1"
+
 & $Godot --headless --path (Join-Path $root "game") --export-release "Windows" (Join-Path $folder "MayhemBelow.exe")
 
 # Godot does not always say so in its exit code when the C# build fails, so look for the files too.

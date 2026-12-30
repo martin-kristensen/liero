@@ -378,3 +378,9 @@ save("homing_launch", mix(
     (0.22, beep),
     (0.22, later(0.11, beep)),
 ))
+
+# A worm that lands too hard: a deep thud with a slap and some gravel.
+save("land_hard", mix(
+    (1.0, fade(sweep(0.2, 150, 45), 5)),
+    (0.6, fade(noise(0.07, 1800, 300), 7)),
+    (0.4, later(0.03, gravel(pebbles=6, seconds=0.12, low=400, high=1800)))))

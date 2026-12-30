@@ -76,6 +76,10 @@ public partial class Effects : Node3D
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
                 break;
 
+            case GameEventKind.LandedHard:
+                AddDebris(gameEvent.Position, DirtColor, 6 + gameEvent.Amount / 2);
+                break;
+
             case GameEventKind.WormHurt:
                 AddDebris(gameEvent.Position, blood, 2 + gameEvent.Amount / 3);
                 break;

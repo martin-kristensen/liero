@@ -20,6 +20,10 @@ public sealed class Worm(
     private const int Gravity = 80;
     private const int MaxFallSpeed = 3000;
     private const int MaxSpeed = 4000;
+
+    // Landing faster than this hurts. It is a fall of five times its own height, higher than any jump.
+    private const int SafeLandingSpeed = 2900;
+    private const int SpeedPerFallDamage = 100;
     private const int AirDrag = 10;
 
     // Pushing along while swinging on a rope builds up more speed than running, so a worm can fling itself off.
@@ -58,6 +62,8 @@ public sealed class Worm(
     private ImmutableArray<Weapon> _startingWeapons = startingWeapons;
     private PlayerInput _previousInput;
     private int _weaponIndex;
+    private int _fallSpeed;
+    private int _landingSpeed;
     private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
 
@@ -94,6 +100,25 @@ public sealed class Worm(
     public bool IsAlive => Health > 0;
 
     public bool IsBurning => Burn != null;
+
+    /// <summary>How much the landing in this tick hurts, in worlds where falling does.</summary>
+    internal int FallDamage => DamageFrom(_landingSpeed);
+
+    /// <summary>How much it would hurt to fall this much further without a rope.</summary>
+    internal int FallDamageAfter(int distance)
+    {
+        var speed = _fallSpeed;
+        while (distance > 0)
+        {
+            speed += Gravity;
+            distance -= Math.Clamp(speed, 1, MaxFallSpeed);
+        }
+
+        return DamageFrom(speed);
+    }
+
+    private static int DamageFrom(int landingSpeed) =>
+        Math.Max(0, landingSpeed - SafeLandingSpeed) / SpeedPerFallDamage;
 
     /// <summary>
     /// Whether the fire button does nothing until the player lets go of it. A new weapon in its hands must not go off
@@ -199,6 +224,7 @@ public sealed class Worm(
     /// <summary>Moves the worm one tick. Returns the weapon it fires, if any, or the shovel when it digs.</summary>
     internal Weapon? Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
     {
+        _landingSpeed = 0;
         if (!IsAlive)
         {
             RespawnCountdown--;
@@ -333,6 +359,7 @@ public sealed class Worm(
     {
         Position = position;
         Velocity = default;
+        _fallSpeed = 0;
         Aim = 0;
         FireCooldown = 0;
         DigCooldown = 0;
@@ -357,6 +384,7 @@ public sealed class Worm(
         checksum.Add(Velocity.X);
         checksum.Add(Velocity.Y);
         checksum.Add(FacesRight ? 1 : 0);
+        checksum.Add(_fallSpeed);
         checksum.Add(Aim);
         checksum.Add(FireCooldown);
         checksum.Add(DigCooldown);
@@ -469,6 +497,10 @@ public sealed class Worm(
         Velocity = new Vector(
             Math.Clamp(speedX, -MaxSpeed, MaxSpeed),
             Math.Clamp(speedY, -MaxSpeed, MaxFallSpeed));
+
+        // A long fall does not get any faster, so that it can be controlled, but the landing still gets harder.
+        var isFallingFreely = Velocity.Y == MaxFallSpeed && Rope?.IsAttached != true;
+        _fallSpeed = isFallingFreely ? Math.Max(_fallSpeed, MaxFallSpeed) + Gravity : Velocity.Y;
 
         var distance = Velocity;
         var slide = !onGround && Rope?.IsAttached == true ? MaxSlide : 0;
@@ -614,6 +646,7 @@ public sealed class Worm(
                     : Units.SnapDown(Position.Y - Height) + Height;
                 Position = Position with { Y = y };
                 Velocity = Velocity with { Y = 0 };
+                _landingSpeed = step > 0 ? _fallSpeed : 0;
                 return;
             }
 

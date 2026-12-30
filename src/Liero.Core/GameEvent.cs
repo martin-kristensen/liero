@@ -26,6 +26,10 @@ public enum GameEventKind
     CrateHit,
     CrateDestroyed,
     WormHurt,
+
+    /// <summary>A worm hit the ground so hard that it hurt.</summary>
+    LandedHard,
+
     WormDied,
     WormRespawned,
 

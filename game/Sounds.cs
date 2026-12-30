@@ -131,6 +131,7 @@ public partial class Sounds : Node
         GameEventKind.CrateHit => "CrateHit",
         GameEventKind.CrateDestroyed => "CrateBreak",
         GameEventKind.WormHurt => "Hurt",
+        GameEventKind.LandedHard => "LandHard",
         GameEventKind.WormDied => "Death",
         GameEventKind.WormRespawned => "Respawn",
         GameEventKind.RoundWon => "Win",

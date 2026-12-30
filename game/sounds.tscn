@@ -56,6 +56,7 @@
 [ext_resource type="AudioStream" path="res://sounds/zap_hit.wav" id="zap_hit"]
 [ext_resource type="AudioStream" path="res://sounds/spikes_throw.wav" id="spikes_throw"]
 [ext_resource type="AudioStream" path="res://sounds/spike_land.wav" id="spike_land"]
+[ext_resource type="AudioStream" path="res://sounds/land_hard.wav" id="land_hard"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_1.wav" id="ricochet_1"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_2.wav" id="ricochet_2"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_3.wav" id="ricochet_3"]
@@ -298,6 +299,11 @@ max_polyphony = 2
 [node name="SpikesThrow" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("spikes_throw")
 volume_db = -13.0
+max_polyphony = 2
+
+[node name="LandHard" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("land_hard")
+volume_db = -10.0
 max_polyphony = 2
 
 [node name="SpikeLand" type="AudioStreamPlayer" parent="."]

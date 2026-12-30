@@ -52,7 +52,9 @@ The main screen has six pages with settings:
   none is left; the shovel and the dirt gun do not count), how many kills or rounds it takes to win, what the
   players start with (weapons, and maybe all power-ups at the highest level), and which crates drop.
 - Rules: whether you lose all weapons from crates when you die, one at random or none, whether crates can be
-  destroyed, and whether you can see which weapon is in a crate.
+  destroyed, whether you can see which weapon
+  is in a crate, and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
+  save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.

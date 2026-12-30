@@ -123,7 +123,8 @@ public partial class Main : Node3D
             GameSettings.CratesCanBreak,
             GameSettings.Mode,
             GameSettings.FlagsToWin,
-            GameSettings.WeaponsOnDeath);
+            GameSettings.WeaponsOnDeath,
+            GameSettings.FallsHurt);
         _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 

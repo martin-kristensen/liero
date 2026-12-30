@@ -17,6 +17,10 @@ public partial class RulesPage : Control
             buttons[i].Pressed += () => GameSettings.WeaponsOnDeath = rule;
         }
 
+        var fallsHurt = GetNode<CheckBox>("%FallsHurt");
+        fallsHurt.ButtonPressed = GameSettings.FallsHurt;
+        fallsHurt.Toggled += isOn => GameSettings.FallsHurt = isOn;
+
         var cratesCanBreak = GetNode<CheckBox>("%CratesCanBreak");
         cratesCanBreak.ButtonPressed = GameSettings.CratesCanBreak;
         cratesCanBreak.Toggled += isOn => GameSettings.CratesCanBreak = isOn;

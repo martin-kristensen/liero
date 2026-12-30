@@ -35,6 +35,7 @@ public sealed class Bot
     private readonly World _world;
     private readonly SeededRandom _random;
     private readonly BotLegs _legs;
+    private readonly BotBrake _brake;
     private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
     private readonly Dictionary<Weapon, int> _values = [];
     private readonly Dictionary<Weapon, int> _taste = [];
@@ -58,6 +59,7 @@ public sealed class Bot
         _level = level;
         _random = new SeededRandom(seed);
         _legs = new BotLegs(world.Terrain, _random);
+        _brake = new BotBrake(world);
     }
 
     /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
@@ -71,7 +73,7 @@ public sealed class Bot
     {
         var worm = _world.Worms[_player];
         _tick++;
-        _previous = worm.IsAlive && _world.Winner == null ? Play(worm) : PlayerInput.None;
+        _previous = worm.IsAlive && _world.Winner == null ? _brake.Brake(worm, Play(worm), _previous) : PlayerInput.None;
         if (worm.MustReleaseFire)
         {
             _previous &= ~PlayerInput.Fire;

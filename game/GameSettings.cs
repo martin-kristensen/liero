@@ -82,6 +82,9 @@ public static class GameSettings
 
     public static WeaponsOnDeath WeaponsOnDeath { get; set; }
 
+    /// <summary>Whether worms get hurt when they hit the ground too fast.</summary>
+    public static bool FallsHurt { get; set; }
+
     /// <summary>Whether weapons can destroy crates.</summary>
     public static bool CratesCanBreak { get; set; }
 
@@ -127,6 +130,7 @@ public static class GameSettings
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "crates_can_break", CratesCanBreak);
         file.SetValue(GameSection, "show_crate_contents", ShowCrateContents);
+        file.SetValue(GameSection, "falls_hurt", FallsHurt);
         file.SetValue(GameSection, "weapons_on_death", (int)WeaponsOnDeath);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
@@ -189,6 +193,7 @@ public static class GameSettings
             MostHealthPerCrate);
         CratesCanBreak = file.GetValue(GameSection, "crates_can_break", CratesCanBreak).AsBool();
         ShowCrateContents = file.GetValue(GameSection, "show_crate_contents", ShowCrateContents).AsBool();
+        FallsHurt = file.GetValue(GameSection, "falls_hurt", FallsHurt).AsBool();
         WeaponsOnDeath = (WeaponsOnDeath)LoadIndex(
             file, GameSection, "weapons_on_death", (int)WeaponsOnDeath, Enum.GetValues<WeaponsOnDeath>().Length);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();

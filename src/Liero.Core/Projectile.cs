@@ -208,6 +208,12 @@ public sealed class Projectile
     /// <summary>How much an explosion at the current position hurts this worm.</summary>
     internal int DamageTo(Worm worm) => BlastDamageAt(worm.Center) + (worm == _hitWorm ? Weapon.HitDamage : 0);
 
+    /// <summary>The speed this worm gets when it explodes or hits here.</summary>
+    internal Vector PushOn(Worm worm) =>
+        Weapon.BlastDamage > 0 ? (worm.Center - Position).WithLength(ShareAt(Weapon.KnockBack, worm.Center))
+        : Hit(worm) ? Velocity.WithLength(Weapon.KnockBack)
+        : default;
+
     internal int DamageTo(Crate crate) => BlastDamageAt(crate.Center) + (crate == _hitCrate ? Weapon.HitDamage : 0);
 
     internal void AddTo(ref Checksum checksum)
@@ -228,11 +234,14 @@ public sealed class Projectile
         checksum.Add(_heading);
     }
 
-    private int BlastDamageAt(Vector place)
+    private int BlastDamageAt(Vector place) => ShareAt(Weapon.BlastDamage, place);
+
+    /// <summary>All of it in the middle of the explosion, and nothing at the edge.</summary>
+    private int ShareAt(int amount, Vector place)
     {
         var radius = Weapon.BlastRadius * Units.PerCell;
         var distance = Position.DistanceTo(place);
-        return distance >= radius ? 0 : Weapon.BlastDamage * (radius - distance) / radius;
+        return distance >= radius ? 0 : (int)((long)amount * (radius - distance) / radius);
     }
 
     /// <summary>Turns around the part of the speed that points into the ground, and slows down.</summary>

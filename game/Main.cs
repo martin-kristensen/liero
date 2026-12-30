@@ -132,7 +132,8 @@ public partial class Main : Node3D
             GameSettings.FlagsToWin,
             GameSettings.WeaponsOnDeath,
             GameSettings.FallsHurt,
-            [.. Players.Select(player => player.DamageTaken)]);
+            [.. Players.Select(player => player.DamageTaken)],
+            GameSettings.KnockBack);
         _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 

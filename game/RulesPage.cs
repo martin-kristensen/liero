@@ -21,6 +21,10 @@ public partial class RulesPage : Control
         fallsHurt.ButtonPressed = GameSettings.FallsHurt;
         fallsHurt.Toggled += isOn => GameSettings.FallsHurt = isOn;
 
+        var knockBack = GetNode<CheckBox>("%KnockBack");
+        knockBack.ButtonPressed = GameSettings.KnockBack;
+        knockBack.Toggled += isOn => GameSettings.KnockBack = isOn;
+
         var cratesCanBreak = GetNode<CheckBox>("%CratesCanBreak");
         cratesCanBreak.ButtonPressed = GameSettings.CratesCanBreak;
         cratesCanBreak.Toggled += isOn => GameSettings.CratesCanBreak = isOn;

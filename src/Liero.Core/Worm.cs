@@ -28,6 +28,14 @@ public sealed class Worm(
     private const int SpeedPerFallDamage = 100;
     private const int AirDrag = 10;
 
+    // Pushes add up, but only to this speed. A hard one also lifts the worm, so its feet do not stop it at once.
+    private const int MaxPushSpeed = 2600;
+    private const int HardPush = 500;
+    private const int LiftPercent = 30;
+
+    /// <summary>A worm that lands too hard this long after a push was killed by the one who pushed it.</summary>
+    private const int PushMemory = 3 * World.TicksPerSecond;
+
     // Pushing along while swinging on a rope builds up more speed than running, so a worm can fling itself off.
     private const int SwingSpeed = 2600;
     private const int SwingAcceleration = 30;
@@ -79,6 +87,8 @@ public sealed class Worm(
     private int _ticksSinceHurt;
     private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
+    private Vector _push;
+    private int _ticksSincePushed;
 
     /// <summary>The middle of the worm's feet.</summary>
     public Vector Position { get; private set; } = position;
@@ -352,6 +362,47 @@ public sealed class Worm(
     /// <summary>For bots that wonder what a shot would do. Changes nothing.</summary>
     internal int GuessDamageToTake(int damage) => damage * DamageTakenPercent / 100;
 
+    /// <summary>The worm that pushed it a moment ago, or null.</summary>
+    internal Worm? PushedBy { get; private set; }
+
+    /// <summary>Remembers a push until the end of the tick, so all pellets of a shot count as one.</summary>
+    internal void Push(Vector push, Worm pusher)
+    {
+        if (push == default)
+        {
+            return;
+        }
+
+        _push = new Vector(_push.X + push.X, _push.Y + push.Y);
+        PushedBy = pusher;
+        _ticksSincePushed = 0;
+    }
+
+    /// <summary>The kick of its own gun, which does not lift it.</summary>
+    internal void KickBack(int speed) => AddSpeed(Vector.FromAngle(AimAngle + 1800, speed));
+
+    internal void TakePush()
+    {
+        if (++_ticksSincePushed > PushMemory)
+        {
+            PushedBy = null;
+        }
+
+        var strength = _push.DistanceTo(default);
+        var lift = strength >= HardPush ? strength * LiftPercent / 100 : 0;
+        AddSpeed(_push with { Y = _push.Y - lift });
+        _push = default;
+    }
+
+    private void AddSpeed(Vector push) =>
+        Velocity = new Vector(AddPush(Velocity.X, push.X), AddPush(Velocity.Y, push.Y));
+
+    /// <summary>A worm that already moves faster keeps its speed.</summary>
+    private static int AddPush(int speed, int push) =>
+        push >= 0
+            ? Math.Max(speed, Math.Min(speed + push, MaxPushSpeed))
+            : Math.Min(speed, Math.Max(speed + push, -MaxPushSpeed));
+
     /// <summary>Returns how much of the damage the shield took.</summary>
     internal int TakeDamage(int damage)
     {
@@ -365,6 +416,8 @@ public sealed class Worm(
             Rope = null;
             Burn = null;
             Poison = null;
+            PushedBy = null;
+            _push = default;
         }
 
         return shielded;
@@ -467,6 +520,7 @@ public sealed class Worm(
         checksum.Add(Velocity.Y);
         checksum.Add(FacesRight ? 1 : 0);
         checksum.Add(_fallSpeed);
+        checksum.Add(_ticksSincePushed);
         checksum.Add(_damageLeftOver);
         checksum.Add(_takenLeftOver);
         checksum.Add(Aim);

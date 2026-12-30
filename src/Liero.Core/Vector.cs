@@ -38,6 +38,13 @@ public readonly record struct Vector(int X, int Y)
     /// <summary>The way from the second position to the first.</summary>
     public static Vector operator -(Vector to, Vector from) => new(to.X - from.X, to.Y - from.Y);
 
+    /// <summary>The same way, but this long. Straight up if there is no way.</summary>
+    public Vector WithLength(int length)
+    {
+        var now = DistanceTo(default);
+        return now == 0 ? new Vector(0, -length) : new Vector((int)((long)X * length / now), (int)((long)Y * length / now));
+    }
+
     public int DistanceTo(Vector other)
     {
         long dx = X - other.X;

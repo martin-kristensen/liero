@@ -53,7 +53,7 @@ The main screen has six pages with settings:
   players start with (weapons, and maybe all power-ups at the highest level), and which crates drop.
 - Rules: whether you lose all weapons from crates when you die, one at random or none, whether crates can be
   destroyed, whether you can see which weapon
-  is in a crate, and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
+  is in a crate, whether hits push worms (knock-back), and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
   save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
@@ -133,12 +133,16 @@ dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm wi
 reload.
 The uzi empties its 20 shots in one second, but each hurts less than one from the light machine gun. The sniper rifle
 has a long line to aim with instead of a dot, and hits exactly there: three hits kill a healthy worm. So do three hits
-from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The dirt gun does no damage.
+from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The Desert Eagle needs four hits, but throws the
+other worm away, and gives you a small kick backwards. The dirt gun does no damage.
 It fills the air with dirt where it hits, for walls, bridges and closing tunnels.
 Poison darts do little damage when they hit, but the poison takes three health per second for eight seconds. Another hit
 starts the time over, it does not hurt more. A poisoned worm glows green, and a health crate cures it. The poison
 grenade hardly explodes, but leaves a cloud for six seconds. It takes 16 health per second from every worm in it,
 also the one who threw it. Walls stop the cloud.
+Most weapons push the worm they hit. Guns that hit hard push hard, machine guns only a little, and explosions push away
+from their middle, also you. Poison, flames, spike balls and the dirt gun do not push. If you land too hard within three
+seconds of a push, the kill goes to the one who pushed you.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
 Reload early to be ready for the next fight. It takes the whole cooldown, even if only one shot is used.

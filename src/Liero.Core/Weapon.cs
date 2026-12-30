@@ -16,6 +16,7 @@ public sealed record Weapon
         BlastDamage = 60,
         MagazineSize = 1,
         Cooldown = 60,
+        KnockBack = 1700,
     };
 
     public static readonly Weapon MachineGun = new()
@@ -29,6 +30,7 @@ public sealed record Weapon
         HitDamage = 6,
         MagazineSize = 30,
         Cooldown = 60,
+        KnockBack = 300,
     };
 
     /// <summary>Sprays bullets for three seconds, then has to cool down for three.</summary>
@@ -43,6 +45,7 @@ public sealed record Weapon
         HitDamage = 4,
         MagazineSize = 90,
         Cooldown = 180,
+        KnockBack = 150,
     };
 
     /// <summary>Hits hard and exactly at first, but sprays more and more while the button is held.</summary>
@@ -60,6 +63,7 @@ public sealed record Weapon
         HitDamage = 11,
         MagazineSize = 30,
         Cooldown = 150,
+        KnockBack = 400,
     };
 
     /// <summary>A cone of pellets: strong up close, weak far away.</summary>
@@ -73,6 +77,7 @@ public sealed record Weapon
         Pellets = 8,
         BlastRadius = 4,
         HitDamage = 7,
+        KnockBack = 130,
     };
 
     /// <summary>Kills a healthy worm in one shot if 10 of the 12 pellets hit, but takes two seconds to reload.</summary>
@@ -88,6 +93,7 @@ public sealed record Weapon
         HitDamage = 10,
         MagazineSize = 1,
         Cooldown = 120,
+        KnockBack = 110,
     };
 
     /// <summary>Bounces around corners, flies past worms, and explodes after two seconds.</summary>
@@ -103,6 +109,7 @@ public sealed record Weapon
         BlastDamage = 75,
         MagazineSize = 1,
         Cooldown = 90,
+        KnockBack = 2200,
     };
 
     /// <summary>Sticks where it lands and waits for a worm to come near. Its owner is not safe either.</summary>
@@ -119,6 +126,7 @@ public sealed record Weapon
         BlastDamage = 110,
         MagazineSize = 1,
         Cooldown = 120,
+        KnockBack = 2400,
     };
 
     /// <summary>Slows down and stays in the air where it was thrown.</summary>
@@ -138,6 +146,7 @@ public sealed record Weapon
         BlastDamage = 90,
         MagazineSize = 1,
         Cooldown = 120,
+        KnockBack = 2200,
     };
 
     /// <summary>The small grenades from the launcher. They cannot be carried, so they are not in <see cref="All"/>.</summary>
@@ -152,6 +161,7 @@ public sealed record Weapon
         FuseSpread = 50,
         BlastRadius = 17,
         BlastDamage = 50,
+        KnockBack = 1000,
     };
 
     /// <summary>Flies like a rocket, then throws small grenades in all directions. Takes five seconds to reload.</summary>
@@ -167,6 +177,7 @@ public sealed record Weapon
         BlastDamage = 55,
         MagazineSize = 1,
         Cooldown = 300,
+        KnockBack = 1500,
     };
 
     /// <summary>
@@ -184,6 +195,7 @@ public sealed record Weapon
         HitDamage = 95,
         MagazineSize = 1,
         Cooldown = 180,
+        KnockBack = 1400,
     };
 
     /// <summary>Empties its small magazine in one second. Each bullet hurts less than one from the light machine gun.</summary>
@@ -198,6 +210,7 @@ public sealed record Weapon
         HitDamage = 4,
         MagazineSize = 20,
         Cooldown = 60,
+        KnockBack = 180,
     };
 
     /// <summary>Fast bullets that fly in a straight line and hit exactly where the worm aims.</summary>
@@ -211,6 +224,7 @@ public sealed record Weapon
         HitDamage = 45,
         MagazineSize = 6,
         Cooldown = 180,
+        KnockBack = 1200,
     };
 
     /// <summary>Three hits kill a healthy worm, but it fires slowly and takes four seconds to reload.</summary>
@@ -225,6 +239,23 @@ public sealed record Weapon
         HitDamage = 35,
         MagazineSize = 8,
         Cooldown = 240,
+        KnockBack = 1000,
+    };
+
+    /// <summary>Not quite as strong as the magnum, but throws worms away, also a little the one who fires it.</summary>
+    public static readonly Weapon DesertEagle = new()
+    {
+        Name = "Desert Eagle",
+        FireDelay = 45,
+        Speed = 7000,
+        Gravity = 5,
+        Spread = 5,
+        BlastRadius = 5,
+        HitDamage = 30,
+        MagazineSize = 7,
+        Cooldown = 180,
+        KnockBack = 1700,
+        Kick = 800,
     };
 
     /// <summary>Builds walls and bridges instead of making holes. It hurts nobody.</summary>
@@ -257,6 +288,7 @@ public sealed record Weapon
         HitDamage = MachineGun.HitDamage,
         MagazineSize = 30,
         Cooldown = 90,
+        KnockBack = 300,
     };
 
     /// <summary>One big shot that flies in straight lines and bounces around for six seconds, or until it hits.</summary>
@@ -273,6 +305,7 @@ public sealed record Weapon
         HitDamage = 70,
         MagazineSize = 1,
         Cooldown = 180,
+        KnockBack = 700,
     };
 
     /// <summary>A swarm that hardly bounces. The balls lie on the ground for a while and still hurt who steps on them.</summary>
@@ -332,6 +365,7 @@ public sealed record Weapon
         BlastDamage = 65,
         MagazineSize = 1,
         Cooldown = 240,
+        KnockBack = 1800,
     };
 
     /// <summary>Small hits that keep hurting for a while. Another hit makes the poison last longer, not hurt more.</summary>
@@ -374,6 +408,7 @@ public sealed record Weapon
         Gravity = 0,
         BlastRadius = 8,
         HitDamage = 5,
+        KnockBack = 200,
     };
 
     /// <summary>
@@ -386,7 +421,7 @@ public sealed record Weapon
         MachineGun, Uzi, HeavyMachineGun, Ak47, RicochetRifle,
 
         // Single shots
-        Magnum, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
+        Magnum, DesertEagle, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
 
         // Launchers
         Bazooka, HomingRocket, ClusterLauncher,
@@ -489,6 +524,15 @@ public sealed record Weapon
 
     /// <summary>The size of the blob of dirt a shot leaves, in cells, or 0 if it makes a hole instead.</summary>
     public int DirtRadius { get; init; }
+
+    /// <summary>
+    /// The speed a hit gives a worm. All pellets of a shot push, and an explosion pushes less further away from its
+    /// middle. 0 for weapons that do not push.
+    /// </summary>
+    public int KnockBack { get; init; }
+
+    /// <summary>The speed a shot gives the worm that fires it, the opposite way.</summary>
+    public int Kick { get; init; }
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }

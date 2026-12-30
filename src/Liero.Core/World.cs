@@ -73,7 +73,8 @@ public sealed class World
         int flagsToWin = DefaultFlagsToWin,
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
         bool fallsHurt = false,
-        ImmutableArray<int>? damageTakenPercents = null)
+        ImmutableArray<int>? damageTakenPercents = null,
+        bool knockBack = true)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -92,13 +93,15 @@ public sealed class World
             flagsToWin,
             weaponsOnDeath,
             fallsHurt,
-            damageTakenPercents)
+            damageTakenPercents,
+            knockBack)
     {
     }
 
     /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
     /// <param name="cratesCanBreak">Whether weapons hurt crates. If not, shots fly past them.</param>
     /// <param name="damageTakenPercents">For each player, how much damage the worm takes. 100 is normal.</param>
+    /// <param name="knockBack">Whether hits push worms.</param>
     /// <param name="flagsToWin">Only used in capture the flag.</param>
     public World(
         Terrain terrain,
@@ -118,7 +121,8 @@ public sealed class World
         int flagsToWin = DefaultFlagsToWin,
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
         bool fallsHurt = false,
-        ImmutableArray<int>? damageTakenPercents = null)
+        ImmutableArray<int>? damageTakenPercents = null,
+        bool knockBack = true)
     {
         weaponCrates ??= CrateDrops.Default;
         startingWeapons ??= Weapon.AtStart;
@@ -133,6 +137,7 @@ public sealed class World
         _flagsToWin = flagsToWin;
         _weaponsOnDeath = weaponsOnDeath;
         FallsHurt = fallsHurt;
+        HasKnockBack = knockBack;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
         _cratesCanBreak = cratesCanBreak;
@@ -187,6 +192,9 @@ public sealed class World
 
     /// <summary>Whether worms get hurt when they hit the ground too fast.</summary>
     public bool FallsHurt { get; }
+
+    /// <summary>Whether hits push worms.</summary>
+    public bool HasKnockBack { get; }
 
     public GameMode Mode { get; }
 
@@ -259,6 +267,7 @@ public sealed class World
         HurtFallenWorms();
         HurtBurningAndPoisonedWorms();
         StepClouds();
+        _worms.ForEach(worm => worm.TakePush());
         MoveCrates();
         DropCrates();
         MoveFlags();
@@ -284,6 +293,7 @@ public sealed class World
             worm.AddTo(ref checksum);
             checksum.Add(worm.Burn == null ? -1 : _worms.IndexOf(worm.Burn.Attacker));
             checksum.Add(worm.Poison == null ? -1 : _worms.IndexOf(worm.Poison.Attacker));
+            checksum.Add(worm.PushedBy == null ? -1 : _worms.IndexOf(worm.PushedBy));
         }
 
         foreach (var projectile in _projectiles)
@@ -331,6 +341,11 @@ public sealed class World
             Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, speed), worm.AimAngle + spread);
         }
 
+        if (HasKnockBack && weapon.Kick > 0)
+        {
+            worm.KickBack(weapon.Kick);
+        }
+
         _events.Add(new GameEvent(GameEventKind.ShotFired, worm.Center, weapon));
 
         // The oldest comes first in the list, since new ones are added at the end.
@@ -341,11 +356,20 @@ public sealed class World
         }
     }
 
+    private void Push(Worm worm, Vector push, Worm attacker)
+    {
+        if (HasKnockBack && worm.IsAlive)
+        {
+            worm.Push(push, attacker);
+        }
+    }
+
     private void Stab(Worm attacker)
     {
         foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm.Center)))
         {
             Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, null, attacker, worm.Center - attacker.Center);
+            Push(worm, (worm.Center - attacker.Center).WithLength(Weapon.Shovel.KnockBack), attacker);
         }
 
         HurtCrates(crate => attacker.CanStab(crate.Center) ? Weapon.Shovel.HitDamage : 0, attacker, attacker.DamagePercent);
@@ -381,6 +405,7 @@ public sealed class World
         foreach (var worm in _worms.Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
         {
             Hurt(worm, weapon.HitDamage, weapon, shot, owner, path[^1] - owner.Center);
+            Push(worm, (path[^1] - owner.Center).WithLength(weapon.KnockBack), owner);
         }
 
         HurtCrates(crate => path.Any(crate.Contains) ? weapon.HitDamage : 0, owner, shot.DamagePercent);
@@ -518,6 +543,7 @@ public sealed class World
             }
 
             Hurt(worm, damage, projectile.Weapon, projectile.Shot, projectile.Owner, worm.Center - projectile.Position);
+            Push(worm, projectile.PushOn(worm), projectile.Owner);
             if (!worm.IsAlive || !projectile.Hit(worm))
             {
                 continue;
@@ -550,7 +576,9 @@ public sealed class World
         {
             var damage = worm.FallDamage;
             _events.Add(new GameEvent(GameEventKind.LandedHard, worm.Position, Worm: worm, Amount: damage));
-            Hurt(worm, damage, weapon: null, shot: null, attacker: worm, Up);
+            var attacker = worm.PushedBy ?? worm;
+            Hurt(worm, damage, weapon: null, shot: null, attacker, Up);
+            EndRoundIfWon(attacker);
         }
     }
 
@@ -593,9 +621,9 @@ public sealed class World
         }
 
         damage = worm.DamageToTake(damage);
-        if (worm != attacker)
+        if (worm != attacker && weapon != null)
         {
-            attacker.Stats.AddDamage(shot?.Weapon ?? weapon!, Math.Min(damage, worm.Toughness));
+            attacker.Stats.AddDamage(shot?.Weapon ?? weapon, Math.Min(damage, worm.Toughness));
             if (shot is { HasHit: false })
             {
                 shot.HasHit = true;

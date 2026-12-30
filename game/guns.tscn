@@ -659,6 +659,30 @@ material = SubResource("red_material")
 radius = 0.06
 height = 0.12
 
+[sub_resource type="BoxMesh" id="slide_deserteagle"]
+material = SubResource("metal_material")
+size = Vector3(0.46, 0.13, 0.1)
+
+[sub_resource type="BoxMesh" id="muzzle_deserteagle"]
+material = SubResource("dark_material")
+size = Vector3(0.03, 0.06, 0.06)
+
+[sub_resource type="BoxMesh" id="frame_deserteagle"]
+material = SubResource("dark_material")
+size = Vector3(0.36, 0.07, 0.09)
+
+[sub_resource type="BoxMesh" id="sight_deserteagle"]
+material = SubResource("red_material")
+size = Vector3(0.04, 0.04, 0.03)
+
+[sub_resource type="BoxMesh" id="guard_deserteagle"]
+material = SubResource("metal_material")
+size = Vector3(0.11, 0.03, 0.05)
+
+[sub_resource type="BoxMesh" id="grip_deserteagle"]
+material = SubResource("wood_material")
+size = Vector3(0.12, 0.25, 0.09)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1425,3 +1449,32 @@ mesh = SubResource("spikes_floatingmine")
 [node name="Light" type="MeshInstance3D" parent="FloatingMine"]
 position = Vector3(0.38, 0, 0.12)
 mesh = SubResource("light_floatingmine")
+
+[node name="DesertEagle" type="Node3D" parent="."]
+position = Vector3(0.2, 0, 0)
+visible = false
+
+[node name="Slide" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(0.17, 0.09, 0)
+mesh = SubResource("slide_deserteagle")
+
+[node name="Muzzle" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(0.41, 0.1, 0)
+mesh = SubResource("muzzle_deserteagle")
+
+[node name="Frame" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(0.12, 0, 0)
+mesh = SubResource("frame_deserteagle")
+
+[node name="Sight" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(0.36, 0.17, 0)
+mesh = SubResource("sight_deserteagle")
+
+[node name="Guard" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(0.08, -0.09, 0)
+mesh = SubResource("guard_deserteagle")
+
+[node name="Grip" type="MeshInstance3D" parent="DesertEagle"]
+position = Vector3(-0.03, -0.13, 0)
+rotation_degrees = Vector3(0, 0, -14)
+mesh = SubResource("grip_deserteagle")

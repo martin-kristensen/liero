@@ -418,3 +418,8 @@ save("poison_cloud", mix(
 save("shot_ak", mix(
     (1.0, gunshot(0.26, brightness=1900, thinness=110, snap=6, grit=14)),
     (0.8, fade(sweep(0.14, 170, 55), 5))))
+
+# The Desert Eagle: like the revolver, but deeper, with a heavy punch in the end.
+save("shot_eagle", mix(
+    (1.0, gunshot(0.6, brightness=1400, thinness=55, snap=5, grit=20)),
+    (1.3, fade(sweep(0.4, 120, 32), 4))))

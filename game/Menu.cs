@@ -30,6 +30,7 @@ public partial class Menu : Control
         AddPage("KeyPage", "%KeySettings");
         AddPage("SoundPage", "%SoundSettings");
         AddPage("ControllerPage", "%AssignControllers");
+        AddPage("CreditsPage", "%Credits");
         AddPage("NetworkPage", "%NetworkGame");
         _networkPage = GetNode<NetworkPage>("NetworkPage");
 

@@ -192,6 +192,10 @@ The version is only written in one place: Project > Project Settings > Applicati
 it, and only computers with the same version can play together. Before a release, raise the last number for small fixes,
 the middle one for new things to play with, and commit it. The first number becomes 1 when the game is finished.
 
+The credits page in the main menu names those whose work is in the game. When you use something new, add it there too.
+It also has the licences of Godot and .NET, which must come along with every copy. The files in `game/licenses` are from
+the .NET version that Godot packs with the game.
+
 ## How it fits together
 
     buttons -> PlayerControls -> World.Step -> TerrainView, WormView -> screen

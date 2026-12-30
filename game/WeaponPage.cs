@@ -9,7 +9,7 @@ namespace Liero.Game;
 public partial class WeaponPage : Control
 {
     /// <summary>A little smaller than elsewhere, so all weapons fit on the page.</summary>
-    private const int PictureWidth = WeaponPicture.Width * 6 / 7;
+    private const int PictureWidth = WeaponPicture.Width * 2 / 3;
 
     private readonly List<CheckBox> _weapons = [];
 

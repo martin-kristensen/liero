@@ -54,7 +54,9 @@ public sealed class Projectile
     internal Shot Shot { get; }
 
     /// <summary>Whether it is a mine that reacts to worms.</summary>
-    public bool IsArmed => _isStuck && _ticksStuck >= Weapon.ArmDelay;
+    public bool IsArmed => TicksWaited >= Weapon.ArmDelay && (_isStuck || Weapon.Floats);
+
+    private int TicksWaited => Weapon.Floats ? _age : _ticksStuck;
 
     /// <summary>Ticks until its time is up, or null if nothing has started the clock.</summary>
     public int? TicksLeft =>
@@ -89,14 +91,20 @@ public sealed class Projectile
         }
 
         _isStuck = false;
-        return Fly(terrain, worms, crates, events);
+        return Fly(terrain, worms, crates, events) || (Weapon.Floats && Watch(worms, events));
     }
 
-    /// <summary>A mine lies still. It arms itself, and then explodes when a worm comes near.</summary>
+    /// <summary>A mine lies still.</summary>
     private bool Wait(IReadOnlyList<Worm> worms, List<GameEvent> events)
     {
         _ticksStuck++;
-        if (_ticksStuck == Weapon.ArmDelay)
+        return Watch(worms, events);
+    }
+
+    /// <summary>A mine arms itself, and then explodes when a worm comes near.</summary>
+    private bool Watch(IReadOnlyList<Worm> worms, List<GameEvent> events)
+    {
+        if (TicksWaited == Weapon.ArmDelay)
         {
             events.Add(new GameEvent(GameEventKind.MineArmed, Position, Weapon));
         }

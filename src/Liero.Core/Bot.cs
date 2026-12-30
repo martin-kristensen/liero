@@ -37,6 +37,7 @@ public sealed class Bot
     private readonly BotLegs _legs;
     private readonly BotBrake _brake;
     private readonly BotClouds _clouds;
+    private readonly BotMines _mines;
     private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
     private readonly Dictionary<Weapon, int> _values = [];
     private readonly Dictionary<Weapon, int> _taste = [];
@@ -62,6 +63,7 @@ public sealed class Bot
         _legs = new BotLegs(world.Terrain, _random);
         _brake = new BotBrake(world);
         _clouds = new BotClouds(world);
+        _mines = new BotMines(world, player);
     }
 
     /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
@@ -75,8 +77,8 @@ public sealed class Bot
     {
         var worm = _world.Worms[_player];
         _tick++;
-        _previous = worm.IsAlive && _world.Winner == null ? _brake.Brake(worm, _clouds.StayOut(worm, Play(worm)), _previous) : PlayerInput.None;
-        if (worm.MustReleaseFire)
+        _previous = worm.IsAlive && _world.Winner == null ? PlaySafely(worm) : PlayerInput.None;
+        if (worm.MustReleaseFire || MustSteadyItsGun(worm))
         {
             _previous &= ~PlayerInput.Fire;
         }
@@ -84,11 +86,28 @@ public sealed class Bot
         return _previous;
     }
 
-    private PlayerInput Play(Worm worm)
+    private PlayerInput PlaySafely(Worm worm)
     {
-        var enemy = _world.Worms
+        var input = _mines.Avoid(worm, _clouds.StayOut(worm, Play(worm)), _previous);
+        return _brake.Brake(worm, input, _previous);
+    }
+
+    /// <summary>Shoots in short bursts with a gun that sprays, unless the enemy is so close that it hits anyway.</summary>
+    private bool MustSteadyItsGun(Worm worm) =>
+        _shot != null
+        && worm.HeldWeapon is { Weapon.SpreadGrowth: > 0 } held
+        && held.NextSpread > held.Weapon.Spread
+        && FindEnemy(worm) is { } enemy
+        && BotSights.SprayWidth(worm, enemy, held.NextSpread) > Worm.Height;
+
+    private Worm? FindEnemy(Worm worm) =>
+        _world.Worms
             .Where(other => other != worm && other.IsAlive)
             .MinBy(other => other.Center.DistanceTo(worm.Center));
+
+    private PlayerInput Play(Worm worm)
+    {
+        var enemy = FindEnemy(worm);
         if (enemy == null)
         {
             _seen.Clear();

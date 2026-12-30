@@ -12,6 +12,10 @@ public sealed class ProjectileView
 
     private const ulong BlinkTicks = 15;
 
+    // A floating mine moves a little up and down, but only on the screen.
+    private const float BobSpeed = 0.05f;
+    private const float BobHeight = 0.06f;
+
     /// <summary>How long something that fades away takes to do it.</summary>
     private const float FadeTicks = 24;
 
@@ -30,6 +34,7 @@ public sealed class ProjectileView
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
+    private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
     private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
     private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
     private readonly PackedScene _ricochetBullet = GD.Load<PackedScene>("res://ricochet_bullet.tscn");
@@ -45,6 +50,7 @@ public sealed class ProjectileView
         projectile.Weapon == Weapon.Bazooka ? _rocket
         : projectile.Weapon == Weapon.Grenade ? _grenade
         : projectile.Weapon == Weapon.Mine ? _mine
+        : projectile.Weapon == Weapon.FloatingMine ? _floatingMine
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
         : projectile.Weapon == Weapon.ClusterGrenade ? _clusterGrenade
         : projectile.Weapon == Weapon.DirtGun ? _dirtBall
@@ -61,10 +67,17 @@ public sealed class ProjectileView
     {
         node.Position = WorldSpace.ToGodot(projectile.Position);
 
-        if (projectile.Weapon == Weapon.Mine)
+        if (projectile.Weapon.TriggerRadius > 0)
         {
             var blinksOn = Engine.GetPhysicsFrames() / BlinkTicks % 2 == 0;
             node.GetNode<Node3D>("Light").Visible = projectile.IsArmed && blinksOn;
+            if (projectile.Weapon.Floats)
+            {
+                // Not all at the same time.
+                var bob = Mathf.Sin(Engine.GetPhysicsFrames() * BobSpeed + projectile.Id);
+                node.Position += new Vector3(0, bob * BobHeight, 0);
+            }
+
             return;
         }
 

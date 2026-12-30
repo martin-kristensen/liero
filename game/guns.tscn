@@ -615,6 +615,50 @@ height = 0.06
 material = SubResource("metal_material")
 size = Vector3(0.12, 0.1, 0.12)
 
+[sub_resource type="BoxMesh" id="frame_ak47"]
+material = SubResource("dark_material")
+size = Vector3(0.4, 0.11, 0.09)
+
+[sub_resource type="BoxMesh" id="stock_ak47"]
+material = SubResource("wood_material")
+size = Vector3(0.26, 0.1, 0.07)
+
+[sub_resource type="BoxMesh" id="guard_ak47"]
+material = SubResource("wood_material")
+size = Vector3(0.2, 0.1, 0.1)
+
+[sub_resource type="CylinderMesh" id="barrel_ak47"]
+material = SubResource("metal_material")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.32
+
+[sub_resource type="BoxMesh" id="sight_ak47"]
+material = SubResource("dark_material")
+size = Vector3(0.03, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="magazine_ak47"]
+material = SubResource("brass_material")
+size = Vector3(0.09, 0.15, 0.07)
+
+[sub_resource type="BoxMesh" id="grip_ak47"]
+material = SubResource("wood_material")
+size = Vector3(0.07, 0.15, 0.07)
+
+[sub_resource type="SphereMesh" id="shell_floatingmine"]
+material = SubResource("metal_material")
+radius = 0.14
+height = 0.28
+
+[sub_resource type="BoxMesh" id="spikes_floatingmine"]
+material = SubResource("dark_material")
+size = Vector3(0.4, 0.05, 0.05)
+
+[sub_resource type="SphereMesh" id="light_floatingmine"]
+material = SubResource("red_material")
+radius = 0.06
+height = 0.12
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1315,3 +1359,69 @@ mesh = SubResource("band_poisongrenade")
 [node name="Cap" type="MeshInstance3D" parent="PoisonGrenade"]
 position = Vector3(0.38, 0.18, 0)
 mesh = SubResource("cap_poisongrenade")
+
+[node name="Ak47" type="Node3D" parent="."]
+visible = false
+
+[node name="Frame" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.18, 0.02, 0)
+mesh = SubResource("frame_ak47")
+
+[node name="Stock" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(-0.13, -0.02, 0)
+rotation_degrees = Vector3(0, 0, 10)
+mesh = SubResource("stock_ak47")
+
+[node name="Guard" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.47, 0.03, 0)
+mesh = SubResource("guard_ak47")
+
+[node name="Barrel" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.7, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_ak47")
+
+[node name="Sight" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.82, 0.09, 0)
+mesh = SubResource("sight_ak47")
+
+[node name="Magazine1" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.27, -0.09, 0)
+rotation_degrees = Vector3(0, 0, 10)
+mesh = SubResource("magazine_ak47")
+
+[node name="Magazine2" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.32, -0.2, 0)
+rotation_degrees = Vector3(0, 0, 32)
+mesh = SubResource("magazine_ak47")
+
+[node name="Grip" type="MeshInstance3D" parent="Ak47"]
+position = Vector3(0.06, -0.09, 0)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("grip_ak47")
+
+[node name="FloatingMine" type="Node3D" parent="."]
+visible = false
+
+[node name="Shell" type="MeshInstance3D" parent="FloatingMine"]
+position = Vector3(0.38, 0, 0)
+mesh = SubResource("shell_floatingmine")
+
+[node name="Spikes1" type="MeshInstance3D" parent="FloatingMine"]
+position = Vector3(0.38, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("spikes_floatingmine")
+
+[node name="Spikes2" type="MeshInstance3D" parent="FloatingMine"]
+position = Vector3(0.38, 0, 0)
+rotation_degrees = Vector3(0, 0, 60)
+mesh = SubResource("spikes_floatingmine")
+
+[node name="Spikes3" type="MeshInstance3D" parent="FloatingMine"]
+position = Vector3(0.38, 0, 0)
+rotation_degrees = Vector3(0, 0, 120)
+mesh = SubResource("spikes_floatingmine")
+
+[node name="Light" type="MeshInstance3D" parent="FloatingMine"]
+position = Vector3(0.38, 0, 0.12)
+mesh = SubResource("light_floatingmine")

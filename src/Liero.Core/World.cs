@@ -20,8 +20,8 @@ public sealed class World
 
     private const int CratePlacesToTry = 1000;
 
-    /// <summary>How close to a mine a beam must pass to set it off.</summary>
-    private const int BeamReachToMines = 3 * Units.PerCell;
+    /// <summary>How close to a mine a beam or a shot must pass to set it off.</summary>
+    private const int ReachToMines = 3 * Units.PerCell;
 
     /// <summary>What a worm that burns or is poisoned loses each time that hurts.</summary>
     private const int LastingDamage = 1;
@@ -322,9 +322,10 @@ public sealed class World
     {
         var shot = new Shot(weapon, worm.DamagePercent);
         worm.Stats.AddShot(weapon);
+        var mostSpread = worm.HeldWeapon?.LastSpread ?? weapon.Spread;
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
-            var spread = _random.Next(-weapon.Spread, weapon.Spread + 1);
+            var spread = _random.Next(-mostSpread, mostSpread + 1);
             var faster = weapon.SpeedSpread > 0 ? _random.Next(-weapon.SpeedSpread, weapon.SpeedSpread + 1) : 0;
             var speed = weapon.Speed * (100 + faster) / 100;
             Launch(worm, weapon, shot, worm.Center, worm.ShotVelocity(spread, speed), worm.AimAngle + spread);
@@ -371,7 +372,7 @@ public sealed class World
 
         foreach (var mine in _projectiles.Where(projectile => projectile.Weapon.TriggerRadius > 0))
         {
-            if (path.Any(point => point.DistanceTo(mine.Position) <= BeamReachToMines))
+            if (path.Any(point => point.DistanceTo(mine.Position) <= ReachToMines))
             {
                 mine.SetOff();
             }
@@ -402,7 +403,14 @@ public sealed class World
         for (var i = _projectiles.Count - 1; i >= 0; i--)
         {
             var projectile = _projectiles[i];
-            if (projectile.Step(Terrain, _worms, BreakableCrates, _events))
+            var start = projectile.Position;
+            var mustExplode = projectile.Step(Terrain, _worms, BreakableCrates, _events);
+            if (projectile.Weapon.ExplodesOnHit)
+            {
+                SetOffFloatingMines(start, projectile.Position);
+            }
+
+            if (mustExplode)
             {
                 _projectiles.RemoveAt(i);
                 if (projectile.Weapon.DirtRadius > 0)
@@ -690,6 +698,18 @@ public sealed class World
             var velocity = Vector.FromAngle(firstAngle + i * between, cluster.Speed);
             var thrown = new Vector(velocity.X - shot.Velocity.X / 4, velocity.Y - shot.Velocity.Y / 4);
             Launch(shot.Owner, cluster, shot.Shot, shot.LastOpenPosition, thrown);
+        }
+    }
+
+    /// <summary>One that floats has no ground next to it for a shot to explode on, so it must be hit in the air.</summary>
+    private void SetOffFloatingMines(Vector start, Vector end)
+    {
+        foreach (var mine in _projectiles.Where(projectile => projectile.Weapon.Floats))
+        {
+            if (mine.Position.DistanceToPath(start, end) <= ReachToMines)
+            {
+                mine.SetOff();
+            }
         }
     }
 

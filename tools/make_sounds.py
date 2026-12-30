@@ -413,3 +413,8 @@ save("poison_cloud", mix(
     (0.8, fade(sweep(0.16, 210, 60), 5)),
     (0.5, fade(noise(0.1, 2500, 500), 6)),
     (0.8, later(0.05, fade(gas, 3)))))
+
+# An AK-47: deeper and louder than the light machine gun, with a hard crack first.
+save("shot_ak", mix(
+    (1.0, gunshot(0.26, brightness=1900, thinness=110, snap=6, grit=14)),
+    (0.8, fade(sweep(0.14, 170, 55), 5))))

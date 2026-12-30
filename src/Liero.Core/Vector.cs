@@ -45,6 +45,18 @@ public readonly record struct Vector(int X, int Y)
         return SquareRoot(dx * dx + dy * dy);
     }
 
+    /// <summary>The shortest distance to any place on the straight line between the two.</summary>
+    public int DistanceToPath(Vector start, Vector end)
+    {
+        var path = end - start;
+        var way = this - start;
+        var length = (long)path.X * path.X + (long)path.Y * path.Y;
+        var along = Math.Clamp((long)way.X * path.X + (long)way.Y * path.Y, 0, length);
+        return length == 0
+            ? DistanceTo(start)
+            : DistanceTo(new Vector(start.X + (int)(path.X * along / length), start.Y + (int)(path.Y * along / length)));
+    }
+
     /// <summary>Whole-number square root, rounded down (Newton's method).</summary>
     private static int SquareRoot(long number)
     {

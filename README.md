@@ -119,11 +119,13 @@ A shield is a blue glow around the worm. It takes all damage before your health 
 four seconds it fills up again, five points per second.
 
 The light machine gun has 30 shots, enough for four seconds, and then cools down for one.
-The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
+The heavy machine gun sprays for three seconds and then cools down for three. The AK-47 hits almost twice as hard as the light one. The first three shots go where you
+aim, and then it sprays more and more until you let go for half a second. The bazooka fires one rocket
 and then cools down for one second. The shotgun is strong up close and weak far away.
 The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past
 worms and explode after two seconds. A mine sticks where it lands, arms itself after a second (it beeps and starts
 to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
+A floating mine works the same way, but slows down and stays in the air, and does a little less damage.
 The cluster grenade launcher fires a shell that explodes on impact and throws seven small grenades in all directions. It
 takes five seconds to reload.
 The rail gun fires a beam that hits at once, straight across the map. It drills a thin tunnel through up to 80 cells of
@@ -140,7 +142,7 @@ also the one who threw it. Walls stop the cloud.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
 Reload early to be ready for the next fight. It takes the whole cooldown, even if only one shot is used.
-Each player can have three mines on the map; placing a fourth sets off the oldest. The bar above the worm shows
+Each player can have three mines of each kind on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 
 Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its

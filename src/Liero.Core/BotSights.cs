@@ -158,11 +158,19 @@ internal static class BotSights
         return shot.DamageTo(worm) + (isInCloud ? CloudValue : 0);
     }
 
+    /// <summary>How wide the shots have spread out when they reach the target.</summary>
+    public static long SprayWidth(Worm worm, Worm target, int spread)
+    {
+        // A tenth of a degree is about 1/573 of the distance.
+        return (long)worm.Center.DistanceTo(target.Center) * spread * 2 / 573;
+    }
+
     /// <summary>How many pellets of a shot hit, in percent. A wide spray misses more when the target is far away.</summary>
     private static int HitsExpected(Worm worm, Worm target, Weapon weapon)
     {
-        // A tenth of a degree is about 1/573 of the distance.
-        var spray = (long)worm.Center.DistanceTo(target.Center) * weapon.Spread * 2 / 573;
+        // A gun that starts to spray is somewhere in between most of the time.
+        var spread = weapon.SpreadGrowth > 0 ? (weapon.Spread + weapon.MaxSpread) / 2 : weapon.Spread;
+        var spray = SprayWidth(worm, target, spread);
         var hits = spray <= Worm.Height ? 100 : (int)(100L * Worm.Height / spray);
         return hits * weapon.Pellets;
     }

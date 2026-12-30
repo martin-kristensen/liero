@@ -45,6 +45,23 @@ public sealed record Weapon
         Cooldown = 180,
     };
 
+    /// <summary>Hits hard and exactly at first, but sprays more and more while the button is held.</summary>
+    public static readonly Weapon Ak47 = new()
+    {
+        Name = "AK-47",
+        FireDelay = 8,
+        Speed = 6000,
+        Gravity = 5,
+        Spread = 5,
+        SteadyShots = 3,
+        SpreadGrowth = 8,
+        MaxSpread = HeavyMachineGun.Spread,
+        BlastRadius = 4,
+        HitDamage = 11,
+        MagazineSize = 30,
+        Cooldown = 150,
+    };
+
     /// <summary>A cone of pellets: strong up close, weak far away.</summary>
     public static readonly Weapon Shotgun = new()
     {
@@ -100,6 +117,25 @@ public sealed record Weapon
         MaxPlaced = 3,
         BlastRadius = 21,
         BlastDamage = 110,
+        MagazineSize = 1,
+        Cooldown = 120,
+    };
+
+    /// <summary>Slows down and stays in the air where it was thrown.</summary>
+    public static readonly Weapon FloatingMine = new()
+    {
+        Name = "Floating mine",
+        FireDelay = 15,
+        Speed = 1700,
+        Gravity = 0,
+        Drag = 5,
+        Bounce = 40,
+        Floats = true,
+        TriggerRadius = Mine.TriggerRadius,
+        ArmDelay = Mine.ArmDelay,
+        MaxPlaced = Mine.MaxPlaced,
+        BlastRadius = Mine.BlastRadius,
+        BlastDamage = 90,
         MagazineSize = 1,
         Cooldown = 120,
     };
@@ -347,7 +383,7 @@ public sealed record Weapon
     public static readonly ImmutableArray<Weapon> All =
     [
         // Automatic guns
-        MachineGun, Uzi, HeavyMachineGun, RicochetRifle,
+        MachineGun, Uzi, HeavyMachineGun, Ak47, RicochetRifle,
 
         // Single shots
         Magnum, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
@@ -356,7 +392,7 @@ public sealed record Weapon
         Bazooka, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
-        Grenade, PoisonGrenade, Mine, SpikeBalls,
+        Grenade, PoisonGrenade, Mine, FloatingMine, SpikeBalls,
 
         // Everything else
         Flamethrower, RailGun, Zapper, DirtGun,
@@ -385,6 +421,15 @@ public sealed record Weapon
 
     /// <summary>How far a shot can stray from the aim, in tenths of a degree.</summary>
     public int Spread { get; init; }
+
+    /// <summary>Shots in a row before it starts to spray.</summary>
+    public int SteadyShots { get; init; }
+
+    /// <summary>How much <see cref="Spread"/> grows for each shot in a row after that.</summary>
+    public int SpreadGrowth { get; init; }
+
+    /// <summary>The most it can grow to.</summary>
+    public int MaxSpread { get; init; }
 
     /// <summary>Up to this many percent faster or slower, so several do not fly side by side.</summary>
     public int SpeedSpread { get; init; }
@@ -448,7 +493,10 @@ public sealed record Weapon
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }
 
-    /// <summary>Ticks from landing until it reacts to worms.</summary>
+    /// <summary>Whether it hangs in the air and waits there, instead of on the ground.</summary>
+    public bool Floats { get; init; }
+
+    /// <summary>Ticks from landing until it reacts to worms, or from the throw if it floats.</summary>
     public int ArmDelay { get; init; }
 
     /// <summary>How many a player can have on the map. Placing one more sets off the oldest. 0 means no limit.</summary>

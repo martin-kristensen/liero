@@ -261,6 +261,23 @@ public sealed record Weapon
         Kick = 800,
     };
 
+    /// <summary>
+    /// Between the magnum and the machine guns: four hits kill. Its bullets fly straight, but it has no line to aim with
+    /// like the sniper rifle.
+    /// </summary>
+    public static readonly Weapon Winchester = new()
+    {
+        Name = "Winchester",
+        FireDelay = 28,
+        Speed = 9000,
+        Gravity = 0,
+        BlastRadius = 5,
+        HitDamage = 25,
+        MagazineSize = 12,
+        Cooldown = 150,
+        KnockBack = 850,
+    };
+
     /// <summary>Builds walls and bridges instead of making holes. It hurts nobody.</summary>
     public static readonly Weapon DirtGun = new()
     {
@@ -424,7 +441,7 @@ public sealed record Weapon
         MachineGun, Uzi, HeavyMachineGun, Ak47, RicochetRifle,
 
         // Single shots
-        Magnum, DesertEagle, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
+        Magnum, DesertEagle, Winchester, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
 
         // Launchers
         Bazooka, HomingRocket, ClusterLauncher,

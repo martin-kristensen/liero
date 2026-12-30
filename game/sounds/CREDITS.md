@@ -7,7 +7,7 @@
 | `pickup_1.wav` and `pickup_2.wav` | `Rack.mp3` from [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects) by [zer0_sol](https://opengameart.org/users/zer0sol), the first with only the two clacks | CC0 |
 | `empty_click.wav` | The second click in [GUNRif_M1 GARAND DRY FIRE_MP.wav](https://freesound.org/people/MPierluissi/sounds/460852/) by MPierluissi | CC0 |
 
-`shot_shotgun.wav` also has `pickup_1.wav` in it, and `shot_heavy_shotgun.wav` has `pickup_2.wav`.
+`shot_shotgun.wav` and `shot_winchester.wav` also have `pickup_1.wav` in them, and `shot_heavy_shotgun.wav` has `pickup_2.wav`.
 `reload.wav` is made of `empty_click.wav` and `pickup_1.wav`.
 
 zer0_sol would like a message on OpenGameArt when a game that uses them is finished.

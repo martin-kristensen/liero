@@ -13,8 +13,12 @@ public partial class WeaponPage : Control
 
     private readonly List<CheckBox> _weapons = [];
 
+    private Button _chooseAll = null!;
+
     public override void _Ready()
     {
+        _chooseAll = GetNode<Button>("%ChooseAll");
+        _chooseAll.Pressed += ChooseAll;
         foreach (var weapon in Weapon.All)
         {
             AddWeapon(weapon);
@@ -55,6 +59,18 @@ public partial class WeaponPage : Control
         KeepOneWeapon();
     }
 
+    /// <summary>Turns all of them on, or off when they are on already. The first one always stays.</summary>
+    private void ChooseAll()
+    {
+        var isOn = !HasAll;
+        foreach (var checkBox in _weapons)
+        {
+            checkBox.ButtonPressed = isOn || checkBox == _weapons[0];
+        }
+    }
+
+    private bool HasAll => _weapons.All(checkBox => checkBox.ButtonPressed);
+
     /// <summary>The last weapon cannot be turned off, since nobody could win without any.</summary>
     private void KeepOneWeapon()
     {
@@ -63,5 +79,7 @@ public partial class WeaponPage : Control
         {
             checkBox.Disabled = chosen.Count == 1 && checkBox == chosen[0];
         }
+
+        _chooseAll.Text = HasAll ? "Deselect all" : "Select all";
     }
 }

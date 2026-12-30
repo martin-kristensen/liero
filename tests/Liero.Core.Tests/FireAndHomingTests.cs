@@ -166,7 +166,7 @@ public class FireAndHomingTests
     [Fact]
     public void Every_weapon_is_in_the_list_once()
     {
-        Assert.Equal(23, Weapon.All.Length);
+        Assert.Equal(24, Weapon.All.Length);
         Assert.Equal(Weapon.All.Length, Weapon.All.Distinct().Count());
         Assert.Equal(Weapon.MachineGun, Weapon.All[0]);
     }

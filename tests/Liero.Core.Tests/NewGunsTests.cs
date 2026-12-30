@@ -6,7 +6,7 @@ public class NewGunsTests
     public void They_come_from_crates()
     {
         Assert.All(
-            [Weapon.Uzi, Weapon.SniperRifle, Weapon.Magnum, Weapon.DirtGun],
+            [Weapon.Uzi, Weapon.SniperRifle, Weapon.Magnum, Weapon.Winchester, Weapon.DirtGun],
             weapon => Assert.Contains(weapon, Weapon.InCrates));
         Assert.DoesNotContain(Weapon.MachineGun, Weapon.InCrates);
     }
@@ -53,6 +53,28 @@ public class NewGunsTests
         Run(world, PlayerInput.Fire, 1);
         Run(world, PlayerInput.None, 60);
         Assert.False(world.Worms[1].IsAlive);
+    }
+
+    [Fact]
+    public void Four_hits_from_the_winchester_kill()
+    {
+        var world = CreateWorld(Weapon.Winchester);
+
+        Run(world, PlayerInput.Fire, 3 * Weapon.Winchester.FireDelay);
+        Run(world, PlayerInput.None, 60);
+        Assert.Equal(Worm.StartHealth - 3 * Weapon.Winchester.HitDamage, world.Worms[1].Health);
+
+        Run(world, PlayerInput.Fire, 1);
+        Run(world, PlayerInput.None, 60);
+        Assert.False(world.Worms[1].IsAlive);
+    }
+
+    [Fact]
+    public void The_winchester_fires_faster_than_the_magnum_but_hits_less_hard()
+    {
+        Assert.True(Weapon.Winchester.FireDelay < Weapon.Magnum.FireDelay);
+        Assert.InRange(Weapon.Winchester.HitDamage, Weapon.Ak47.HitDamage + 1, Weapon.Magnum.HitDamage - 1);
+        Assert.InRange(Weapon.Winchester.KnockBack, Weapon.Ak47.KnockBack + 1, Weapon.Magnum.KnockBack - 1);
     }
 
     [Fact]

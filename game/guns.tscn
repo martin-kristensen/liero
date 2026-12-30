@@ -683,6 +683,62 @@ size = Vector3(0.11, 0.03, 0.05)
 material = SubResource("wood_material")
 size = Vector3(0.12, 0.25, 0.09)
 
+[sub_resource type="CylinderMesh" id="barrel_winchester"]
+material = SubResource("metal_material")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.68
+
+[sub_resource type="CylinderMesh" id="tube_winchester"]
+material = SubResource("dark_material")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.52
+
+[sub_resource type="BoxMesh" id="band_winchester"]
+material = SubResource("brass_material")
+size = Vector3(0.04, 0.13, 0.075)
+
+[sub_resource type="BoxMesh" id="fore_winchester"]
+material = SubResource("wood_material")
+size = Vector3(0.24, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="frame_winchester"]
+material = SubResource("brass_material")
+size = Vector3(0.28, 0.15, 0.085)
+
+[sub_resource type="BoxMesh" id="hammer_winchester"]
+material = SubResource("dark_material")
+size = Vector3(0.04, 0.07, 0.03)
+
+[sub_resource type="BoxMesh" id="sight_winchester"]
+material = SubResource("dark_material")
+size = Vector3(0.03, 0.04, 0.02)
+
+[sub_resource type="BoxMesh" id="neck_winchester"]
+material = SubResource("wood_material")
+size = Vector3(0.18, 0.09, 0.07)
+
+[sub_resource type="BoxMesh" id="stock_winchester"]
+material = SubResource("wood_material")
+size = Vector3(0.24, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="butt_winchester"]
+material = SubResource("brass_material")
+size = Vector3(0.025, 0.17, 0.085)
+
+[sub_resource type="BoxMesh" id="leverfront_winchester"]
+material = SubResource("metal_material")
+size = Vector3(0.022, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="leverlow_winchester"]
+material = SubResource("metal_material")
+size = Vector3(0.18, 0.022, 0.03)
+
+[sub_resource type="BoxMesh" id="leverback_winchester"]
+material = SubResource("metal_material")
+size = Vector3(0.022, 0.08, 0.03)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1478,3 +1534,68 @@ mesh = SubResource("guard_deserteagle")
 position = Vector3(-0.03, -0.13, 0)
 rotation_degrees = Vector3(0, 0, -14)
 mesh = SubResource("grip_deserteagle")
+
+[node name="Winchester" type="Node3D" parent="."]
+position = Vector3(0.18, -0.02, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.62, 0.075, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("barrel_winchester")
+
+[node name="Tube" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.55, 0.02, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("tube_winchester")
+
+[node name="Band" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.76, 0.05, 0)
+mesh = SubResource("band_winchester")
+
+[node name="Fore" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.4, 0.02, 0)
+mesh = SubResource("fore_winchester")
+
+[node name="Frame" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.14, 0.025, 0)
+mesh = SubResource("frame_winchester")
+
+[node name="Hammer" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0, 0.12, 0)
+rotation_degrees = Vector3(0, 0, 25)
+mesh = SubResource("hammer_winchester")
+
+[node name="Sight" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.93, 0.12, 0)
+mesh = SubResource("sight_winchester")
+
+[node name="Neck" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(-0.06, -0.02, 0)
+rotation_degrees = Vector3(0, 0, 18)
+mesh = SubResource("neck_winchester")
+
+[node name="Stock" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(-0.23, -0.075, 0)
+rotation_degrees = Vector3(0, 0, 10)
+mesh = SubResource("stock_winchester")
+
+[node name="Butt" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(-0.355, -0.095, 0)
+rotation_degrees = Vector3(0, 0, 10)
+mesh = SubResource("butt_winchester")
+
+[node name="LeverFront" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.14, -0.09, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("leverfront_winchester")
+
+[node name="LeverLow" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(0.055, -0.135, 0)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("leverlow_winchester")
+
+[node name="LeverBack" type="MeshInstance3D" parent="Winchester"]
+position = Vector3(-0.035, -0.105, 0)
+rotation_degrees = Vector3(0, 0, 30)
+mesh = SubResource("leverback_winchester")

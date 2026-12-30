@@ -423,3 +423,9 @@ save("shot_ak", mix(
 save("shot_eagle", mix(
     (1.0, gunshot(0.6, brightness=1400, thinness=55, snap=5, grit=20)),
     (1.3, fade(sweep(0.4, 120, 32), 4))))
+
+# The Winchester: a dry crack, and then the lever that goes down and up. It must be over before the next shot.
+save("shot_winchester", mix(
+    (1.0, gunshot(0.32, brightness=2300, thinness=120, snap=7, grit=14)),
+    (0.9, fade(sweep(0.18, 180, 60), 6)),
+    (0.55, later(0.2, faster(1.5, recording("pickup_1"))))))

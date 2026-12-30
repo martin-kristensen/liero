@@ -68,7 +68,7 @@ The main screen has six pages with settings:
   whether to show the mini-map.
 - Player settings: how many players, and their names, characters, colors, teams, voices, whether to switch to a weapon when taking
   it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
-- Weapon settings: which weapons are in the game.
+- Weapon settings: which weapons are in the game. One always has to stay, so "Deselect all" leaves the first one.
 - Assign controllers: who plays with what, and how good the bots are.
 - Control settings: the keys, and the buttons for all gamepads.
 
@@ -144,7 +144,8 @@ reload.
 The uzi empties its 20 shots in one second, but each hurts less than one from the light machine gun. The sniper rifle
 has a long line to aim with instead of a dot, and hits exactly there: three hits kill a healthy worm. So do three hits
 from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The Desert Eagle also needs three hits. It fires
-slower, but throws the other worm away, and gives you a small kick backwards. The dirt gun does no damage.
+slower, but throws the other worm away, and gives you a small kick backwards. The Winchester needs four, but it
+fires faster than all of them, exactly where you aim, and has 12 shots. The dirt gun does no damage.
 It fills the air with dirt where it hits, for walls, bridges and closing tunnels.
 Poison darts do little damage when they hit, but the poison takes three health per second for eight seconds. Another hit
 starts the time over, it does not hurt more. A poisoned worm glows green, and a health crate cures it. The poison

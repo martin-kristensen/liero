@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace Liero.Game;
@@ -12,8 +13,10 @@ public partial class Menu : Control
 
     private KeyPage _keyPage = null!;
     private ControllerPage _controllerPage = null!;
-    private Control? _openPage;
-    private Button? _openedWith;
+    private NetworkPage _networkPage = null!;
+
+    /// <summary>The page on the screen comes last, after the one it was opened from.</summary>
+    private readonly Stack<(Control Page, Button OpenedWith)> _open = [];
 
     public override void _Ready()
     {
@@ -27,6 +30,14 @@ public partial class Menu : Control
         AddPage("KeyPage", "%KeySettings");
         AddPage("SoundPage", "%SoundSettings");
         AddPage("ControllerPage", "%AssignControllers");
+        AddPage("NetworkPage", "%NetworkGame");
+        _networkPage = GetNode<NetworkPage>("NetworkPage");
+
+        // The host can also change the rules from the lobby.
+        AddButton("GamePage", _networkPage.GetNode<Button>("%GameSettings"));
+        AddButton("RulesPage", _networkPage.GetNode<Button>("%RulesSettings"));
+        AddButton("MapPage", _networkPage.GetNode<Button>("%MapSettings"));
+        AddButton("WeaponPage", _networkPage.GetNode<Button>("%WeaponSettings"));
         _controllerPage = GetNode<ControllerPage>("ControllerPage");
         _keyPage = GetNode<KeyPage>("KeyPage");
         GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
@@ -36,6 +47,10 @@ public partial class Menu : Control
         start.GrabFocus();
         GetNode<Button>("%Quit").Pressed += Quit;
         GetNode<Button>("%MapEditor").Pressed += () => GetTree().ChangeSceneToFile("res://map_editor.tscn");
+        if (Network.Instance.WantsPage)
+        {
+            Open(_networkPage, GetNode<Button>("%NetworkGame"));
+        }
     }
 
     public override void _Process(double delta)
@@ -61,36 +76,43 @@ public partial class Menu : Control
 
     private void AddPage(string pageName, string buttonName)
     {
+        AddButton(pageName, GetNode<Button>(buttonName));
+        BackButtonOf(GetNode<Control>(pageName)).Pressed += GoBack;
+    }
+
+    private void AddButton(string pageName, Button button)
+    {
         var page = GetNode<Control>(pageName);
-        var button = GetNode<Button>(buttonName);
         button.Pressed += () => Open(page, button);
-        BackButtonOf(page).Pressed += GoBack;
     }
 
     private void Open(Control page, Button openedWith)
     {
-        _openPage = page;
-        _openedWith = openedWith;
-        _mainPage.Hide();
+        (_open.TryPeek(out var under) ? under.Page : _mainPage).Hide();
+        _open.Push((page, openedWith));
         _shade.Show();
         page.Show();
-        BackButtonOf(page).GrabFocus();
+        if (page != _networkPage)
+        {
+            BackButtonOf(page).GrabFocus();
+        }
     }
 
     private void GoBack()
     {
-        if (_openPage == null)
+        if (!_open.TryPeek(out var top) || (top.Page == _networkPage && !_networkPage.CanGoBack))
         {
             return;
         }
 
         GameSettings.Save();
-        _openPage.Hide();
-        _openPage = null;
-        _mainPage.Show();
-        _shade.Hide();
+        _open.Pop();
+        top.Page.Hide();
+        var isMain = _open.Count == 0;
+        (isMain ? _mainPage : _open.Peek().Page).Show();
+        _shade.Visible = !isMain;
         GetNode<MenuCave>("MenuCave").ShowLooks();
-        _openedWith?.GrabFocus();
+        top.OpenedWith.GrabFocus();
     }
 
     private void StartGame()

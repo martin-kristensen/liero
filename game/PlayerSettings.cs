@@ -21,7 +21,7 @@ public sealed class PlayerSettings
     public static readonly string[] ColorNames =
         ["Green", "Blue", "Red", "Yellow", "Orange", "Purple", "Pink", "Turquoise"];
 
-    private const int NormalBot = 1;
+    public const int NormalBot = 1;
 
     public required string Name { get; set; }
 

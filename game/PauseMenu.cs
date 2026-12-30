@@ -22,7 +22,7 @@ public partial class PauseMenu : Control
         _continue = GetNode<Button>("%Continue");
         _continue.Pressed += () => SetOpen(false);
         var mainMenu = GetNode<Button>("%MainMenu");
-        mainMenu.Text = MapTrial.ReturnText;
+        mainMenu.Text = WayBack.Text;
         mainMenu.Pressed += LeaveGame;
 
         _mainPage = GetNode<Control>("%MainPage");
@@ -34,6 +34,9 @@ public partial class PauseMenu : Control
         _controllerPage = GetNode<ControllerPage>("%ControllerPage");
         _controllers = GetNode<Button>("%Controllers");
         _controllers.Pressed += () => ShowControllers(true);
+
+        // In a network game they are chosen in the lobby.
+        _controllers.Visible = Network.Instance.Side == null;
         _controllerPage.GetNode<Button>("%Back").Pressed += () => ShowControllers(false);
     }
 
@@ -104,7 +107,6 @@ public partial class PauseMenu : Control
     private void LeaveGame()
     {
         GameSettings.Save();
-        GetTree().Paused = false;
-        GetTree().ChangeSceneToFile(MapTrial.ReturnScene);
+        WayBack.Go(GetTree());
     }
 }

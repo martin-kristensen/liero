@@ -9,8 +9,6 @@ namespace Liero.Game;
 /// <summary>The part of the menu where one player picks a name, a character, a color and a voice.</summary>
 public partial class PlayerSetup : PanelContainer
 {
-    private const int LongestName = 12;
-
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
 
     private readonly List<Button> _characterButtons = [];
@@ -38,7 +36,7 @@ public partial class PlayerSetup : PanelContainer
         _heading.Text = $"Player {player + 1}";
 
         _name = GetNode<LineEdit>("%NameEdit");
-        _name.MaxLength = LongestName;
+        _name.MaxLength = Person.LongestName;
         _name.Text = settings.Name;
         _name.PlaceholderText = _heading.Text;
         _name.TextChanged += _ => SaveName();

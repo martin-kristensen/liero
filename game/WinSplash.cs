@@ -40,14 +40,20 @@ public partial class WinSplash : Control
 
     public event Action? NewRoundWanted;
 
+    private static bool IsGuest => Network.Instance.Side is { IsHost: false };
+
     public override void _Ready()
     {
         _table = GetNode<GridContainer>("%Table");
         _newRound = GetNode<Button>("%NewRound");
         _newRound.Pressed += () => NewRoundWanted?.Invoke();
         _mainMenu = GetNode<Button>("%MainMenu");
-        _mainMenu.Text = MapTrial.ReturnText;
-        _mainMenu.Pressed += () => GetTree().ChangeSceneToFile(MapTrial.ReturnScene);
+        _mainMenu.Text = WayBack.Text;
+        _mainMenu.Pressed += () => WayBack.Go(GetTree());
+        if (IsGuest)
+        {
+            _newRound.Text = "The host starts the next round";
+        }
         _stage = CreateStage();
     }
 
@@ -120,7 +126,7 @@ public partial class WinSplash : Control
 
     private void SetLocked(bool isLocked)
     {
-        _newRound.Disabled = isLocked;
+        _newRound.Disabled = isLocked || IsGuest;
         _mainMenu.Disabled = isLocked;
     }
 

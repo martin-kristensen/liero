@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://rules_page.tscn" id="9"]
 [ext_resource type="Texture2D" path="res://logo.svg" id="logo"]
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://network_page.tscn" id="network_page"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -151,19 +152,30 @@ theme_type_variation = &"BigStartButton"
 theme_override_font_sizes/font_size = 34
 text = "Start Game"
 
+[node name="NetworkGame" type="Button" parent="MainPage/Center/Rows/StartRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 76)
+theme_type_variation = &"BigButton"
+theme_override_font_sizes/font_size = 24
+text = "Network game"
+
 [node name="MapEditor" type="Button" parent="MainPage/Center/Rows/StartRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 76)
+custom_minimum_size = Vector2(160, 76)
 theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Map editor"
 
 [node name="Quit" type="Button" parent="MainPage/Center/Rows/StartRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 76)
+custom_minimum_size = Vector2(100, 76)
 theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Quit"
+
+[node name="NetworkPage" parent="." instance=ExtResource("network_page")]
+visible = false
+layout_mode = 1
 
 [node name="GamePage" parent="." instance=ExtResource("6")]
 visible = false

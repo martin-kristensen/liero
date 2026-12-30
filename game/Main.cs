@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Liero.Core;
+using Liero.Core.Network;
 
 namespace Liero.Game;
 
@@ -11,8 +12,21 @@ namespace Liero.Game;
 /// </summary>
 public partial class Main : Node3D
 {
-    private readonly PlayerControls[] _controls =
-        [.. GameSettings.Players.Select((_, player) => new PlayerControls(player + 1))];
+    /// <summary>How long a network match can wait before it says for what.</summary>
+    private const double SecondsBeforeNotice = 0.5;
+
+    private const double SecondsOfNews = 4;
+
+    /// <summary>How often the computers in a network match check that they agree.</summary>
+    private const int TicksBetweenChecks = 60;
+
+    /// <summary>The players on this computer.</summary>
+    private readonly PlayerControls[] _controls = CreateControls();
+
+    /// <summary>Null when all players are on this computer.</summary>
+    private readonly ITurns? _turns = Network.Instance.Side?.Turns;
+
+    private readonly MatchStart? _match = Network.Instance.Side?.Match;
 
     private readonly List<WormView> _wormViews = [];
     private readonly List<PlayerPanel> _panels = [];
@@ -24,6 +38,14 @@ public partial class Main : Node3D
     /// <summary>One for each player, or null for those that a person plays.</summary>
     private Bot?[] _bots = [];
     private (BotLevel? Level, bool IsGuard)[] _botRoles = [];
+    private uint _seed;
+    private Label _notice = null!;
+    private double _waited;
+    private double _newsLeft;
+
+    /// <summary>See <see cref="Turn.Bots"/>.</summary>
+    private int _networkBots;
+
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
@@ -53,7 +75,7 @@ public partial class Main : Node3D
     {
         _terrainView = GetNode<TerrainView>("TerrainView");
         _winSplash = GetNode<WinSplash>("Hud/WinSplash");
-        _winSplash.NewRoundWanted += StartRound;
+        _winSplash.NewRoundWanted += StartNewRound;
         _effects = GetNode<Effects>("Effects");
         _splatter = new Splatter(_terrainView);
         _sounds = GetNode<Sounds>("Sounds");
@@ -99,6 +121,8 @@ public partial class Main : Node3D
 
         _pauseMenu = GetNode<PauseMenu>("Hud/PauseMenu");
         _pauseMenu.ControllersAssigned += ChooseBots;
+        _notice = GetNode<Label>("Hud/Notice");
+        Network.Instance.News += ShowNews;
         Input.JoyConnectionChanged += OnGamepadChanged;
 
         // Closing the window must not lose a map that is not saved.
@@ -110,6 +134,7 @@ public partial class Main : Node3D
     {
         GetTree().AutoAcceptQuit = true;
         Input.JoyConnectionChanged -= OnGamepadChanged;
+        Network.Instance.News -= ShowNews;
     }
 
     public override void _Notification(int what)
@@ -122,14 +147,41 @@ public partial class Main : Node3D
         }
     }
 
+    /// <summary>For a network match, only the ones on this computer, wherever they are among the players.</summary>
+    private static PlayerControls[] CreateControls()
+    {
+        if (Network.Instance.Side?.Match is not { } match)
+        {
+            return [.. GameSettings.Players.Select((_, player) => new PlayerControls(player + 1))];
+        }
+
+        return [.. match.Lobby.Seats.Where(seat => seat.Owner == match.Lobby.You).Select(seat => new PlayerControls(seat.Slot + 1))];
+    }
+
+    private void StartNewRound()
+    {
+        switch (Network.Instance.Side)
+        {
+            case null:
+                StartRound();
+                break;
+            case NetworkHost host:
+                host.StartRound();
+                break;
+        }
+    }
+
+    private Terrain CreateMap() =>
+        (_match == null ? null : TerrainPacker.Unpack(_match.Map)) ?? MapTrial.CopyMap() ?? GameSettings.CreateMap(_seed);
+
     private void StartRound()
     {
-        var seed = GD.Randi();
-        GD.Print($"Map seed: {seed}");
+        _seed = _match?.Seed ?? GD.Randi();
+        GD.Print($"Map seed: {_seed}");
         _world = new World(
-            MapTrial.CopyMap() ?? GameSettings.CreateMap(seed),
+            CreateMap(),
             Players.Length,
-            seed,
+            _seed,
             GameSettings.KillsToWin,
             GameSettings.StartingWeapons,
             GameSettings.CrateWeapons,
@@ -175,26 +227,36 @@ public partial class Main : Node3D
     {
         for (var player = 0; player < Players.Length; player++)
         {
-            var role = (Level: Players[player].Bot, IsGuard: IsGuard(player));
+            var role = (Level: BotOf(player), IsGuard: IsGuard(player));
             if (role != _botRoles[player])
             {
                 _botRoles[player] = role;
                 _bots[player] = role.Level == null
                     ? null
-                    : new Bot(_world, player, role.Level, GD.Randi(), role.IsGuard);
+                    : new Bot(_world, player, role.Level, _seed + (uint)player, role.IsGuard);
             }
         }
     }
 
+    /// <summary>In a network match, the turns say who is a bot, so all computers change it in the same tick.</summary>
+    private BotLevel? BotOf(int player) => _match == null
+        ? Players[player].Bot
+        : (_networkBots & (1 << player)) != 0 ? BotLevel.All[Players[player].BotLevelIndex] : null;
+
     /// <summary>With two bots or more in a team, the second one guards their flag.</summary>
     private bool IsGuard(int player) =>
-        Players[player].Bot != null
+        BotOf(player) != null
         && _world.Worms[player].Team.Members.TakeWhile(member => member != _world.Worms[player])
-            .Count(member => Players[PlayerOf(member)!.Value].Bot != null) == 1;
+            .Count(member => BotOf(PlayerOf(member)!.Value) != null) == 1;
 
     private void OnGamepadChanged(long index, bool isConnected)
     {
         var gamepad = Controller.Gamepad((int)index);
+        if (_match != null)
+        {
+            return;
+        }
+
         if (isConnected)
         {
             ChooseBots();
@@ -209,11 +271,16 @@ public partial class Main : Node3D
     {
         if (_world.Winner != null && Input.IsActionJustPressed("new_round"))
         {
-            StartRound();
+            StartNewRound();
             return;
         }
 
-        _world.Step(_controls.Select((controls, player) => _bots[player]?.Think() ?? controls.Read()).ToArray());
+        _newsLeft -= delta;
+        if (_match != null ? !StepNetwork(delta) : !StepAlone())
+        {
+            return;
+        }
+
         ShowWorld();
 
         foreach (var gameEvent in _world.Events)
@@ -268,6 +335,61 @@ public partial class Main : Node3D
         }
 
         _splatter.Step(_world.Terrain);
+    }
+
+    private bool StepAlone()
+    {
+        _world.Step(_controls.Select((controls, player) => _bots[player]?.Think() ?? controls.Read()).ToArray());
+        return true;
+    }
+
+    /// <summary>Returns false when it has to wait for another computer.</summary>
+    private bool StepNetwork(double delta)
+    {
+        if (!_turns!.TryTake(out var turn))
+        {
+            _waited += delta;
+            ShowNotice();
+            return false;
+        }
+
+        _waited = 0;
+        ShowNotice();
+        if (turn.Bots != _networkBots)
+        {
+            _networkBots = turn.Bots;
+            ChooseBots();
+        }
+
+        _world.Step(turn.Inputs.Select((input, player) => _bots[player]?.Think() ?? input).ToArray());
+        if (_turns.WantsInputs)
+        {
+            _turns.AddInputs([.. _controls.Select(controls => controls.Read())]);
+        }
+
+        Network.Instance.SendTurns();
+        if (_world.Tick % TicksBetweenChecks == 0)
+        {
+            Network.Instance.Side?.Compare(new WorldChecksum(_match!.Round, _world.Tick, _world.GetChecksum()));
+        }
+
+        return true;
+    }
+
+    private void ShowNews(string news)
+    {
+        _notice.Text = news;
+        _newsLeft = SecondsOfNews;
+    }
+
+    private void ShowNotice()
+    {
+        if (_waited > SecondsBeforeNotice && Network.Instance.Side is { } side)
+        {
+            _notice.Text = $"Waiting for {side.WaitingFor} …";
+        }
+
+        _notice.Visible = _waited > SecondsBeforeNotice || _newsLeft > 0;
     }
 
     private void ShowCrate(Crate crate, CrateView view)

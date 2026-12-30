@@ -57,7 +57,7 @@ public partial class MiniMap : Control
             {
                 var position = ToMap(worm.Center);
                 DrawCircle(position, WormRadius + 1.5f, Outline);
-                DrawCircle(position, WormRadius, GameSettings.AllPlayers[player].Color);
+                DrawCircle(position, WormRadius, GameSettings.Players[player].Color);
             }
         }
 

@@ -32,6 +32,9 @@ public static class GameSettings
     private const string File = "user://settings.cfg";
     private const string GameSection = "game";
 
+    /// <summary>What is chosen in this computer's own menu, while the rules of someone else are used.</summary>
+    private static MatchRules? _ownRules;
+
     static GameSettings()
     {
         Load();
@@ -39,6 +42,7 @@ public static class GameSettings
     }
 
     public const int FewestPlayers = 2;
+    public const int MostPlayers = 4;
 
     /// <summary>Also the ones that are not playing now, since their choices are kept.</summary>
     public static PlayerSettings[] AllPlayers { get; } =
@@ -52,9 +56,17 @@ public static class GameSettings
     /// <summary>The number of players chosen in the menu.</summary>
     public static int PlayerCount { get; set; } = FewestPlayers;
 
-    /// <summary>The ones who play. There are only two flags, so without teams only two can play for them.</summary>
-    public static PlayerSettings[] Players =>
-        AllPlayers[..(Mode == GameMode.CaptureTheFlag && !HasTeams ? FewestPlayers : PlayerCount)];
+    /// <summary>How many can play. There are only two flags, so without teams only two can play for them.</summary>
+    public static int Places => Mode == GameMode.CaptureTheFlag && !HasTeams ? FewestPlayers : PlayerCount;
+
+    /// <summary>The ones who play.</summary>
+    public static PlayerSettings[] Players => MatchPlayers ?? AllPlayers[..Places];
+
+    /// <summary>The players in a network match, who come from several computers. Null when there is none.</summary>
+    public static PlayerSettings[]? MatchPlayers { get; set; }
+
+    /// <summary>How many people play on this computer in a network game.</summary>
+    public static int NetworkPeople { get; set; } = 1;
 
     /// <summary>Whether teams are chosen in the menu. Two players are always against each other.</summary>
     public static bool WantsTeams { get; set; }
@@ -66,6 +78,9 @@ public static class GameSettings
 
     /// <summary>Whether players can hurt their teammates.</summary>
     public static bool FriendlyFire { get; set; }
+
+    /// <summary>The address that was typed last to join a network game.</summary>
+    public static string LastAddress { get; set; } = "";
 
     public static GameMode Mode { get; set; }
 
@@ -146,25 +161,69 @@ public static class GameSettings
     public static Terrain CreateMap(uint seed) =>
         (PlaysOwnMap ? SavedMaps.Load(OwnMap) : null) ?? MapGenerator.Create(seed, Map);
 
+    /// <summary>What to call the map in the lobby of a network game.</summary>
+    public static string MapDescription => PlaysOwnMap && SavedMaps.Exists(OwnMap) ? OwnMap : $"Random, {Map.Size.Name.ToLowerInvariant()}";
+
+    /// <summary>For the other computers in a network game.</summary>
+    public static MatchRules GetRules() => new()
+    {
+        Mode = Mode,
+        PlayerCount = PlayerCount,
+        WantsTeams = WantsTeams,
+        TeamColors = [.. TeamColors],
+        FriendlyFire = FriendlyFire,
+        FlagsToWin = FlagsToWin,
+        KillsToWin = KillsToWin,
+        StartWith = StartWith,
+        StartWithAllPowerUps = StartWithAllPowerUps,
+        WeaponCrates = WeaponCrates,
+        HealthCrates = HealthCrates,
+        PowerUpCrates = PowerUpCrates,
+        HealthPerCrate = HealthPerCrate,
+        CratesCanBreak = CratesCanBreak,
+        ShowCrateContents = ShowCrateContents,
+        FallsHurt = FallsHurt,
+        KnockBack = KnockBack,
+        WeaponsOnDeath = WeaponsOnDeath,
+        WeaponsLeftOut = [.. WeaponsLeftOut.Select(weapon => weapon.Name)],
+    };
+
+    /// <summary>Plays by the rules of another computer until <see cref="GiveBack"/>. They are never saved.</summary>
+    public static void Borrow(MatchRules rules)
+    {
+        _ownRules ??= GetRules();
+        Use(rules);
+    }
+
+    public static void GiveBack()
+    {
+        if (_ownRules is { } own)
+        {
+            _ownRules = null;
+            Use(own);
+        }
+    }
+
     public static string TeamName(int team) => $"{PlayerSettings.ColorNames[TeamColors[team]]} team";
 
     /// <summary>In capture the flag, the color of a flag, which belongs to a team or to a player.</summary>
     public static Color FlagColor(int flag) =>
-        HasTeams ? PlayerSettings.Colors[TeamColors[flag]] : AllPlayers[flag].Color;
+        HasTeams ? PlayerSettings.Colors[TeamColors[flag]] : Players[flag].Color;
 
     /// <summary>
     /// Makes sure that both teams have a player, and that teammates have different characters, since they have the same
     /// color.
     /// </summary>
     /// <param name="newest">The player who has just changed teams, and has to pick another character if there is one like it.</param>
-    public static void MakeTeamsWork(PlayerSettings? newest = null)
+    public static void MakeTeamsWork(PlayerSettings? newest = null) => MakeTeamsWork(AllPlayers[..PlayerCount], newest);
+
+    public static void MakeTeamsWork(IReadOnlyList<PlayerSettings> playing, PlayerSettings? newest = null)
     {
         if (!HasTeams)
         {
             return;
         }
 
-        var playing = AllPlayers[..PlayerCount];
         if (playing.All(player => player.TeamIndex == playing[0].TeamIndex))
         {
             playing[^1].TeamIndex = 1 - playing[0].TeamIndex;
@@ -187,23 +246,42 @@ public static class GameSettings
     /// Gives a new color to each player who has the same as one before them, since their worms would be impossible to
     /// tell apart.
     /// </summary>
-    public static void MakeColorsDifferent()
+    public static void MakeColorsDifferent() => MakeColorsDifferent(AllPlayers);
+
+    public static void MakeColorsDifferent(IReadOnlyList<PlayerSettings> players)
     {
-        for (var player = 1; player < AllPlayers.Length; player++)
+        for (var player = 1; player < players.Count; player++)
         {
-            if (AllPlayers.Take(player).Any(other => other.ColorIndex == AllPlayers[player].ColorIndex))
+            if (players.Take(player).Any(other => other.ColorIndex == players[player].ColorIndex))
             {
-                AllPlayers[player].ColorIndex = Enumerable.Range(0, PlayerSettings.Colors.Length)
-                    .First(color => AllPlayers.All(other => other.ColorIndex != color));
+                players[player].ColorIndex = Enumerable.Range(0, PlayerSettings.Colors.Length)
+                    .First(color => players.All(other => other.ColorIndex != color));
             }
         }
     }
 
     public static void Save()
     {
+        if (_ownRules is not { } own)
+        {
+            SaveAll();
+            return;
+        }
+
+        // Only what was chosen here belongs in the file.
+        var borrowed = GetRules();
+        Use(own);
+        SaveAll();
+        Use(borrowed);
+    }
+
+    private static void SaveAll()
+    {
         var file = new ConfigFile();
         file.SetValue(GameSection, "mode", (int)Mode);
         file.SetValue(GameSection, "player_count", PlayerCount);
+        file.SetValue(GameSection, "network_people", NetworkPeople);
+        file.SetValue(GameSection, "last_address", LastAddress);
         file.SetValue(GameSection, "teams", WantsTeams);
         file.SetValue(GameSection, "team_colors", TeamColors);
         file.SetValue(GameSection, "friendly_fire", FriendlyFire);
@@ -263,6 +341,8 @@ public static class GameSettings
         Mode = (GameMode)LoadIndex(file, GameSection, "mode", (int)Mode, Enum.GetValues<GameMode>().Length);
         PlayerCount = Math.Clamp(
             file.GetValue(GameSection, "player_count", PlayerCount).AsInt32(), FewestPlayers, AllPlayers.Length);
+        NetworkPeople = Math.Clamp(file.GetValue(GameSection, "network_people", NetworkPeople).AsInt32(), 1, MostPlayers);
+        LastAddress = file.GetValue(GameSection, "last_address", LastAddress).AsString();
         WantsTeams = file.GetValue(GameSection, "teams", WantsTeams).AsBool();
         FriendlyFire = file.GetValue(GameSection, "friendly_fire", FriendlyFire).AsBool();
         LoadTeamColors(file);
@@ -319,9 +399,41 @@ public static class GameSettings
         MakeTeamsWork();
     }
 
-    private static void LoadTeamColors(ConfigFile file)
+    /// <summary>They can come from another computer, so each is kept inside what the menu allows.</summary>
+    private static void Use(MatchRules rules)
     {
-        var colors = file.GetValue(GameSection, "team_colors", TeamColors).AsInt32Array();
+        Mode = Enum.IsDefined(rules.Mode) ? rules.Mode : GameMode.Normal;
+        PlayerCount = Math.Clamp(rules.PlayerCount, FewestPlayers, MostPlayers);
+        WantsTeams = rules.WantsTeams;
+        UseTeamColors(rules.TeamColors ?? []);
+        FriendlyFire = rules.FriendlyFire;
+        FlagsToWin = Math.Clamp(rules.FlagsToWin, 1, MostFlagsToWin);
+        KillsToWin = Math.Clamp(rules.KillsToWin, 1, MostKillsToWin);
+        StartWith = Enum.IsDefined(rules.StartWith) ? rules.StartWith : StartWith.AllWeapons;
+        StartWithAllPowerUps = rules.StartWithAllPowerUps;
+        WeaponCrates = Limit(rules.WeaponCrates, FewestWeaponCrates, MostWeaponCrates);
+        HealthCrates = Limit(rules.HealthCrates, 0, MostHealthCrates);
+        PowerUpCrates = Limit(rules.PowerUpCrates, 0, MostPowerUpCrates);
+        HealthPerCrate = Math.Clamp(rules.HealthPerCrate, LeastHealthPerCrate, MostHealthPerCrate);
+        CratesCanBreak = rules.CratesCanBreak;
+        ShowCrateContents = rules.ShowCrateContents;
+        FallsHurt = rules.FallsHurt;
+        KnockBack = rules.KnockBack;
+        WeaponsOnDeath = Enum.IsDefined(rules.WeaponsOnDeath) ? rules.WeaponsOnDeath : default;
+        WeaponsLeftOut.Clear();
+        WeaponsLeftOut.UnionWith(Weapon.All.Where(weapon => rules.WeaponsLeftOut?.Contains(weapon.Name) == true));
+    }
+
+    private static CrateDrops Limit(CrateDrops? crates, int fewest, int most) => crates == null
+        ? CrateDrops.Default
+        : new CrateDrops(
+            Math.Clamp(crates.Max, fewest, most), Math.Clamp(crates.Seconds, FewestCrateSeconds, MostCrateSeconds));
+
+    private static void LoadTeamColors(ConfigFile file) =>
+        UseTeamColors(file.GetValue(GameSection, "team_colors", TeamColors).AsInt32Array());
+
+    private static void UseTeamColors(int[] colors)
+    {
         if (colors.Length == TeamColors.Length
             && colors.Distinct().Count() == colors.Length
             && colors.All(color => color >= 0 && color < PlayerSettings.Colors.Length))
@@ -391,12 +503,12 @@ public static class GameSettings
         file.SetValue(GameSection, $"{name}_seconds", crates.Seconds);
     }
 
-    private static CrateDrops LoadCrates(ConfigFile file, string name, CrateDrops current, int fewest, int most) => new(
-        Math.Clamp(file.GetValue(GameSection, $"{name}_max", current.Max).AsInt32(), fewest, most),
-        Math.Clamp(
-            file.GetValue(GameSection, $"{name}_seconds", current.Seconds).AsInt32(),
-            FewestCrateSeconds,
-            MostCrateSeconds));
+    private static CrateDrops LoadCrates(ConfigFile file, string name, CrateDrops current, int fewest, int most) => Limit(
+        new CrateDrops(
+            file.GetValue(GameSection, $"{name}_max", current.Max).AsInt32(),
+            file.GetValue(GameSection, $"{name}_seconds", current.Seconds).AsInt32()),
+        fewest,
+        most);
 
     private static int LoadIndex(ConfigFile file, string section, string key, int current, int count) =>
         Math.Clamp(file.GetValue(section, key, current).AsInt32(), 0, count - 1);

@@ -170,6 +170,17 @@ Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.
 
+## Network game
+
+Several computers on the same network can play one match. One of them chooses "Network game" and "Host", and the others
+find it in the list or type its address. The host chooses the rules and the map. There are up to four players in all,
+and more than one can share a computer. Everyone needs the same version of the game.
+
+- Only button presses are sent. Each computer plays the whole match by itself, and once per second they check that they
+  still agree. `src/Liero.Core/Network` puts the presses together, and `game/Network*.cs` has the connection and the lobby.
+- The game uses UDP port 47810, and 47811 to find games. Windows asks about the firewall the first time someone hosts.
+- To try it on one computer, start the game twice. Join with the list or with the address 127.0.0.1.
+
 ## Share it
 
 `pwsh tools/package.ps1` makes `build/MayhemBelow-windows.zip`. It runs on any 64-bit Windows computer, without Godot or

@@ -305,6 +305,30 @@ public sealed class Worm(
         }
     }
 
+    /// <summary>Brings a dead worm back. Returns the weapon it lost, if the rule is that it loses one.</summary>
+    internal Weapon? Respawn(Vector position, SeededRandom random, WeaponsOnDeath rule)
+    {
+        var held = Weapon;
+        var found = _weapons.Select(carried => carried.Weapon).Except(_startingWeapons).ToList();
+        Respawn(position);
+        if (rule == WeaponsOnDeath.LoseAll)
+        {
+            return null;
+        }
+
+        Weapon? lost = null;
+        if (rule == WeaponsOnDeath.LoseOne && found.Count > 0)
+        {
+            lost = found[random.Next(0, found.Count)];
+            found.Remove(lost);
+        }
+
+        _weapons.AddRange(found.Select(weapon => new CarriedWeapon(weapon)));
+        _weaponIndex = Math.Max(0, _weapons.FindIndex(carried => carried.Weapon == held));
+        return lost;
+    }
+
+    /// <summary>With only the weapons it starts with.</summary>
     internal void Respawn(Vector position)
     {
         Position = position;
@@ -321,7 +345,6 @@ public sealed class Worm(
 
         Health = MaxHealth;
 
-        // Weapons from crates are lost when the worm dies.
         _weapons.Clear();
         _weapons.AddRange(_startingWeapons.Select(weapon => new CarriedWeapon(weapon)));
         _weaponIndex = 0;

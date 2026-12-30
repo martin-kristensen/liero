@@ -39,6 +39,7 @@ public sealed class World
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
     private readonly int _flagsToWin;
+    private readonly WeaponsOnDeath _weaponsOnDeath;
     private readonly ImmutableArray<Weapon> _crateWeapons;
     private readonly int _healthPerCrate;
     private readonly bool _cratesCanBreak;
@@ -63,7 +64,8 @@ public sealed class World
         bool cratesCanBreak = false,
         MapSettings? map = null,
         GameMode mode = GameMode.Normal,
-        int flagsToWin = DefaultFlagsToWin)
+        int flagsToWin = DefaultFlagsToWin,
+        WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -79,7 +81,8 @@ public sealed class World
             switchesToPickups,
             cratesCanBreak,
             mode,
-            flagsToWin)
+            flagsToWin,
+            weaponsOnDeath)
     {
     }
 
@@ -101,7 +104,8 @@ public sealed class World
         ImmutableArray<bool>? switchesToPickups = null,
         bool cratesCanBreak = false,
         GameMode mode = GameMode.Normal,
-        int flagsToWin = DefaultFlagsToWin)
+        int flagsToWin = DefaultFlagsToWin,
+        WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll)
     {
         weaponCrates ??= CrateDrops.Default;
         startingWeapons ??= Weapon.AtStart;
@@ -114,6 +118,7 @@ public sealed class World
 
         _killsToWin = killsToWin;
         _flagsToWin = flagsToWin;
+        _weaponsOnDeath = weaponsOnDeath;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
         _cratesCanBreak = cratesCanBreak;
@@ -757,8 +762,12 @@ public sealed class World
         {
             if (!worm.IsAlive && worm.RespawnCountdown <= 0)
             {
-                worm.Respawn(FindSpawn(worm));
+                var lost = worm.Respawn(FindSpawn(worm), _random, _weaponsOnDeath);
                 _events.Add(new GameEvent(GameEventKind.WormRespawned, worm.Center));
+                if (lost != null)
+                {
+                    _events.Add(new GameEvent(GameEventKind.WeaponLost, worm.Center, lost, worm));
+                }
             }
         }
     }

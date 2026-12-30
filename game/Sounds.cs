@@ -127,6 +127,7 @@ public partial class Sounds : Node
         // The worm has just died, and that can be heard.
         GameEventKind.FlagDropped => null,
         GameEventKind.WeaponBroughtBack => null,
+        GameEventKind.WeaponLost => null,
         GameEventKind.CrateHit => "CrateHit",
         GameEventKind.CrateDestroyed => "CrateBreak",
         GameEventKind.WormHurt => "Hurt",

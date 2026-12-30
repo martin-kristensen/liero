@@ -46,11 +46,12 @@ In capture the flag (CTF), each player has a flag on a platform, and starts and 
 bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its owner sends it home
 by touching it, and otherwise it goes home after 30 seconds. The first to 3 rounds wins (also a setting).
 
-The main screen has five pages with settings:
+The main screen has six pages with settings:
 
 - Game settings: a normal game, capture the flag or a gun game (start with all weapons, lose each one after a kill with it, and win when
   none is left; the shovel and the dirt gun do not count), how many kills or rounds it takes to win, what the
-  players start with (weapons, and maybe all power-ups at the highest level), which crates drop, and whether they can be
+  players start with (weapons, and maybe all power-ups at the highest level), and which crates drop.
+- Rules: whether you lose all weapons from crates when you die, one at random or none, and whether crates can be
   destroyed.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
@@ -71,7 +72,7 @@ The shovel also hurts worms right in front of you: 5 health for each stab, about
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
-the map. Touch one to take the weapon, and keep it until you die.
+the map. Touch one to take the weapon. You lose it when you die, unless the rules say otherwise.
 When the weapon in your hands changes, let go of the fire button and press it again to fire the new one.
 
 The flamethrower only reaches a short way, but a worm it hits burns for four more seconds. The homing rocket turns

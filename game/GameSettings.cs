@@ -77,6 +77,11 @@ public static class GameSettings
     /// <summary>How much a health crate heals.</summary>
     public static int HealthPerCrate { get; set; } = World.DefaultHealthPerCrate;
 
+    /// <summary>Whether players can find weapons in crates with the chosen settings.</summary>
+    public static bool HasWeaponCrates => WeaponCrates.Max > 0 && !CrateWeapons.IsEmpty;
+
+    public static WeaponsOnDeath WeaponsOnDeath { get; set; }
+
     /// <summary>Whether weapons can destroy crates.</summary>
     public static bool CratesCanBreak { get; set; }
 
@@ -118,6 +123,7 @@ public static class GameSettings
         SaveCrates(file, "power_up_crates", PowerUpCrates);
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "crates_can_break", CratesCanBreak);
+        file.SetValue(GameSection, "weapons_on_death", (int)WeaponsOnDeath);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
         {
@@ -178,6 +184,8 @@ public static class GameSettings
             LeastHealthPerCrate,
             MostHealthPerCrate);
         CratesCanBreak = file.GetValue(GameSection, "crates_can_break", CratesCanBreak).AsBool();
+        WeaponsOnDeath = (WeaponsOnDeath)LoadIndex(
+            file, GameSection, "weapons_on_death", (int)WeaponsOnDeath, Enum.GetValues<WeaponsOnDeath>().Length);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();
         WeaponsLeftOut.UnionWith(Weapon.All.Where(weapon => leftOut.Contains(weapon.Name)));
         for (var player = 0; player < Players.Length; player++)

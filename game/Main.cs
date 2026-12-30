@@ -122,7 +122,8 @@ public partial class Main : Node3D
             [.. Players.Select(player => player.AutoWeaponSwap)],
             GameSettings.CratesCanBreak,
             GameSettings.Mode,
-            GameSettings.FlagsToWin);
+            GameSettings.FlagsToWin,
+            GameSettings.WeaponsOnDeath);
         _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
         ShowBackWall(_world.Terrain);
 
@@ -178,6 +179,11 @@ public partial class Main : Node3D
             if (gameEvent.Kind == GameEventKind.WeaponBroughtBack && player is { } unlucky)
             {
                 _wormViews[unlucky].ShowBroughtBack(gameEvent.Weapon!);
+            }
+
+            if (gameEvent.Kind == GameEventKind.WeaponLost && player is { } poorer)
+            {
+                _wormViews[poorer].ShowLost(gameEvent.Weapon!);
             }
 
             if (player is { } runner)

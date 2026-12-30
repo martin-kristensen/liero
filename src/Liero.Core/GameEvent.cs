@@ -35,6 +35,9 @@ public enum GameEventKind
     /// <summary>In a gun game, a worm killed itself and needs another kill with the weapon it finished last.</summary>
     WeaponBroughtBack,
 
+    /// <summary>A worm came back without one of the weapons it had found.</summary>
+    WeaponLost,
+
     /// <summary>A worm took another worm's flag.</summary>
     FlagTaken,
 

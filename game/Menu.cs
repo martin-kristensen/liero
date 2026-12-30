@@ -19,6 +19,7 @@ public partial class Menu : Control
         _mainPage = GetNode<Control>("MainPage");
         _shade = GetNode<Control>("%Shade");
         AddPage("GamePage", "%GameSettings");
+        AddPage("RulesPage", "%RulesSettings");
         AddPage("MapPage", "%MapSettings");
         AddPage("PlayerPage", "%PlayerSettings");
         AddPage("WeaponPage", "%WeaponSettings");

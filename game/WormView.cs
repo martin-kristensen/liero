@@ -150,6 +150,9 @@ public partial class WormView : Node3D
     /// <summary>For a new round.</summary>
     public void Reset() => _broughtBack = null;
 
+    /// <summary>When it came back without a weapon it had found.</summary>
+    public void ShowLost(Weapon weapon) => ShowText($"Lost the {weapon.Name}");
+
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 
     /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>

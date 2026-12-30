@@ -27,7 +27,7 @@ public sealed class World
     private const int LastingDamage = 1;
 
     // Eight health per second.
-    internal const int CloudDamage = 2;
+    internal const int CloudDamage = 4;
     internal const int CloudDelay = TicksPerSecond / 4;
 
     private static readonly Vector Up = new(0, -1);

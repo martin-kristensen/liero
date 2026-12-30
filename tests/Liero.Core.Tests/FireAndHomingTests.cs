@@ -7,8 +7,8 @@ public class FireAndHomingTests
     [Fact]
     public void Flames_reach_a_near_worm_but_not_one_far_away()
     {
-        var near = CreateWorld(Weapon.Flamethrower, distance: 25);
-        var far = CreateWorld(Weapon.Flamethrower, distance: 60);
+        var near = CreateWorld(Weapon.Flamethrower, distance: 45);
+        var far = CreateWorld(Weapon.Flamethrower, distance: 80);
 
         Run(near, PlayerInput.Fire, 60);
         Run(far, PlayerInput.Fire, 400);

@@ -302,7 +302,7 @@ public sealed record Weapon
     {
         Name = "Flamethrower",
         FireDelay = 2,
-        Speed = 2600,
+        Speed = 3640,
         SpeedSpread = 10,
         Drag = 6,
         Gravity = -8,

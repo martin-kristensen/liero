@@ -37,7 +37,7 @@ internal static class BotSights
     private const int ClusterReach = 30 * Units.PerCell;
 
     /// <summary>What a worm loses in a cloud before it gets out, more or less.</summary>
-    private const int CloudValue = 16;
+    private const int CloudValue = 32;
 
     /// <summary>Stay this far outside of its own clouds.</summary>
     private const int CloudMargin = 15 * Units.PerCell;

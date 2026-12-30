@@ -87,7 +87,7 @@ public class PoisonTests
 
         Run(world, 2 * World.TicksPerSecond);
 
-        Assert.All(world.Worms.Zip(health), pair => Assert.Equal(pair.Second - 16, pair.First.Health));
+        Assert.All(world.Worms.Zip(health), pair => Assert.Equal(pair.Second - 32, pair.First.Health));
         Run(world, 5 * World.TicksPerSecond);
         Assert.Empty(world.Clouds);
     }
@@ -112,7 +112,7 @@ public class PoisonTests
 
         Run(world, World.TicksPerSecond);
 
-        Assert.InRange(world.Worms[0].Health, Worm.StartHealth - 10, Worm.StartHealth - 8);
+        Assert.InRange(world.Worms[0].Health, Worm.StartHealth - 20, Worm.StartHealth - 16);
     }
 
     [Fact]

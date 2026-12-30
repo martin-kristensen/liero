@@ -429,3 +429,9 @@ save("shot_winchester", mix(
     (1.0, gunshot(0.32, brightness=2300, thinness=120, snap=7, grit=14)),
     (0.9, fade(sweep(0.18, 180, 60), 6)),
     (0.55, later(0.2, faster(1.5, recording("pickup_1"))))))
+
+# A mini rocket: a short "fwip" that rises as it leaves its tube. Eight of them follow each other closely.
+save("mini_launch", mix(
+    (1.0, fade(soften(thin(noise(0.24, 1500, 6500), 500), 6000), 4)),
+    (0.6, fade(sweep(0.12, 260, 110), 6)),
+    (0.2, fade(sweep(0.2, 700, 1900), 4))))

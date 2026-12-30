@@ -739,6 +739,110 @@ size = Vector3(0.18, 0.022, 0.03)
 material = SubResource("metal_material")
 size = Vector3(0.022, 0.08, 0.03)
 
+[sub_resource type="BoxMesh" id="box_minirockets"]
+material = SubResource("olive_material")
+size = Vector3(0.5, 0.28, 0.24)
+
+[sub_resource type="BoxMesh" id="front_minirockets"]
+material = SubResource("dark_material")
+size = Vector3(0.04, 0.3, 0.26)
+
+[sub_resource type="BoxMesh" id="back_minirockets"]
+material = SubResource("dark_material")
+size = Vector3(0.04, 0.3, 0.26)
+
+[sub_resource type="BoxMesh" id="stripe_minirockets"]
+material = SubResource("red_material")
+size = Vector3(0.05, 0.285, 0.245)
+
+[sub_resource type="CylinderMesh" id="tube1_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip1_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tube2_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip2_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tube3_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip3_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tube4_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip4_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tube5_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip5_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="tube6_minirockets"]
+material = SubResource("metal_material")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="tip6_minirockets"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.07
+
+[sub_resource type="BoxMesh" id="rail_minirockets"]
+material = SubResource("metal_material")
+size = Vector3(0.24, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="sight_minirockets"]
+material = SubResource("dark_material")
+size = Vector3(0.05, 0.07, 0.04)
+
+[sub_resource type="BoxMesh" id="grip_minirockets"]
+material = SubResource("wood_material")
+size = Vector3(0.09, 0.18, 0.08)
+
+[sub_resource type="BoxMesh" id="handle_minirockets"]
+material = SubResource("wood_material")
+size = Vector3(0.07, 0.14, 0.07)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1599,3 +1703,100 @@ mesh = SubResource("leverlow_winchester")
 position = Vector3(-0.035, -0.105, 0)
 rotation_degrees = Vector3(0, 0, 30)
 mesh = SubResource("leverback_winchester")
+
+[node name="MiniRockets" type="Node3D" parent="."]
+position = Vector3(0.12, 0.02, 0)
+visible = false
+
+[node name="Box" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.2, 0.03, 0)
+mesh = SubResource("box_minirockets")
+
+[node name="Front" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.46, 0.03, 0)
+mesh = SubResource("front_minirockets")
+
+[node name="Back" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(-0.06, 0.03, 0)
+mesh = SubResource("back_minirockets")
+
+[node name="Stripe" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.33, 0.03, 0)
+mesh = SubResource("stripe_minirockets")
+
+[node name="Tube1" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, 0.12, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube1_minirockets")
+
+[node name="Tip1" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, 0.12, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip1_minirockets")
+
+[node name="Tube2" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, 0.12, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube2_minirockets")
+
+[node name="Tip2" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, 0.12, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip2_minirockets")
+
+[node name="Tube3" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, 0.03, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube3_minirockets")
+
+[node name="Tip3" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, 0.03, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip3_minirockets")
+
+[node name="Tube4" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, 0.03, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube4_minirockets")
+
+[node name="Tip4" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, 0.03, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip4_minirockets")
+
+[node name="Tube5" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, -0.06, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube5_minirockets")
+
+[node name="Tip5" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, -0.06, -0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip5_minirockets")
+
+[node name="Tube6" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.52, -0.06, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tube6_minirockets")
+
+[node name="Tip6" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.605, -0.06, 0.06)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("tip6_minirockets")
+
+[node name="Rail" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.16, 0.19, 0)
+mesh = SubResource("rail_minirockets")
+
+[node name="Sight" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.24, 0.24, 0)
+mesh = SubResource("sight_minirockets")
+
+[node name="Grip" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.1, -0.19, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("grip_minirockets")
+
+[node name="Handle" type="MeshInstance3D" parent="MiniRockets"]
+position = Vector3(0.33, -0.17, 0)
+mesh = SubResource("handle_minirockets")

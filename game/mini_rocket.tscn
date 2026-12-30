@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="metal_material"]
+albedo_color = Color(0.8, 0.82, 0.86, 1)
+emission_enabled = true
+emission = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+albedo_color = Color(0.9, 0.2, 0.12, 1)
+emission_enabled = true
+emission = Color(0.4, 0.05, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="flame_material"]
+albedo_color = Color(1, 0.7, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.05, 1)
+
+[sub_resource type="CylinderMesh" id="body_x"]
+material = SubResource("metal_material")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="nose_x"]
+material = SubResource("red_material")
+top_radius = 0
+bottom_radius = 0.055
+height = 0.1
+
+[sub_resource type="BoxMesh" id="fins_x"]
+material = SubResource("red_material")
+size = Vector3(0.07, 0.2, 0.03)
+
+[sub_resource type="BoxMesh" id="sidefins_x"]
+material = SubResource("red_material")
+size = Vector3(0.07, 0.03, 0.2)
+
+[sub_resource type="CylinderMesh" id="flame_x"]
+material = SubResource("flame_material")
+top_radius = 0
+bottom_radius = 0.05
+height = 0.24
+
+[node name="MiniRocket" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("body_x")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("nose_x")
+
+[node name="Fins" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1, 0, 0)
+mesh = SubResource("fins_x")
+
+[node name="SideFins" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1, 0, 0)
+mesh = SubResource("sidefins_x")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("flame_x")

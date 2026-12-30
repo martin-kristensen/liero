@@ -171,8 +171,13 @@ public class BotTests
 
         var good = Weapon.All.Where(weapon => BotDigging.IsGoodFor(weapon, worm, ceiling, goal));
 
-        // The bazooka would hurt the worm this close to the ceiling.
-        Assert.Equal([Weapon.MachineGun, Weapon.Uzi, Weapon.HeavyMachineGun, Weapon.Ak47, Weapon.Shotgun, Weapon.HeavyShotgun], good);
+        // The bazooka would hurt the worm this close to the ceiling, but the blast of a mini rocket is small enough.
+        Weapon[] expected =
+        [
+            Weapon.MachineGun, Weapon.Uzi, Weapon.HeavyMachineGun, Weapon.Ak47, Weapon.Shotgun, Weapon.HeavyShotgun,
+            Weapon.MiniRockets,
+        ];
+        Assert.Equal(expected, good);
     }
 
     [Fact]

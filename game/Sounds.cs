@@ -82,6 +82,7 @@ public partial class Sounds : Node
     private static string? SoundFor(GameEvent gameEvent) => gameEvent.Kind switch
     {
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Bazooka => "RocketLaunch",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.MiniRockets => "MiniLaunch",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.HeavyMachineGun => "ShotHeavy",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Shotgun => "ShotShotgun",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.HeavyShotgun => "ShotHeavyShotgun",
@@ -108,6 +109,7 @@ public partial class Sounds : Node
         GameEventKind.TriedToFire => "EmptyClick",
         GameEventKind.Reloading => "Reload",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.PoisonGrenade => "PoisonCloud",
+        GameEventKind.Exploded when gameEvent.Weapon == Weapon.MiniRockets => "SmallExplosion",
         GameEventKind.Exploded when gameEvent.Weapon is { BlastDamage: > 0 } => "Explosion",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Zapper => "ZapHit",
 

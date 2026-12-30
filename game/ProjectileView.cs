@@ -31,6 +31,7 @@ public sealed class ProjectileView
 
     // Loaded together with the game, so the first shot does not make it stutter.
     private readonly PackedScene _rocket = GD.Load<PackedScene>("res://rocket.tscn");
+    private readonly PackedScene _miniRocket = GD.Load<PackedScene>("res://mini_rocket.tscn");
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
@@ -48,6 +49,7 @@ public sealed class ProjectileView
 
     public PackedScene SceneFor(Projectile projectile) =>
         projectile.Weapon == Weapon.Bazooka ? _rocket
+        : projectile.Weapon == Weapon.MiniRockets ? _miniRocket
         : projectile.Weapon == Weapon.Grenade ? _grenade
         : projectile.Weapon == Weapon.Mine ? _mine
         : projectile.Weapon == Weapon.FloatingMine ? _floatingMine

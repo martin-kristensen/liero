@@ -34,6 +34,7 @@ public partial class GunView : Node3D
         [Weapon.FloatingMine] = "FloatingMine",
         [Weapon.DesertEagle] = "DesertEagle",
         [Weapon.Winchester] = "Winchester",
+        [Weapon.MiniRockets] = "MiniRockets",
         [Weapon.PoisonDarts] = "PoisonDarts",
         [Weapon.PoisonGrenade] = "PoisonGrenade",
     };

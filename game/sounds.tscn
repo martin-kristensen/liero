@@ -59,6 +59,7 @@
 [ext_resource type="AudioStream" path="res://sounds/land_hard.wav" id="land_hard"]
 [ext_resource type="AudioStream" path="res://sounds/shot_dart.wav" id="shot_dart"]
 [ext_resource type="AudioStream" path="res://sounds/shot_eagle.wav" id="shot_eagle"]
+[ext_resource type="AudioStream" path="res://sounds/mini_launch.wav" id="mini_launch"]
 [ext_resource type="AudioStream" path="res://sounds/shot_winchester.wav" id="shot_winchester"]
 [ext_resource type="AudioStream" path="res://sounds/shot_ak.wav" id="shot_ak"]
 [ext_resource type="AudioStream" path="res://sounds/poison_cloud.wav" id="poison_cloud"]
@@ -139,6 +140,17 @@ max_polyphony = 4
 stream = SubResource("explosions")
 volume_db = -7.0
 max_polyphony = 6
+
+[node name="SmallExplosion" type="AudioStreamPlayer" parent="."]
+stream = SubResource("explosions")
+volume_db = -14.0
+pitch_scale = 1.6
+max_polyphony = 8
+
+[node name="MiniLaunch" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("mini_launch")
+volume_db = -13.0
+max_polyphony = 8
 
 [node name="DirtHit" type="AudioStreamPlayer" parent="."]
 stream = SubResource("dirt_hits")

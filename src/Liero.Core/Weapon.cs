@@ -180,6 +180,22 @@ public sealed record Weapon
         KnockBack = 1500,
     };
 
+    /// <summary>A stream of small rockets, each with a small blast. About seven direct hits kill.</summary>
+    public static readonly Weapon MiniRockets = new()
+    {
+        Name = "Mini rockets",
+        FireDelay = 7,
+        Speed = 3000,
+        Gravity = 5,
+        Spread = 40,
+        BlastRadius = 11,
+        BlastDamage = 15,
+        HitDamage = 4,
+        MagazineSize = 8,
+        Cooldown = 180,
+        KnockBack = 450,
+    };
+
     /// <summary>
     /// A beam that hits at once, however far away. It drills a thin tunnel through dirt and goes through worms, but
     /// rock stops it.
@@ -444,7 +460,7 @@ public sealed record Weapon
         Magnum, DesertEagle, Winchester, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
 
         // Launchers
-        Bazooka, HomingRocket, ClusterLauncher,
+        Bazooka, MiniRockets, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
         Grenade, PoisonGrenade, Mine, FloatingMine, SpikeBalls,

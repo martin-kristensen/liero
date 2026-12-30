@@ -10,6 +10,9 @@ public partial class Effects : Node3D
     private const int MaxDebris = 80;
     private const float FlashSeconds = 0.2f;
     private const float ShakeSeconds = 0.35f;
+
+    /// <summary>A blast that hurts less than this shakes the screen less.</summary>
+    private const float FullShakeDamage = 40;
     private const float BeamSeconds = 0.45f;
 
     /// <summary>How far in front of the worm a beam starts, so it comes out of the gun.</summary>
@@ -64,7 +67,7 @@ public partial class Effects : Node3D
                 if (gameEvent.Weapon is { BlastDamage: > 0 })
                 {
                     AddFlash(gameEvent.Position, gameEvent.Weapon.BlastRadius * WorldSpace.CellSize);
-                    _shake = 1;
+                    _shake = Mathf.Max(_shake, Mathf.Min(1, gameEvent.Weapon.BlastDamage / FullShakeDamage));
                 }
 
                 break;

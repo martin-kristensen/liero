@@ -91,6 +91,7 @@ public partial class Sounds : Node
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.DesertEagle => "ShotEagle",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Winchester => "ShotWinchester",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Mine => "MineDrop",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Explosives => "MineDrop",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.FloatingMine => "GrenadeThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.ClusterLauncher => "ClusterLaunch",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.RailGun => "ShotRail",
@@ -110,6 +111,7 @@ public partial class Sounds : Node
         GameEventKind.Reloading => "Reload",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.PoisonGrenade => "PoisonCloud",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.MiniRockets => "SmallExplosion",
+        GameEventKind.Exploded when gameEvent.Weapon == Weapon.Explosives => "BigExplosion",
         GameEventKind.Exploded when gameEvent.Weapon is { BlastDamage: > 0 } => "Explosion",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Zapper => "ZapHit",
 
@@ -121,6 +123,7 @@ public partial class Sounds : Node
         GameEventKind.Bounced when gameEvent.Weapon == Weapon.SpikeBalls => "SpikeLand",
         GameEventKind.Bounced => "GrenadeBounce",
         GameEventKind.MineArmed => "MineArmed",
+        GameEventKind.Beeped => "Beep",
         GameEventKind.Dug => "Dig",
         GameEventKind.DirtAdded => "DirtAdded",
         GameEventKind.Jumped => "Jump",

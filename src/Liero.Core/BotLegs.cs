@@ -6,6 +6,9 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
     /// <summary>Ticks between looking for a new way.</summary>
     private const int LookDelay = 20;
 
+    /// <summary>It looks for a new way at once when the goal moves this far.</summary>
+    private const int NewGoalDistance = 25 * Units.PerCell;
+
     /// <summary>How many squares ahead it looks.</summary>
     private const int WayLength = 14;
 
@@ -46,6 +49,7 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 
     private readonly BotMap _map = new(terrain);
     private int _ticksToLook;
+    private Vector _goal;
     private Vector _lastPlace;
     private int _ticksAtPlace;
     private int _breakFreeTicks;
@@ -63,9 +67,10 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
     public PlayerInput GoTo(Worm worm, Vector goal, PlayerInput previous)
     {
         WantedWeapon = null;
-        if (--_ticksToLook <= 0)
+        if (--_ticksToLook <= 0 || goal.DistanceTo(_goal) > NewGoalDistance)
         {
             _ticksToLook = LookDelay;
+            _goal = goal;
             _map.FindWays(goal, worm.Center);
         }
 

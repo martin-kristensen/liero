@@ -47,9 +47,9 @@ public class ClusterLauncherTests
     }
 
     [Fact]
-    public void It_has_the_longest_cooldown()
+    public void No_weapon_has_a_longer_cooldown()
     {
-        Assert.All(Weapon.All.Remove(Weapon.ClusterLauncher), weapon => Assert.True(weapon.Cooldown < Weapon.ClusterLauncher.Cooldown));
+        Assert.All(Weapon.All.Remove(Weapon.ClusterLauncher), weapon => Assert.True(weapon.Cooldown <= Weapon.ClusterLauncher.Cooldown));
         Assert.Contains(Weapon.ClusterLauncher, Weapon.InCrates);
     }
 

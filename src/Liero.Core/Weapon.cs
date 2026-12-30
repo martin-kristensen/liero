@@ -129,6 +129,22 @@ public sealed record Weapon
         KnockBack = 2400,
     };
 
+    /// <summary>Falls straight down and explodes after three seconds. The biggest blast of all, also for its owner.</summary>
+    public static readonly Weapon Explosives = new()
+    {
+        Name = "Explosives",
+        FireDelay = 15,
+        Speed = 0,
+        Gravity = 60,
+        LiesStill = true,
+        Fuse = 180,
+        BlastRadius = 44,
+        BlastDamage = 130,
+        MagazineSize = 1,
+        Cooldown = 300,
+        KnockBack = 3000,
+    };
+
     /// <summary>Slows down and stays in the air where it was thrown.</summary>
     public static readonly Weapon FloatingMine = new()
     {
@@ -463,7 +479,7 @@ public sealed record Weapon
         Bazooka, MiniRockets, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
-        Grenade, PoisonGrenade, Mine, FloatingMine, SpikeBalls,
+        Grenade, PoisonGrenade, Explosives, Mine, FloatingMine, SpikeBalls,
 
         // Everything else
         Flamethrower, RailGun, Zapper, DirtGun,
@@ -572,6 +588,9 @@ public sealed record Weapon
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }
+
+    /// <summary>Whether it lies where it lands, and beeps until its time is up.</summary>
+    public bool LiesStill { get; init; }
 
     /// <summary>Whether it hangs in the air and waits there, instead of on the ground.</summary>
     public bool Floats { get; init; }

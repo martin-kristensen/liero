@@ -13,6 +13,9 @@ public enum GameEventKind
     Exploded,
     Bounced,
     MineArmed,
+
+    /// <summary>Explosives count down.</summary>
+    Beeped,
     Dug,
 
     /// <summary>A shot left a blob of dirt.</summary>

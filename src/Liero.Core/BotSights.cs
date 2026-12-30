@@ -57,8 +57,8 @@ internal static class BotSights
         }
 
         var way = target.Center - worm.Center;
-        var facesRight = way.X >= 0;
-        var straight = way.Steepness() / AimStep * AimStep;
+        var facesRight = weapon.Speed > 0 ? way.X >= 0 : worm.FacesRight;
+        var straight = weapon.Speed > 0 ? way.Steepness() / AimStep * AimStep : worm.Aim;
         BotShot? best = null;
         foreach (var aim in AimsToTry(weapon, straight))
         {
@@ -79,6 +79,12 @@ internal static class BotSights
         var step = isStraight ? AimStep : ArcStep;
         var steps = isStraight ? StraightSteps : 2 * MaxAim / ArcStep;
         yield return Math.Clamp(straight, -MaxAim, MaxAim);
+        if (weapon.Speed == 0)
+        {
+            // It falls straight down, whatever the aim is.
+            yield break;
+        }
+
         for (var i = 1; i <= steps; i++)
         {
             if (straight + i * step <= MaxAim)
@@ -145,6 +151,15 @@ internal static class BotSights
         }
 
         Ignored.Clear();
+        if (weapon.LiesStill)
+        {
+            // It has not exploded yet, so there is time to run, for the target too.
+            var isTargetNearby = shot.Position.DistanceTo(target.Center) <= weapon.BlastRadius * Units.PerCell / 2;
+            return isTargetNearby && BotExplosives.FindSafePlace(terrain, worm, shot) != null
+                ? target.GuessDamageToTake(weapon.BlastDamage * worm.DamagePercent / 100) / 3
+                : 0;
+        }
+
         var isMineNearby = weapon.TriggerRadius > 0
             && shot.Position.DistanceTo(target.Center) <= weapon.TriggerRadius * Units.PerCell;
         return isMineNearby ? weapon.BlastDamage / 4 : 0;

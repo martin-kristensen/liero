@@ -435,3 +435,6 @@ save("mini_launch", mix(
     (1.0, fade(soften(thin(noise(0.24, 1500, 6500), 500), 6000), 4)),
     (0.6, fade(sweep(0.12, 260, 110), 6)),
     (0.2, fade(sweep(0.2, 700, 1900), 4))))
+
+# The clock on the explosives. Short, since the last beeps follow each other closely.
+save("beep", fade(sweep(0.06, 1250, 1250, square), 2))

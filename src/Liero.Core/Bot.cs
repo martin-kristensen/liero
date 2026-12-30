@@ -38,6 +38,7 @@ public sealed class Bot
     private readonly BotBrake _brake;
     private readonly BotClouds _clouds;
     private readonly BotMines _mines;
+    private readonly BotExplosives _explosives;
     private readonly BotFriends _friends;
     private readonly bool _isGuard;
     private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
@@ -67,6 +68,7 @@ public sealed class Bot
         _brake = new BotBrake(world);
         _clouds = new BotClouds(world);
         _mines = new BotMines(world, player);
+        _explosives = new BotExplosives(world, player);
         _friends = new BotFriends(world);
         _isGuard = isGuard;
     }
@@ -127,7 +129,7 @@ public sealed class Bot
         Watch(worm, enemy);
         var switching = ChooseWeapon(worm);
 
-        if (_clouds.FindWayOut(worm) is { } wayOut)
+        if ((_explosives.FindWayOut(worm) ?? _clouds.FindWayOut(worm)) is { } wayOut)
         {
             return switching | _legs.GoTo(worm, wayOut, _previous) | (_shot is { } last ? ShootIfAimed(worm, last) : PlayerInput.None);
         }

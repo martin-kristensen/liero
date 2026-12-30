@@ -64,6 +64,15 @@ public sealed class Projectile
         : Weapon.RestTime > 0 && _bounces > 0 ? Weapon.RestTime - _ticksSinceGround
         : null;
 
+    /// <summary>Ticks between two beeps while it counts down. It beeps faster and faster.</summary>
+    public int BeepDelay => TicksLeft switch
+    {
+        > 120 => 30,
+        > 60 => 20,
+        > 30 => 10,
+        _ => 5,
+    };
+
     /// <summary>Whether it must disappear without exploding.</summary>
     internal bool HasFadedAway => Weapon.FadesAway && TicksLeft <= 0;
 
@@ -80,6 +89,11 @@ public sealed class Projectile
             return true;
         }
 
+        if (Weapon.LiesStill && TicksLeft % BeepDelay == 0)
+        {
+            events.Add(new GameEvent(GameEventKind.Beeped, Position, Weapon));
+        }
+
         if (_bounces > 0)
         {
             _ticksSinceGround++;
@@ -94,11 +108,11 @@ public sealed class Projectile
         return Fly(terrain, worms, crates, events) || (Weapon.Floats && Watch(worms, events));
     }
 
-    /// <summary>A mine lies still.</summary>
+    /// <summary>A mine or a bag of explosives lies still.</summary>
     private bool Wait(IReadOnlyList<Worm> worms, List<GameEvent> events)
     {
         _ticksStuck++;
-        return Watch(worms, events);
+        return Weapon.TriggerRadius > 0 && Watch(worms, events);
     }
 
     /// <summary>A mine arms itself, and then explodes when a worm comes near.</summary>
@@ -155,7 +169,7 @@ public sealed class Projectile
                 return _hitWorm != null;
             }
 
-            if (hitsGround && Weapon.TriggerRadius > 0)
+            if (hitsGround && (Weapon.TriggerRadius > 0 || Weapon.LiesStill))
             {
                 Velocity = default;
                 _isStuck = true;

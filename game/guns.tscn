@@ -843,6 +843,62 @@ size = Vector3(0.09, 0.18, 0.08)
 material = SubResource("wood_material")
 size = Vector3(0.07, 0.14, 0.07)
 
+[sub_resource type="CylinderMesh" id="stick1_explosives"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="stick2_explosives"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="stick3_explosives"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="end1_explosives"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="end2_explosives"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="end3_explosives"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="BoxMesh" id="band_explosives"]
+material = SubResource("dark_material")
+size = Vector3(0.47, 0.1, 0.18)
+
+[sub_resource type="CylinderMesh" id="clock_explosives"]
+material = SubResource("metal_material")
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="face_explosives"]
+material = SubResource("dark_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.02
+
+[sub_resource type="BoxMesh" id="light_explosives"]
+material = SubResource("red_material")
+size = Vector3(0.12, 0.1, 0.12)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1800,3 +1856,58 @@ mesh = SubResource("grip_minirockets")
 [node name="Handle" type="MeshInstance3D" parent="MiniRockets"]
 position = Vector3(0.33, -0.17, 0)
 mesh = SubResource("handle_minirockets")
+
+[node name="Explosives" type="Node3D" parent="."]
+visible = false
+
+[node name="Stick1" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.27, 0, 0)
+mesh = SubResource("stick1_explosives")
+
+[node name="Stick2" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, 0)
+mesh = SubResource("stick2_explosives")
+
+[node name="Stick3" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.57, 0, 0)
+mesh = SubResource("stick3_explosives")
+
+[node name="End1" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.27, 0.21, 0)
+mesh = SubResource("end1_explosives")
+
+[node name="End2" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0.21, 0)
+mesh = SubResource("end2_explosives")
+
+[node name="End3" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.57, 0.21, 0)
+mesh = SubResource("end3_explosives")
+
+[node name="Band" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, 0)
+mesh = SubResource("band_explosives")
+
+[node name="Clock" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, 0.1)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("clock_explosives")
+
+[node name="Face" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, 0.13)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("face_explosives")
+
+[node name="Light" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0.27, 0)
+mesh = SubResource("light_explosives")
+
+[node name="BackClock" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, -0.1)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("clock_explosives")
+
+[node name="BackFace" type="MeshInstance3D" parent="Explosives"]
+position = Vector3(0.42, 0, -0.13)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("face_explosives")

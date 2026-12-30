@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+albedo_color = Color(0.85, 0.16, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="wood_material"]
+albedo_color = Color(0.8, 0.6, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="dark_material"]
+albedo_color = Color(0.12, 0.13, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="metal_material"]
+albedo_color = Color(0.75, 0.78, 0.82, 1)
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+albedo_color = Color(1, 0.85, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0.1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="CylinderMesh" id="stick1_lying"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="stick2_lying"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="stick3_lying"]
+material = SubResource("red_material")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="end1_lying"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="end2_lying"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="end3_lying"]
+material = SubResource("wood_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+
+[sub_resource type="BoxMesh" id="band_lying"]
+material = SubResource("dark_material")
+size = Vector3(0.47, 0.1, 0.18)
+
+[sub_resource type="CylinderMesh" id="clock_lying"]
+material = SubResource("metal_material")
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="face_lying"]
+material = SubResource("dark_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.02
+
+[sub_resource type="BoxMesh" id="light_lying"]
+material = SubResource("glow_material")
+size = Vector3(0.12, 0.1, 0.12)
+
+[node name="Explosives" type="Node3D"]
+
+[node name="Stick1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.2, 0)
+mesh = SubResource("stick1_lying")
+
+[node name="Stick2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("stick2_lying")
+
+[node name="Stick3" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.2, 0)
+mesh = SubResource("stick3_lying")
+
+[node name="End1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.41, 0)
+mesh = SubResource("end1_lying")
+
+[node name="End2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.41, 0)
+mesh = SubResource("end2_lying")
+
+[node name="End3" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.41, 0)
+mesh = SubResource("end3_lying")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("band_lying")
+
+[node name="Clock" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0.1)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("clock_lying")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0.13)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("face_lying")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.47, 0)
+mesh = SubResource("light_lying")
+
+[node name="BackClock" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, -0.1)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("clock_lying")
+
+[node name="BackFace" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, -0.13)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("face_lying")

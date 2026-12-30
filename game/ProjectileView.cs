@@ -35,6 +35,7 @@ public sealed class ProjectileView
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
+    private readonly PackedScene _explosives = GD.Load<PackedScene>("res://explosives.tscn");
     private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
     private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
     private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
@@ -51,6 +52,7 @@ public sealed class ProjectileView
         projectile.Weapon == Weapon.Bazooka ? _rocket
         : projectile.Weapon == Weapon.MiniRockets ? _miniRocket
         : projectile.Weapon == Weapon.Grenade ? _grenade
+        : projectile.Weapon == Weapon.Explosives ? _explosives
         : projectile.Weapon == Weapon.Mine ? _mine
         : projectile.Weapon == Weapon.FloatingMine ? _floatingMine
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
@@ -68,6 +70,14 @@ public sealed class ProjectileView
     public static void Place(Projectile projectile, Node3D node)
     {
         node.Position = WorldSpace.ToGodot(projectile.Position);
+
+        if (projectile.Weapon.LiesStill)
+        {
+            // On for a moment after each beep.
+            var delay = projectile.BeepDelay;
+            node.GetNode<Node3D>("Light").Visible = projectile.TicksLeft % delay > delay / 2;
+            return;
+        }
 
         if (projectile.Weapon.TriggerRadius > 0)
         {

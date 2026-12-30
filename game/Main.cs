@@ -11,7 +11,9 @@ namespace Liero.Game;
 /// </summary>
 public partial class Main : Node3D
 {
-    private readonly PlayerControls[] _controls = [new(playerNumber: 1), new(playerNumber: 2)];
+    private readonly PlayerControls[] _controls =
+        [.. GameSettings.Players.Select((_, player) => new PlayerControls(player + 1))];
+
     private readonly List<WormView> _wormViews = [];
     private readonly List<PlayerPanel> _panels = [];
     private readonly List<FlagView> _flagViews = [];
@@ -21,12 +23,14 @@ public partial class Main : Node3D
 
     /// <summary>One for each player, or null for those that a person plays.</summary>
     private Bot?[] _bots = [];
+    private BotLevel?[] _botLevels = [];
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
     private ItemNodes<Cloud> _clouds = null!;
     private TerrainView _terrainView = null!;
     private WinSplash _winSplash = null!;
+    private PauseMenu _pauseMenu = null!;
     private Effects _effects = null!;
     private Splatter _splatter = null!;
     private GameCamera _camera = null!;
@@ -35,7 +39,7 @@ public partial class Main : Node3D
     private PanelFader _panelFader = null!;
     private Sounds _sounds = null!;
 
-    private static PlayerSettings[] Players => GameSettings.Players;
+    private PlayerSettings[] Players { get; } = GameSettings.Players;
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
@@ -93,12 +97,20 @@ public partial class Main : Node3D
             AddPlayer(player);
         }
 
+        _pauseMenu = GetNode<PauseMenu>("Hud/PauseMenu");
+        _pauseMenu.ControllersAssigned += ChooseBots;
+        Input.JoyConnectionChanged += OnGamepadChanged;
+
         // Closing the window must not lose a map that is not saved.
         GetTree().AutoAcceptQuit = !MapTrial.IsOn;
         StartRound();
     }
 
-    public override void _ExitTree() => GetTree().AutoAcceptQuit = true;
+    public override void _ExitTree()
+    {
+        GetTree().AutoAcceptQuit = true;
+        Input.JoyConnectionChanged -= OnGamepadChanged;
+    }
 
     public override void _Notification(int what)
     {
@@ -134,7 +146,9 @@ public partial class Main : Node3D
             GameSettings.FallsHurt,
             [.. Players.Select(player => player.DamageTaken)],
             GameSettings.KnockBack);
-        _bots = [.. Players.Select((player, i) => player.Bot is { } level ? new Bot(_world, i, level, GD.Randi()) : null)];
+        _bots = new Bot?[Players.Length];
+        _botLevels = new BotLevel?[Players.Length];
+        ChooseBots();
         ShowBackWall(_world.Terrain);
 
         _projectiles.Clear();
@@ -152,6 +166,33 @@ public partial class Main : Node3D
         ShowWorld();
         _wormViews.ForEach(wormView => wormView.ResetPhysicsInterpolation());
         _camera.Follow(_wormViews, new Vector2(_world.Terrain.Width, _world.Terrain.Height) * WorldSpace.CellSize);
+    }
+
+    /// <summary>Bots take over the worms that nobody plays, and give them back when someone does.</summary>
+    private void ChooseBots()
+    {
+        for (var player = 0; player < Players.Length; player++)
+        {
+            var level = Players[player].Bot;
+            if (level != _botLevels[player])
+            {
+                _botLevels[player] = level;
+                _bots[player] = level == null ? null : new Bot(_world, player, level, GD.Randi());
+            }
+        }
+    }
+
+    private void OnGamepadChanged(long index, bool isConnected)
+    {
+        var gamepad = Controller.Gamepad((int)index);
+        if (isConnected)
+        {
+            ChooseBots();
+        }
+        else if (_world.Winner == null && Players.Any(player => player.Controller == gamepad))
+        {
+            _pauseMenu.AskForControllers($"{gamepad.Name} is not connected any more.");
+        }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -264,6 +305,7 @@ public partial class Main : Node3D
 
         var panel = GetNode<PlayerPanel>($"Hud/Panel{player + 1}");
         panel.SetPlayer(Players[player]);
+        panel.Show();
         _panels.Add(panel);
     }
 

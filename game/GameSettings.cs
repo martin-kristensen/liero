@@ -32,13 +32,29 @@ public static class GameSettings
     private const string File = "user://settings.cfg";
     private const string GameSection = "game";
 
-    static GameSettings() => Load();
+    static GameSettings()
+    {
+        Load();
+        KeyBinds.Apply();
+    }
 
-    public static PlayerSettings[] Players { get; } =
+    public const int FewestPlayers = 2;
+
+    /// <summary>Also the ones that are not playing now, since their choices are kept.</summary>
+    public static PlayerSettings[] AllPlayers { get; } =
     [
-        new() { Name = "Green", ColorIndex = 0 },
-        new() { Name = "Blue", ColorIndex = 1 },
+        new() { Name = "Green", ColorIndex = 0, Controller = Controller.LeftKeys },
+        new() { Name = "Blue", ColorIndex = 1, Controller = Controller.RightKeys },
+        new() { Name = "Red", ColorIndex = 2 },
+        new() { Name = "Yellow", ColorIndex = 3 },
     ];
+
+    /// <summary>The number of players chosen in the menu.</summary>
+    public static int PlayerCount { get; set; } = FewestPlayers;
+
+    /// <summary>The ones who play. There are only flags for two.</summary>
+    public static PlayerSettings[] Players =>
+        AllPlayers[..(Mode == GameMode.CaptureTheFlag ? FewestPlayers : PlayerCount)];
 
     public static GameMode Mode { get; set; }
 
@@ -58,7 +74,7 @@ public static class GameSettings
 
     public static bool ShowMiniMap { get; set; } = true;
 
-    /// <summary>What both players carry at the start, and when they come back after dying.</summary>
+    /// <summary>What all players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
     /// <summary>Everyone starts at the highest level of each power-up. They lose them when they die, like all others.</summary>
@@ -119,10 +135,27 @@ public static class GameSettings
     public static Terrain CreateMap(uint seed) =>
         (PlaysOwnMap ? SavedMaps.Load(OwnMap) : null) ?? MapGenerator.Create(seed, Map);
 
+    /// <summary>
+    /// Gives a new color to each player who has the same as one before them, since their worms would be impossible to
+    /// tell apart.
+    /// </summary>
+    public static void MakeColorsDifferent()
+    {
+        for (var player = 1; player < AllPlayers.Length; player++)
+        {
+            if (AllPlayers.Take(player).Any(other => other.ColorIndex == AllPlayers[player].ColorIndex))
+            {
+                AllPlayers[player].ColorIndex = Enumerable.Range(0, PlayerSettings.Colors.Length)
+                    .First(color => AllPlayers.All(other => other.ColorIndex != color));
+            }
+        }
+    }
+
     public static void Save()
     {
         var file = new ConfigFile();
         file.SetValue(GameSection, "mode", (int)Mode);
+        file.SetValue(GameSection, "player_count", PlayerCount);
         file.SetValue(GameSection, "flags_to_win", FlagsToWin);
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "map_size", Map.Size.Name);
@@ -145,25 +178,18 @@ public static class GameSettings
         file.SetValue(GameSection, "sound_volume", SoundVolume);
         file.SetValue(GameSection, "weapons_on_death", (int)WeaponsOnDeath);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
-        for (var player = 0; player < Players.Length; player++)
+        SaveKeys(file);
+        for (var player = 0; player < AllPlayers.Length; player++)
         {
             var section = SectionOf(player);
-            file.SetValue(section, "name", Players[player].Name);
-            file.SetValue(section, "color", Players[player].ColorIndex);
-            file.SetValue(section, "character", Players[player].CharacterIndex);
-            file.SetValue(section, "voice", Players[player].VoiceIndex);
-            file.SetValue(section, "played_by", Players[player].PlayedByIndex);
-            file.SetValue(section, "auto_weapon_swap", Players[player].AutoWeaponSwap);
-            file.SetValue(section, "damage_taken", Players[player].DamageTaken);
-            foreach (var action in KeyBinds.Actions)
-            {
-                file.SetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action));
-            }
-
-            foreach (var action in KeyBinds.GamepadActions)
-            {
-                file.SetValue(section, $"gamepad_{action}", KeyBinds.ButtonOf(player, action).ToString());
-            }
+            file.SetValue(section, "name", AllPlayers[player].Name);
+            file.SetValue(section, "color", AllPlayers[player].ColorIndex);
+            file.SetValue(section, "character", AllPlayers[player].CharacterIndex);
+            file.SetValue(section, "voice", AllPlayers[player].VoiceIndex);
+            file.SetValue(section, "controller", AllPlayers[player].Controller?.Name ?? "");
+            file.SetValue(section, "bot_level", AllPlayers[player].BotLevelIndex);
+            file.SetValue(section, "auto_weapon_swap", AllPlayers[player].AutoWeaponSwap);
+            file.SetValue(section, "damage_taken", AllPlayers[player].DamageTaken);
         }
 
         var error = file.Save(File);
@@ -183,6 +209,8 @@ public static class GameSettings
         }
 
         Mode = (GameMode)LoadIndex(file, GameSection, "mode", (int)Mode, Enum.GetValues<GameMode>().Length);
+        PlayerCount = Math.Clamp(
+            file.GetValue(GameSection, "player_count", PlayerCount).AsInt32(), FewestPlayers, AllPlayers.Length);
         FlagsToWin = Math.Clamp(file.GetValue(GameSection, "flags_to_win", FlagsToWin).AsInt32(), 1, MostFlagsToWin);
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         Map = new MapSettings(
@@ -214,34 +242,78 @@ public static class GameSettings
             file, GameSection, "weapons_on_death", (int)WeaponsOnDeath, Enum.GetValues<WeaponsOnDeath>().Length);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();
         WeaponsLeftOut.UnionWith(Weapon.All.Where(weapon => leftOut.Contains(weapon.Name)));
-        for (var player = 0; player < Players.Length; player++)
+        LoadKeys(file);
+        for (var player = 0; player < AllPlayers.Length; player++)
         {
             var section = SectionOf(player);
-            var settings = Players[player];
+            var settings = AllPlayers[player];
             settings.Name = file.GetValue(section, "name", settings.Name).AsString();
             settings.ColorIndex = LoadIndex(file, section, "color", settings.ColorIndex, PlayerSettings.Colors.Length);
             settings.CharacterIndex = LoadIndex(file, section, "character", settings.CharacterIndex, Character.All.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
-            settings.PlayedByIndex = LoadIndex(
-                file, section, "played_by", settings.PlayedByIndex, BotLevel.All.Length + 1);
+            LoadController(file, section, settings);
             settings.AutoWeaponSwap = file.GetValue(section, "auto_weapon_swap", settings.AutoWeaponSwap).AsBool();
             settings.DamageTaken = Math.Clamp(
                 file.GetValue(section, "damage_taken", settings.DamageTaken).AsInt32(),
                 PlayerSettings.LeastDamageTaken,
                 PlayerSettings.MostDamageTaken);
+        }
+
+        MakeColorsDifferent();
+    }
+
+    /// <summary>The first two sections have a set of keys each, from when each player had their own. The gamepad
+    /// buttons are in the first.</summary>
+    private static void SaveKeys(ConfigFile file)
+    {
+        for (var keySet = 0; keySet < KeyBinds.KeySets; keySet++)
+        {
             foreach (var action in KeyBinds.Actions)
             {
-                var key = file.GetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action)).AsInt64();
-                KeyBinds.Load(player, action, (Key)key);
+                file.SetValue(SectionOf(keySet), $"key_{action}", (long)KeyBinds.KeyOf(keySet, action));
             }
+        }
 
-            foreach (var action in KeyBinds.GamepadActions)
+        foreach (var action in KeyBinds.GamepadActions)
+        {
+            file.SetValue(SectionOf(0), $"gamepad_{action}", KeyBinds.ButtonOf(action).ToString());
+        }
+    }
+
+    private static void LoadKeys(ConfigFile file)
+    {
+        for (var keySet = 0; keySet < KeyBinds.KeySets; keySet++)
+        {
+            foreach (var action in KeyBinds.Actions)
             {
-                if (GamepadButtons.FromName(file.GetValue(section, $"gamepad_{action}", "").AsString()) is { } button)
-                {
-                    KeyBinds.Load(player, action, button);
-                }
+                var standard = (long)KeyBinds.KeyOf(keySet, action);
+                var key = file.GetValue(SectionOf(keySet), $"key_{action}", standard).AsInt64();
+                KeyBinds.Load(keySet, action, (Key)key);
             }
+        }
+
+        foreach (var action in KeyBinds.GamepadActions)
+        {
+            if (GamepadButtons.FromName(file.GetValue(SectionOf(0), $"gamepad_{action}", "").AsString()) is { } button)
+            {
+                KeyBinds.Load(action, button);
+            }
+        }
+    }
+
+    private static void LoadController(ConfigFile file, string section, PlayerSettings player)
+    {
+        // Before there was a page for controllers, this was 0 for a person, or else the number of the bot level.
+        var playedBy = LoadIndex(file, section, "played_by", 0, BotLevel.All.Length + 1);
+        player.BotLevelIndex = LoadIndex(
+            file, section, "bot_level", playedBy > 0 ? playedBy - 1 : player.BotLevelIndex, BotLevel.All.Length);
+        if (file.HasSectionKey(section, "controller"))
+        {
+            player.Controller = Controller.FromName(file.GetValue(section, "controller").AsString());
+        }
+        else if (playedBy > 0)
+        {
+            player.Controller = null;
         }
     }
 

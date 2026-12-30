@@ -76,7 +76,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("15")
 Camera = NodePath("../../Camera3D")
-Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../MiniMap")]
+Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../Panel3"), NodePath("../Panel4"), NodePath("../MiniMap")]
 
 [node name="Panel1" parent="Hud" instance=ExtResource("player_panel")]
 offset_left = 12.0
@@ -91,6 +91,29 @@ offset_top = 12.0
 offset_right = -12.0
 grow_horizontal = 0
 
+[node name="Panel3" parent="Hud" instance=ExtResource("player_panel")]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -12.0
+offset_right = 302.0
+offset_bottom = -12.0
+grow_vertical = 0
+
+[node name="Panel4" parent="Hud" instance=ExtResource("player_panel")]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -302.0
+offset_top = -12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+
 [node name="MiniMap" type="Control" parent="Hud" node_paths=PackedStringArray("Camera")]
 anchor_left = 0.5
 anchor_right = 0.5
@@ -104,7 +127,7 @@ Camera = NodePath("../../Camera3D")
 
 [node name="PanelFader" type="Node" parent="Hud" node_paths=PackedStringArray("Panels")]
 script = ExtResource("panel_fader")
-Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../MiniMap")]
+Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../Panel3"), NodePath("../Panel4"), NodePath("../MiniMap")]
 
 [node name="WinSplash" parent="Hud" instance=ExtResource("win_splash")]
 

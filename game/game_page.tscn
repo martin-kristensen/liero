@@ -123,6 +123,14 @@ theme_override_font_sizes/font_size = 16
 text = "Get a kill with each weapon to win.
 You lose a weapon when you do."
 
+[node name="FlagHelp" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 16
+text = "For two players, so only
+players 1 and 2 join."
+
 [node name="StartLabel" type="Label" parent="Center/Rows/Cards/MatchCard/Rows"]
 theme_override_font_sizes/font_size = 24
 text = "Start with"

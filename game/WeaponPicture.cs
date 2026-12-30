@@ -16,7 +16,11 @@ public partial class WeaponPicture : SubViewport
     /// <summary>How much of the 3D world fits from top to bottom.</summary>
     private const float ViewHeight = 0.5f;
 
+    /// <summary>All of them in the same frame is too much for the graphics card.</summary>
+    private const int PicturesPerFrame = 3;
+
     private readonly Weapon _weapon;
+    private int _framesToWait;
 
     public WeaponPicture(Weapon weapon)
     {
@@ -25,9 +29,8 @@ public partial class WeaponPicture : SubViewport
         OwnWorld3D = true;
         TransparentBg = true;
         Msaa3D = Msaa.Msaa4X;
-
-        // Nothing in it moves, so one picture is enough.
-        RenderTargetUpdateMode = UpdateMode.Once;
+        RenderTargetUpdateMode = UpdateMode.Disabled;
+        _framesToWait = Weapon.All.IndexOf(weapon) / PicturesPerFrame;
     }
 
     public override void _Ready()
@@ -45,6 +48,16 @@ public partial class WeaponPicture : SubViewport
             Position = MiddleOf(guns.ModelOf(_weapon)) + new Vector3(0, 0, 5),
             Environment = MenuLight.CreateEnvironment(),
         });
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_framesToWait-- == 0)
+        {
+            // Nothing in it moves, so one picture is enough.
+            RenderTargetUpdateMode = UpdateMode.Once;
+            SetProcess(false);
+        }
     }
 
     private static Vector3 MiddleOf(Node3D model) =>

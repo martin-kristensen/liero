@@ -101,7 +101,7 @@ alignment = 1
 theme_override_styles/panel = SubResource("card")
 
 [node name="View" type="SubViewportContainer" parent="Center/Rows/Cards/WinnerCard"]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(250, 0)
 stretch = true
 
 [node name="Picture" type="SubViewport" parent="Center/Rows/Cards/WinnerCard/View"]
@@ -117,7 +117,6 @@ theme_override_styles/panel = SubResource("card")
 unique_name_in_owner = true
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 4
-columns = 3
 
 [node name="Space2" type="Control" parent="Center/Rows"]
 custom_minimum_size = Vector2(0, 8)

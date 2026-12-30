@@ -11,6 +11,7 @@ public partial class Menu : Control
     private Control _shade = null!;
 
     private KeyPage _keyPage = null!;
+    private ControllerPage _controllerPage = null!;
     private Control? _openPage;
     private Button? _openedWith;
 
@@ -25,6 +26,8 @@ public partial class Menu : Control
         AddPage("WeaponPage", "%WeaponSettings");
         AddPage("KeyPage", "%KeySettings");
         AddPage("SoundPage", "%SoundSettings");
+        AddPage("ControllerPage", "%AssignControllers");
+        _controllerPage = GetNode<ControllerPage>("ControllerPage");
         _keyPage = GetNode<KeyPage>("KeyPage");
         GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
 
@@ -38,6 +41,7 @@ public partial class Menu : Control
     public override void _Process(double delta)
     {
         if (!_keyPage.IsTakingInput
+            && !_controllerPage.IsTakingInput
             && (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel")))
         {
             GoBack();

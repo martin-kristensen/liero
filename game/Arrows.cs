@@ -62,7 +62,7 @@ public partial class Arrows : Control
         for (var player = 0; player < _world.Flags.Count; player++)
         {
             var flag = _world.Flags[player];
-            var color = GameSettings.Players[player].Color;
+            var color = GameSettings.AllPlayers[player].Color;
             if (!flag.IsHome)
             {
                 PointTo(flag.Home, color, DrawPlatform);
@@ -90,7 +90,7 @@ public partial class Arrows : Control
     private void DrawPlatform(Vector2 middle) =>
         DrawBox(middle + Vector2.Down * BadgeSize * 0.2f, new Vector2(BadgeSize * 0.75f, BadgeSize * 0.25f), Outline);
 
-    /// <summary>Moves a point that is behind a panel out below or beside it, whichever is closer.</summary>
+    /// <summary>Moves a point that is behind a panel out above, below or beside it, whichever is closer.</summary>
     private Vector2 BesidePanels(Vector2 point, Rect2 edge)
     {
         foreach (var panel in Panels.Where(panel => panel.Visible))
@@ -101,6 +101,7 @@ public partial class Arrows : Control
                 Vector2[] ways =
                 [
                     point with { Y = area.End.Y },
+                    point with { Y = area.Position.Y },
                     point with { X = area.Position.X },
                     point with { X = area.End.X },
                 ];

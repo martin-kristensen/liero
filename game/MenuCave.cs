@@ -4,7 +4,7 @@ using Liero.Core;
 namespace Liero.Game;
 
 /// <summary>
-/// The cave behind the menu, made of the same blocks as the maps. Both players' worms face each other in it, in
+/// The cave behind the menu, made of the same blocks as the maps. The players' worms face each other in it, in
 /// the colors they chose.
 /// </summary>
 public partial class MenuCave : Node3D
@@ -21,11 +21,13 @@ public partial class MenuCave : Node3D
     private const int CaveReach = 58;
 
     private const int CaveHeight = 25;
-    private const float WormDistance = 1.5f;
+
+    /// <summary>How far each worm is from the middle. The third and the fourth stand behind the other two.</summary>
+    private static readonly float[] WormPlaces = [-1.5f, 1.5f, -2.7f, 2.7f];
 
     private static readonly FastNoiseLite Bumps = new() { Seed = 5, Frequency = 0.05f };
 
-    private readonly PosingWorm[] _worms = new PosingWorm[GameSettings.Players.Length];
+    private readonly PosingWorm[] _worms = new PosingWorm[WormPlaces.Length];
 
     private Camera3D _camera = null!;
 
@@ -45,10 +47,10 @@ public partial class MenuCave : Node3D
 
         for (var player = 0; player < _worms.Length; player++)
         {
-            var isLeft = player == 0;
-            _worms[player] = new PosingWorm(Weapon.Bazooka, facesRight: isLeft)
+            var place = WormPlaces[player];
+            _worms[player] = new PosingWorm(Weapon.Bazooka, facesRight: place < 0)
             {
-                Position = new Vector3(isLeft ? -WormDistance : WormDistance, 0, 0),
+                Position = new Vector3(place, 0, 0),
             };
             GetNode("Worms").AddChild(_worms[player]);
         }
@@ -68,7 +70,8 @@ public partial class MenuCave : Node3D
     {
         for (var player = 0; player < _worms.Length; player++)
         {
-            _worms[player].SetLooks(GameSettings.Players[player]);
+            _worms[player].Visible = player < GameSettings.Players.Length;
+            _worms[player].SetLooks(GameSettings.AllPlayers[player]);
         }
     }
 

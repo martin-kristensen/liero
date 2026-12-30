@@ -100,10 +100,11 @@ public partial class MapCanvas : Control
         DrawTextureRect(_picture.Texture, area, tile: false);
         DrawRect(area, FrameColor, filled: false, width: 2);
 
-        for (var player = 0; player < GameSettings.Players.Length; player++)
+        var players = GameSettings.Players;
+        for (var player = 0; player < players.Length; player++)
         {
-            var (x, y) = World.StartPlace(_builder.Terrain, player, GameSettings.Players.Length);
-            var color = GameSettings.Players[player].Color;
+            var (x, y) = World.StartPlace(_builder.Terrain, player, players.Length);
+            var color = players[player].Color;
             DrawArc(PlaceOf(x, y), World.SpawnRadius * PixelsPerCell, 0, Mathf.Tau, 48, color with { A = 0.7f }, 2, true);
         }
 

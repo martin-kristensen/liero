@@ -6,7 +6,7 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>The part of the menu where one player picks a name, a character, a color, a voice and how to play.</summary>
+/// <summary>The part of the menu where one player picks a name, a character, a color and a voice.</summary>
 public partial class PlayerSetup : PanelContainer
 {
     private const int LongestName = 12;
@@ -26,12 +26,12 @@ public partial class PlayerSetup : PanelContainer
     /// <summary>Also raised for the voice that is already chosen, so it can be heard again.</summary>
     public event Action<Voice>? VoiceTried;
 
-    public void Open(PlayerSettings settings, int playerNumber)
+    public void Open(int player)
     {
+        var settings = GameSettings.AllPlayers[player];
         _settings = settings;
         _heading = GetNode<Label>("%Heading");
-        _heading.Text = $"Player {playerNumber}";
-        _heading.Modulate = settings.Color.Lightened(0.4f);
+        _heading.Text = $"Player {player + 1}";
 
         _name = GetNode<LineEdit>("%NameEdit");
         _name.MaxLength = LongestName;
@@ -39,10 +39,11 @@ public partial class PlayerSetup : PanelContainer
         _name.PlaceholderText = _heading.Text;
         _name.TextChanged += _ => SaveName();
 
-        AddPlayedByButtons();
         AddCharacterButtons();
         AddColorButtons();
         AddVoiceButtons();
+        ShowColor();
+        VisibilityChanged += TakePictures;
 
         var autoWeaponSwap = GetNode<CheckBox>("%AutoWeaponSwap");
         autoWeaponSwap.ButtonPressed = settings.AutoWeaponSwap;
@@ -58,15 +59,31 @@ public partial class PlayerSetup : PanelContainer
     }
 
     /// <summary>
-    /// Crosses out the color of the other player. Two worms with the same color would be impossible to tell apart.
+    /// Crosses out the colors of the other players. Two worms with the same color would be impossible to tell apart.
     /// </summary>
-    public void BlockColor(int colorIndex)
+    public void BlockColors(IReadOnlyCollection<int> taken)
     {
         for (var i = 0; i < _colorButtons.Length; i++)
         {
-            var isTaken = i == colorIndex;
+            var isTaken = taken.Contains(i);
             _colorButtons[i].Disabled = isTaken;
             _colorButtons[i].Icon = isTaken ? _takenCross : null;
+        }
+    }
+
+    public void ShowColor()
+    {
+        _heading.Modulate = _settings.Color.Lightened(0.4f);
+        TakePictures();
+        _colorButtons[_settings.ColorIndex].ButtonPressed = true;
+    }
+
+    /// <summary>Only for a player who is shown. All players at once is too much for the graphics card.</summary>
+    private void TakePictures()
+    {
+        if (IsVisibleInTree())
+        {
+            _characterPictures.ForEach(picture => picture.Take(_settings.Color));
         }
     }
 
@@ -74,27 +91,6 @@ public partial class PlayerSetup : PanelContainer
     {
         var name = _name.Text.Trim();
         _settings.Name = name.Length > 0 ? name : _name.PlaceholderText;
-    }
-
-    private void AddPlayedByButtons()
-    {
-        var onlyOne = new ButtonGroup();
-        string[] choices = ["Person", .. BotLevel.All.Select(level => $"{level.Name} bot")];
-        for (var i = 0; i < choices.Length; i++)
-        {
-            var index = i;
-            var button = new Button
-            {
-                Name = choices[i].Replace(" ", ""),
-                Text = choices[i],
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-                ToggleMode = true,
-                ButtonGroup = onlyOne,
-                ButtonPressed = i == _settings.PlayedByIndex,
-            };
-            button.Pressed += () => _settings.PlayedByIndex = index;
-            GetNode("%PlayedBy").AddChild(button);
-        }
     }
 
     private void AddCharacterButtons()
@@ -106,7 +102,6 @@ public partial class PlayerSetup : PanelContainer
             var character = Character.All[i];
             var picture = new CharacterPicture(character);
             AddChild(picture);
-            picture.SetColor(_settings.Color);
             _characterPictures.Add(picture);
 
             var button = new Button
@@ -142,7 +137,6 @@ public partial class PlayerSetup : PanelContainer
                 IconAlignment = HorizontalAlignment.Center,
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
-                ButtonPressed = i == _settings.ColorIndex,
             };
             button.AddThemeStyleboxOverride("normal", ColorBox(color, Colors.Transparent));
             button.AddThemeStyleboxOverride("hover", ColorBox(color.Lightened(0.2f), Colors.Transparent));
@@ -153,8 +147,7 @@ public partial class PlayerSetup : PanelContainer
             button.Pressed += () =>
             {
                 _settings.ColorIndex = index;
-                _heading.Modulate = color.Lightened(0.4f);
-                _characterPictures.ForEach(picture => picture.SetColor(color));
+                ShowColor();
                 ColorChanged?.Invoke();
             };
 

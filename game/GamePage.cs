@@ -49,6 +49,9 @@ public partial class GamePage : Control
             crates => GameSettings.WeaponCrates = crates);
         ShowWhatApplies();
 
+        // The number of players can have changed.
+        VisibilityChanged += ShowWhatApplies;
+
         var healthCrates = GetNode("%HealthCrates");
         AddCrateSliders(
             healthCrates,
@@ -108,6 +111,8 @@ public partial class GamePage : Control
     {
         var canChooseStart = GameSettings.Mode != GameMode.GunGame;
         GetNode<Control>("%GunGameHelp").Visible = !canChooseStart;
+        GetNode<Control>("%FlagHelp").Visible = GameSettings.Mode == GameMode.CaptureTheFlag
+            && GameSettings.PlayerCount > GameSettings.FewestPlayers;
         GetNode<Control>("%KillsRow").Visible = GameSettings.Mode == GameMode.Normal;
         GetNode<Control>("%FlagsRow").Visible = GameSettings.Mode == GameMode.CaptureTheFlag;
         GetNode<Control>("%StartWith").Modulate = Faded(canChooseStart);

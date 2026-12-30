@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://PlayerPage.cs" id="1"]
 [ext_resource type="PackedScene" path="res://player_setup.tscn" id="2"]
 
+[sub_resource type="ButtonGroup" id="pairs"]
+
 [node name="PlayerPage" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -19,20 +21,61 @@ anchor_bottom = 1.0
 [node name="Rows" type="VBoxContainer" parent="Center"]
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Center/Rows"]
+[node name="Top" type="HBoxContainer" parent="Center/Rows"]
+custom_minimum_size = Vector2(1164, 0)
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Rows/Top"]
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 44
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
-horizontal_alignment = 1
+size_flags_horizontal = 3
 text = "Player settings"
+
+[node name="Pairs" type="HBoxContainer" parent="Center/Rows/Top"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="FirstPair" type="Button" parent="Center/Rows/Top/Pairs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 46)
+toggle_mode = true
+button_group = SubResource("pairs")
+text = "Players 1 and 2"
+
+[node name="SecondPair" type="Button" parent="Center/Rows/Top/Pairs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 46)
+toggle_mode = true
+button_group = SubResource("pairs")
+text = "Players 3 and 4"
+
+[node name="CountLabel" type="Label" parent="Center/Rows/Top"]
+custom_minimum_size = Vector2(110, 0)
+horizontal_alignment = 2
+text = "Players"
+
+[node name="PlayerCount" type="HBoxContainer" parent="Center/Rows/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+size_flags_vertical = 4
+theme_override_constants/separation = 8
 
 [node name="Players" type="HBoxContainer" parent="Center/Rows"]
 theme_override_constants/separation = 28
+alignment = 1
 
 [node name="Player1" parent="Center/Rows/Players" instance=ExtResource("2")]
 unique_name_in_owner = true
 
 [node name="Player2" parent="Center/Rows/Players" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Player3" parent="Center/Rows/Players" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Player4" parent="Center/Rows/Players" instance=ExtResource("2")]
 unique_name_in_owner = true
 
 [node name="Back" type="Button" parent="Center/Rows"]

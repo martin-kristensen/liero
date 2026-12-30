@@ -6,7 +6,7 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>Shown when a round is over: the winner, and what both players did during the round.</summary>
+/// <summary>Shown when a round is over: the winner, and what all players did during the round.</summary>
 public partial class WinSplash : Control
 {
     /// <summary>Time to see the last kill before the splash covers it.</summary>
@@ -22,6 +22,10 @@ public partial class WinSplash : Control
     private static readonly Color Gold = new(1, 0.75f, 0.3f);
     private static readonly Color Faded = new(1, 1, 1, 0.6f);
 
+    /// <summary>For two, three and four players, so they all fit.</summary>
+    private static readonly int[] CellWidths = [190, 165, 145];
+
+    private int _cellWidth;
     private Button _newRound = null!;
     private Button _mainMenu = null!;
     private GridContainer _table = null!;
@@ -151,6 +155,8 @@ public partial class WinSplash : Control
             child.QueueFree();
         }
 
+        _table.Columns = players.Count + 1;
+        _cellWidth = CellWidths[players.Count - GameSettings.FewestPlayers];
         AddRow("", [.. players.Select(player => CreateText(player.Name, player.Color.Lightened(0.4f)))]);
         if (world.Mode == GameMode.CaptureTheFlag)
         {
@@ -176,7 +182,7 @@ public partial class WinSplash : Control
     private static int HitPercent(Worm worm) =>
         worm.Stats.Shots == 0 ? 0 : (int)Math.Round(100.0 * worm.Stats.Hits / worm.Stats.Shots);
 
-    /// <summary>The best number is gold, unless both are the same.</summary>
+    /// <summary>The best number is gold, unless all are the same.</summary>
     private void AddNumbers(
         string name, IReadOnlyList<Worm> worms, Func<Worm, int> number, bool lowestIsBest = false, string unit = "")
     {
@@ -191,7 +197,7 @@ public partial class WinSplash : Control
         _table.AddChild(new Label { Text = name, Modulate = Faded });
         foreach (var cell in cells)
         {
-            cell.CustomMinimumSize = new Vector2(190, 0);
+            cell.CustomMinimumSize = new Vector2(_cellWidth, 0);
             _table.AddChild(cell);
         }
     }

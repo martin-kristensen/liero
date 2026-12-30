@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://PauseMenu.cs" id="1"]
 [ext_resource type="Script" path="res://ControlsTable.cs" id="2"]
 [ext_resource type="PackedScene" path="res://volume_sliders.tscn" id="sliders"]
+[ext_resource type="PackedScene" path="res://controller_page.tscn" id="controllers"]
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
@@ -61,6 +62,12 @@ custom_minimum_size = Vector2(280, 56)
 theme_type_variation = &"BigButton"
 text = "Controls"
 
+[node name="Controllers" type="Button" parent="Center/MainPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
+text = "Assign controllers"
+
 [node name="SoundCard" type="PanelContainer" parent="Center/MainPage"]
 theme_override_styles/panel = SubResource("card")
 
@@ -97,3 +104,8 @@ custom_minimum_size = Vector2(280, 56)
 size_flags_horizontal = 4
 theme_type_variation = &"BigButton"
 text = "Back"
+
+[node name="ControllerPage" parent="." instance=ExtResource("controllers")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

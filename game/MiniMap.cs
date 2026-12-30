@@ -57,7 +57,7 @@ public partial class MiniMap : Control
             {
                 var position = ToMap(worm.Center);
                 DrawCircle(position, WormRadius + 1.5f, Outline);
-                DrawCircle(position, WormRadius, GameSettings.Players[player].Color);
+                DrawCircle(position, WormRadius, GameSettings.AllPlayers[player].Color);
             }
         }
 
@@ -70,7 +70,7 @@ public partial class MiniMap : Control
         for (var player = 0; player < _world.Flags.Count; player++)
         {
             var flag = _world.Flags[player];
-            var color = GameSettings.Players[player].Color;
+            var color = GameSettings.AllPlayers[player].Color;
             var platform = new Rect2(ToMap(flag.Home) - new Vector2(5, 0), new Vector2(10, 3));
             DrawRect(platform.Grow(1), Outline);
             DrawRect(platform, color);

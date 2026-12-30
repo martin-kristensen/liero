@@ -3,7 +3,7 @@ using Godot;
 
 namespace Liero.Game;
 
-/// <summary>The menu page where both players choose their keys and gamepad buttons.</summary>
+/// <summary>The menu page where the players choose their keys and gamepad buttons.</summary>
 public partial class KeyPage : Control
 {
     private const string Help = "Choose a key or button to change it. If the new one is already used, the two swap.";
@@ -11,7 +11,7 @@ public partial class KeyPage : Control
     private const string HelpForButton = "Press the new button on a gamepad, or Esc to cancel. "
         + "The left stick, the D-pad, Start and Back cannot be used.";
 
-    private const int ColumnWidth = 170;
+    private const int ColumnWidth = 190;
 
     private static readonly Dictionary<string, string> Texts = new()
     {
@@ -27,10 +27,12 @@ public partial class KeyPage : Control
         ["next_weapon"] = "Switch weapon",
     };
 
+    /// <summary>The buttons are the same on all gamepads, so one is enough.</summary>
+    private static readonly Controller[] Columns = [.. Controller.Keys, Controller.Gamepad(0)];
+
     private static readonly Color Dimmed = new(1, 1, 1, 0.5f);
 
     private readonly Dictionary<Slot, Button> _buttons = [];
-    private readonly List<Label> _names = [];
     private Label _help = null!;
     private Slot? _waitingFor;
     private ulong _lastFrameWaiting;
@@ -47,41 +49,7 @@ public partial class KeyPage : Control
             ShowControls();
         };
 
-        var table = GetNode("%Keys");
-        table.AddChild(new Label());
-        foreach (var _ in GameSettings.Players)
-        {
-            var name = new Label
-            {
-                HorizontalAlignment = HorizontalAlignment.Center,
-                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            };
-            _names.Add(name);
-            table.AddChild(name);
-            table.AddChild(new Label { Text = "Gamepad", HorizontalAlignment = HorizontalAlignment.Center, Modulate = Dimmed });
-        }
-
-        foreach (var action in KeyBinds.Actions)
-        {
-            table.AddChild(new Label { Text = Texts[action] });
-            for (var player = 0; player < GameSettings.Players.Length; player++)
-            {
-                AddButton(table, new Slot(player, action, IsGamepad: false));
-                if (KeyBinds.GamepadActions.Contains(action))
-                {
-                    AddButton(table, new Slot(player, action, IsGamepad: true));
-                }
-                else
-                {
-                    AddFixedControl(table, KeyBinds.GamepadNameOf(player, action));
-                }
-            }
-        }
-
-        // The names and colors can have changed since the last time the page was open.
-        VisibilityChanged += ShowPlayers;
-        ShowPlayers();
-        ShowControls();
+        FillTable();
     }
 
     public override void _Input(InputEvent input)
@@ -96,7 +64,7 @@ public partial class KeyPage : Control
             case InputEventJoypadButton { Pressed: true } or InputEventJoypadMotion when waiting.IsGamepad:
                 if (GamepadButtons.From(input) is { } button)
                 {
-                    KeyBinds.Change(waiting.Player, waiting.Action, button);
+                    KeyBinds.Change(waiting.Action, button);
                     StopWaiting();
                 }
 
@@ -112,7 +80,7 @@ public partial class KeyPage : Control
             case InputEventKey { Pressed: true, Echo: false } key when key.PhysicalKeycode is not (Key.None or Key.Meta):
                 if (key.PhysicalKeycode != Key.Escape)
                 {
-                    KeyBinds.Change(waiting.Player, waiting.Action, key.PhysicalKeycode);
+                    KeyBinds.Change(waiting.Column.Index, waiting.Action, key.PhysicalKeycode);
                 }
 
                 StopWaiting();
@@ -135,11 +103,44 @@ public partial class KeyPage : Control
         }
     }
 
+    private void FillTable()
+    {
+        var table = GetNode<GridContainer>("%Keys");
+        table.AddChild(new Label());
+        foreach (var column in Columns)
+        {
+            var heading = new Label
+            {
+                Text = column.IsGamepad ? "Gamepad" : column.Name,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            table.AddChild(heading);
+        }
+
+        foreach (var action in KeyBinds.Actions)
+        {
+            table.AddChild(new Label { Text = Texts[action] });
+            foreach (var column in Columns)
+            {
+                if (!column.IsGamepad || KeyBinds.GamepadActions.Contains(action))
+                {
+                    AddButton(table, new Slot(column, action));
+                }
+                else
+                {
+                    AddFixedControl(table, column.NameOf(action));
+                }
+            }
+        }
+
+        ShowControls();
+    }
+
     private void AddButton(Node table, Slot slot)
     {
         var button = new Button
         {
-            Name = $"Player{slot.Player + 1}_{(slot.IsGamepad ? "gamepad_" : "")}{slot.Action}",
+            Name = $"{slot.Column.Name.Replace(" ", "")}_{slot.Action}",
             CustomMinimumSize = new Vector2(ColumnWidth, 38),
         };
         button.Pressed += () => WaitFor(slot);
@@ -181,21 +182,13 @@ public partial class KeyPage : Control
         _help.Text = Help;
         foreach (var (slot, button) in _buttons)
         {
-            button.Text = slot.IsGamepad
-                ? KeyBinds.GamepadNameOf(slot.Player, slot.Action)
-                : KeyBinds.NameOf(slot.Player, slot.Action);
-        }
-    }
-
-    private void ShowPlayers()
-    {
-        for (var player = 0; player < _names.Count; player++)
-        {
-            _names[player].Text = GameSettings.Players[player].Name;
-            _names[player].Modulate = GameSettings.Players[player].Color.Lightened(0.4f);
+            button.Text = slot.Column.NameOf(slot.Action);
         }
     }
 
     /// <summary>One thing that can be changed on the page.</summary>
-    private readonly record struct Slot(int Player, string Action, bool IsGamepad);
+    private readonly record struct Slot(Controller Column, string Action)
+    {
+        public bool IsGamepad => Column.IsGamepad;
+    }
 }

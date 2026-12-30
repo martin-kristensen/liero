@@ -6,110 +6,160 @@ using Godot;
 namespace Liero.Game;
 
 /// <summary>
-/// The key and the gamepad button for each thing a player can do. They are kept in Godot's input map, which starts
-/// out with the standard ones from the project settings.
+/// The keys and gamepad buttons for each thing a player can do. There are two sets of keys, one for each side of the
+/// keyboard, and the buttons are the same on all gamepads. <see cref="Apply"/> puts what each player uses in Godot's
+/// input map, as "p1_fire" and so on. The standard ones come from the project settings.
 /// </summary>
 public static class KeyBinds
 {
-    /// <summary>The names in the input map, without the "p1_" or "p2_" in front.</summary>
+    public const int KeySets = 2;
+
+    private const float DeadZone = 0.4f;
+
+    /// <summary>The names in the input map, without the "p1_" in front.</summary>
     public static readonly ImmutableArray<string> Actions =
         ["left", "right", "aim_up", "aim_down", "jump", "climb", "fire", "dig", "reload", "next_weapon"];
 
+    private static readonly Dictionary<string, (JoyButton Button, JoyAxis Axis, float Way)> Directions = new()
+    {
+        ["left"] = (JoyButton.DpadLeft, JoyAxis.LeftX, -1),
+        ["right"] = (JoyButton.DpadRight, JoyAxis.LeftX, 1),
+        ["aim_up"] = (JoyButton.DpadUp, JoyAxis.LeftY, -1),
+        ["aim_down"] = (JoyButton.DpadDown, JoyAxis.LeftY, 1),
+    };
+
     /// <summary>The ones where the gamepad button can change. The stick and the D-pad do the others.</summary>
-    public static readonly ImmutableArray<string> GamepadActions =
-        [.. Actions.Except(["left", "right", "aim_up", "aim_down"])];
+    public static readonly ImmutableArray<string> GamepadActions = [.. Actions.Except(Directions.Keys)];
 
-    private static readonly ImmutableArray<(int Player, string Action)> AllActions =
-        [.. from player in new[] { 0, 1 } from action in Actions select (player, action)];
+    private static readonly ImmutableDictionary<(int KeySet, string Action), Key> StandardKeys =
+        (from keySet in Enumerable.Range(0, KeySets) from action in Actions select (keySet, action))
+        .ToImmutableDictionary(item => item, item => StandardKeyOf(item.keySet, item.action));
 
-    private static readonly Dictionary<(int Player, string Action), Key> StandardKeys =
-        AllActions.ToDictionary(item => item, item => KeyOf(item.Player, item.Action));
+    private static readonly ImmutableDictionary<string, GamepadButton> StandardButtons =
+        GamepadActions.ToImmutableDictionary(action => action, StandardButtonOf);
 
-    private static readonly Dictionary<(int Player, string Action), GamepadButton> StandardButtons =
-        AllActions.Where(item => GamepadActions.Contains(item.Action))
-            .ToDictionary(item => item, item => ButtonOf(item.Player, item.Action));
+    private static readonly Dictionary<(int KeySet, string Action), Key> Keys = new(StandardKeys);
 
-    public static Key KeyOf(int player, string action) => KeyEventOf(player, action).PhysicalKeycode;
+    private static readonly Dictionary<string, GamepadButton> Buttons = new(StandardButtons);
 
-    public static GamepadButton ButtonOf(int player, string action) =>
-        GamepadButtons.From(ButtonEventOf(player, action))!.Value;
+    public static Key KeyOf(int keySet, string action) => Keys[(keySet, action)];
+
+    public static GamepadButton ButtonOf(string action) => Buttons[action];
 
     /// <summary>What is printed on the key, which depends on the keyboard's language.</summary>
-    public static string NameOf(int player, string action) =>
-        OS.GetKeycodeString(DisplayServer.KeyboardGetKeycodeFromPhysical(KeyOf(player, action)));
+    public static string NameOf(int keySet, string action) =>
+        OS.GetKeycodeString(DisplayServer.KeyboardGetKeycodeFromPhysical(KeyOf(keySet, action)));
 
     /// <summary>What to use on the gamepad.</summary>
-    public static string GamepadNameOf(int player, string action) => GamepadActions.Contains(action)
-        ? GamepadButtons.NameOf(ButtonOf(player, action))
-        : "Left stick or D-pad";
+    public static string GamepadNameOf(string action) => GamepadActions.Contains(action)
+        ? GamepadButtons.NameOf(ButtonOf(action))
+        : "Stick or D-pad";
 
-    /// <summary>If the key is already used by anyone, the two swap keys, so nothing is left without one.</summary>
-    public static void Change(int player, string action, Key key)
+    /// <summary>If the key is already used, the two swap keys, so nothing is left without one.</summary>
+    public static void Change(int keySet, string action, Key key)
     {
-        foreach (var user in AllActions.Where(item => KeyOf(item.Player, item.Action) == key))
+        foreach (var user in Keys.Where(item => item.Value == key).Select(item => item.Key).ToList())
         {
-            SetKey(user.Player, user.Action, KeyOf(player, action));
+            Keys[user] = KeyOf(keySet, action);
         }
 
-        SetKey(player, action, key);
+        Keys[(keySet, action)] = key;
+        Apply();
     }
 
-    /// <summary>Swaps like the keys do, but only with the same player, since each has a gamepad of their own.</summary>
-    public static void Change(int player, string action, GamepadButton button)
+    /// <summary>Swaps like the keys do.</summary>
+    public static void Change(string action, GamepadButton button)
     {
-        foreach (var user in GamepadActions.Where(other => ButtonOf(player, other) == button))
+        foreach (var user in GamepadActions.Where(other => ButtonOf(other) == button).ToList())
         {
-            SetButton(player, user, ButtonOf(player, action));
+            Buttons[user] = ButtonOf(action);
         }
 
-        SetButton(player, action, button);
+        Buttons[action] = button;
+        Apply();
     }
 
     public static void UseStandardControls()
     {
-        foreach (var ((player, action), key) in StandardKeys)
+        foreach (var (action, button) in StandardButtons)
         {
-            SetKey(player, action, key);
+            Buttons[action] = button;
         }
 
-        foreach (var ((player, action), button) in StandardButtons)
+        foreach (var (place, key) in StandardKeys)
         {
-            SetButton(player, action, button);
+            Keys[place] = key;
         }
+
+        Apply();
     }
 
-    /// <summary>For keys from the settings file. Does not look at whether others use the key.</summary>
-    public static void Load(int player, string action, Key key)
+    /// <summary>For keys from the settings file. Does not look at whether something else uses the key.</summary>
+    public static void Load(int keySet, string action, Key key)
     {
         if (key != Key.None)
         {
-            SetKey(player, action, key);
+            Keys[(keySet, action)] = key;
         }
     }
 
     /// <summary>For buttons from the settings file. Does not look at whether something else uses the button.</summary>
-    public static void Load(int player, string action, GamepadButton button) => SetButton(player, action, button);
+    public static void Load(string action, GamepadButton button) => Buttons[action] = button;
 
-    private static string NameInInputMap(int player, string action) => $"p{player + 1}_{action}";
-
-    private static InputEventKey KeyEventOf(int player, string action) =>
-        InputMap.ActionGetEvents(NameInInputMap(player, action)).OfType<InputEventKey>().First();
-
-    private static InputEvent ButtonEventOf(int player, string action) =>
-        InputMap.ActionGetEvents(NameInInputMap(player, action))
-            .First(input => input is InputEventJoypadButton or InputEventJoypadMotion);
-
-    private static void SetKey(int player, string action, Key key) =>
-        Replace(player, action, KeyEventOf(player, action), new InputEventKey { Device = -1, PhysicalKeycode = key });
-
-    private static void SetButton(int player, string action, GamepadButton button) =>
-        Replace(player, action, ButtonEventOf(player, action), GamepadButtons.EventFor(button, player));
-
-    /// <summary>Only replaces the one input. The others for the same action stay.</summary>
-    private static void Replace(int player, string action, InputEvent old, InputEvent replacement)
+    /// <summary>Call this when a player has got another controller.</summary>
+    public static void Apply()
     {
-        var name = NameInInputMap(player, action);
-        InputMap.ActionEraseEvent(name, old);
-        InputMap.ActionAddEvent(name, replacement);
+        for (var player = 0; player < GameSettings.AllPlayers.Length; player++)
+        {
+            var controller = GameSettings.AllPlayers[player].Controller;
+            foreach (var action in Actions)
+            {
+                var name = $"p{player + 1}_{action}";
+                if (InputMap.HasAction(name))
+                {
+                    InputMap.ActionEraseEvents(name);
+                }
+                else
+                {
+                    InputMap.AddAction(name, DeadZone);
+                }
+
+                foreach (var input in EventsFor(controller, action))
+                {
+                    InputMap.ActionAddEvent(name, input);
+                }
+            }
+        }
     }
+
+    private static IEnumerable<InputEvent> EventsFor(Controller? controller, string action)
+    {
+        if (controller == null)
+        {
+            return [];
+        }
+
+        if (!controller.IsGamepad)
+        {
+            return [new InputEventKey { Device = -1, PhysicalKeycode = KeyOf(controller.Index, action) }];
+        }
+
+        if (!Directions.TryGetValue(action, out var direction))
+        {
+            return [GamepadButtons.EventFor(ButtonOf(action), controller.Index)];
+        }
+
+        return
+        [
+            new InputEventJoypadButton { Device = controller.Index, ButtonIndex = direction.Button },
+            new InputEventJoypadMotion { Device = controller.Index, Axis = direction.Axis, AxisValue = direction.Way },
+        ];
+    }
+
+    private static Key StandardKeyOf(int keySet, string action) =>
+        InputMap.ActionGetEvents($"p{keySet + 1}_{action}").OfType<InputEventKey>().First().PhysicalKeycode;
+
+    private static GamepadButton StandardButtonOf(string action) => GamepadButtons.From(
+        InputMap.ActionGetEvents($"p1_{action}")
+            .First(input => input is InputEventJoypadButton or InputEventJoypadMotion))!.Value;
 }

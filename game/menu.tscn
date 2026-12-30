@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://game_page.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://key_page.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://sound_page.tscn" id="sound"]
+[ext_resource type="PackedScene" path="res://controller_page.tscn" id="controllers"]
 [ext_resource type="PackedScene" path="res://map_page.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://rules_page.tscn" id="9"]
 [ext_resource type="Texture2D" path="res://logo.svg" id="logo"]
@@ -112,6 +113,14 @@ theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Weapon settings"
 
+[node name="AssignControllers" type="Button" parent="MainPage/Center/Rows/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 48)
+size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
+theme_override_font_sizes/font_size = 24
+text = "Assign controllers"
+
 [node name="KeySettings" type="Button" parent="MainPage/Center/Rows/Settings"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
@@ -128,14 +137,6 @@ theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Sound settings"
 
-[node name="MapEditor" type="Button" parent="MainPage/Center/Rows/Settings"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 48)
-size_flags_horizontal = 3
-theme_type_variation = &"BigButton"
-theme_override_font_sizes/font_size = 24
-text = "Map editor"
-
 [node name="Space" type="Control" parent="MainPage/Center/Rows"]
 custom_minimum_size = Vector2(0, 6)
 
@@ -149,6 +150,13 @@ size_flags_horizontal = 3
 theme_type_variation = &"BigStartButton"
 theme_override_font_sizes/font_size = 34
 text = "Start Game"
+
+[node name="MapEditor" type="Button" parent="MainPage/Center/Rows/StartRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 76)
+theme_type_variation = &"BigButton"
+theme_override_font_sizes/font_size = 24
+text = "Map editor"
 
 [node name="Quit" type="Button" parent="MainPage/Center/Rows/StartRow"]
 unique_name_in_owner = true
@@ -182,6 +190,10 @@ visible = false
 layout_mode = 1
 
 [node name="SoundPage" parent="." instance=ExtResource("sound")]
+visible = false
+layout_mode = 1
+
+[node name="ControllerPage" parent="." instance=ExtResource("controllers")]
 visible = false
 layout_mode = 1
 

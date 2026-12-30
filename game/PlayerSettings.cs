@@ -18,6 +18,8 @@ public sealed class PlayerSettings
         new(0.3f, 0.9f, 0.85f),
     ];
 
+    private const int NormalBot = 1;
+
     public required string Name { get; set; }
 
     public required int ColorIndex { get; set; }
@@ -26,11 +28,14 @@ public sealed class PlayerSettings
 
     public int VoiceIndex { get; set; } = 1;
 
-    /// <summary>0 when a person plays, or else the number of the bot level, counted from 1.</summary>
-    public int PlayedByIndex { get; set; }
+    /// <summary>What this player plays with, or null for nothing. No two players have the same.</summary>
+    public Controller? Controller { get; set; }
 
-    /// <summary>How good the bot is that plays this worm, or null when a person does.</summary>
-    public BotLevel? Bot => PlayedByIndex == 0 ? null : BotLevel.All[PlayedByIndex - 1];
+    /// <summary>How good the bot is when nobody plays this worm.</summary>
+    public int BotLevelIndex { get; set; } = NormalBot;
+
+    /// <summary>The bot that plays this worm, or null when a person does.</summary>
+    public BotLevel? Bot => Controller is { IsConnected: true } ? null : BotLevel.All[BotLevelIndex];
 
     /// <summary>Whether the worm switches to a weapon when it takes one from a crate.</summary>
     public bool AutoWeaponSwap { get; set; } = true;

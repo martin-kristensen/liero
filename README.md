@@ -11,7 +11,7 @@ Open `game/project.godot` in Godot 4.8 (.NET) and press F5.
 
 These are the standard controls:
 
-| Action | Green (player 1) | Blue (player 2) | Gamepad |
+| Action | Left keys | Right keys | Gamepad |
 | --- | --- | --- | --- |
 | Run | A / D | Left / Right | Left stick or D-pad |
 | Aim | W / S | Up / Down | Left stick or D-pad |
@@ -22,12 +22,16 @@ These are the standard controls:
 | Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
 
-The first gamepad controls Green, the second controls Blue. Keyboard and gamepad both work at any time.
+Two to four players can play, and all of them see the whole fight on one screen. Two can share
+the keyboard, and the others need a gamepad each. Under Assign controllers, on the main screen or in the pause menu, you
+choose which player each of them plays: A (or your jump key) joins, left and right move to another player, and B (or your
+reload key) leaves. The game pauses and opens that page when a gamepad in use is unplugged.
+
 In the menus, A chooses and B goes back.
 
-The player settings decide who plays each worm: a person, or an easy, normal or hard bot. A bot only presses buttons
-(`src/Liero.Core/Bot.cs`), so it plays by the same rules. The levels are in `src/Liero.Core/BotLevel.cs`. With two bots
-you can watch them fight.
+A player without a controller is an easy, normal or hard bot, also when you change it in the middle of a match. A bot
+only presses buttons (`src/Liero.Core/Bot.cs`), so it plays by the same rules. The levels are in
+`src/Liero.Core/BotLevel.cs`. With only bots you can watch them fight.
 
 Press jump in the air to throw the rope, and again to let go. The hook flies in an arc and takes your own speed with
 it. It holds you, but does not pull you in. If it hits nothing, it falls back down and holds on to
@@ -36,13 +40,13 @@ Push left and right in time with a swing to build up speed, and let go on the wa
 while letting go to add a jump. Hold the climb button and press up or down to climb.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
-The first to 10 kills wins. Then you see what both players did, and can start a new round on a new map (also
+The first to 10 kills wins. Then you see what everyone did, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.
 
-In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills the other player
+In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills another player
 too.
 
-In capture the flag (CTF), each player has a flag on a platform, and starts and comes back there. Take the other flag and
+Capture the flag (CTF) is for two players. Each player has a flag on a platform, and starts and comes back there. Take the other flag and
 bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its owner sends it home
 by touching it, and otherwise it goes home after 30 seconds. The first to 3 rounds wins (also a setting).
 
@@ -57,10 +61,11 @@ The main screen has six pages with settings:
   save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
-- Player settings: names, characters, colors, voices, whether to switch to a weapon when taking it from a crate, and
-  how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
+- Player settings: how many players, and their names, characters, colors, voices, whether to switch to a weapon when taking
+  it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
 - Weapon settings: which weapons are in the game.
-- Control settings: the keys and gamepad buttons for both players.
+- Assign controllers: who plays with what, and how good the bots are.
+- Control settings: the keys, and the buttons for all gamepads.
 
 The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
@@ -149,9 +154,9 @@ Reload early to be ready for the next fight. It takes the whole cooldown, even i
 Each player can have three mines of each kind on the map; placing a fourth sets off the oldest. The bar above the worm shows
 the shots left (yellow), or how far it has cooled down (grey).
 
-Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its
+Each player has a panel in a corner with kills, health, weapon and power-ups. The marks under a power-up show its
 level: it lights up purple when you gain one and red when a death costs you them. A thin blue bar above your health shows the shield. The mini-map between
-them shows the whole map, with the worms, the crates and a frame around the part on the screen. You can see the game
+the top ones shows the whole map, with the worms, the crates and a frame around the part on the screen. You can see the game
 through it. The panels and the mini-map fade when a worm is behind them. The pause menu has a page with all the
 controls.
 
@@ -205,7 +210,7 @@ looks never change how the game plays.
 
 ## The camera
 
-`game/GameCamera.cs` keeps both worms in the picture and zooms with the distance between them. Select Camera3D in
+`game/GameCamera.cs` keeps all worms in the picture and zooms with the distance between them. Select Camera3D in
 `main.tscn` to change how close it gets, how much space it leaves around the worms and how fast it moves. There is
 no limit to how far it zooms out, so it works for maps of any size.
 

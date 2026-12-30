@@ -22,6 +22,7 @@ public partial class CharacterPicture : SubViewport
         Size = new Vector2I(Width, Height) * Sharpness;
         OwnWorld3D = true;
         TransparentBg = true;
+        RenderTargetUpdateMode = UpdateMode.Disabled;
         Msaa3D = Msaa.Msaa4X;
     }
 
@@ -39,11 +40,10 @@ public partial class CharacterPicture : SubViewport
         });
     }
 
-    public void SetColor(Color color)
+    /// <summary>Nothing in it moves, so one picture is enough until the color changes.</summary>
+    public void Take(Color color)
     {
         _model.SetColor(color);
-
-        // Nothing in it moves, so one picture is enough.
         RenderTargetUpdateMode = UpdateMode.Once;
     }
 }

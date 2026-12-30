@@ -22,21 +22,21 @@ public partial class ControlsTable : GridContainer
 
     public override void _Ready()
     {
-        Columns = 5;
+        // The buttons are the same on all gamepads.
+        Controller[] columns = [.. Controller.Keys, Controller.Gamepad(0)];
+        Columns = columns.Length + 1;
         AddCell("", Colors.White);
-        foreach (var player in GameSettings.Players)
+        foreach (var column in columns)
         {
-            AddCell(player.Name, player.Color.Lightened(0.4f));
-            AddCell("Gamepad", Dimmed);
+            AddCell(column.IsGamepad ? "Gamepad" : column.Name, Dimmed);
         }
 
         foreach (var (text, actions) in Rows)
         {
             AddCell(text, Dimmed);
-            for (var player = 0; player < GameSettings.Players.Length; player++)
+            foreach (var column in columns)
             {
-                AddCell(string.Join(" / ", actions.Select(action => KeyBinds.NameOf(player, action))), Colors.White);
-                AddCell(KeyBinds.GamepadNameOf(player, actions[0]), Colors.White);
+                AddCell(string.Join(" / ", actions.Select(column.NameOf).Distinct()), Colors.White);
             }
         }
     }
@@ -45,6 +45,6 @@ public partial class ControlsTable : GridContainer
     {
         Text = text,
         Modulate = color,
-        CustomMinimumSize = new Vector2(110, 0),
+        CustomMinimumSize = new Vector2(150, 0),
     });
 }

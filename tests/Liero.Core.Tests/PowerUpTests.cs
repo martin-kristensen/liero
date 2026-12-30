@@ -30,7 +30,7 @@ public class PowerUpTests
 
         Die(world);
         Assert.Equal(2, worm.LevelOf(PowerUp.MoreHealth));
-        Assert.Equal(150, worm.Health);
+        Assert.Equal(125, worm.Health);
         Assert.Equal(1, worm.LevelOf(PowerUp.HigherJumps));
 
         Die(world);
@@ -47,14 +47,14 @@ public class PowerUpTests
         var worm = CreateWorld().Worms[0];
         worm.TakeDamage(60);
         worm.Take(PowerUp.MoreHealth);
-        Assert.Equal(150, worm.Health);
+        Assert.Equal(125, worm.Health);
         worm.Take(PowerUp.MoreHealth);
-        Assert.Equal(200, worm.Health);
+        Assert.Equal(150, worm.Health);
 
-        worm.TakeDamage(150);
+        worm.TakeDamage(100);
         Assert.True(worm.CanUse(PowerUp.MoreHealth));
         worm.Take(PowerUp.MoreHealth);
-        Assert.Equal(200, worm.Health);
+        Assert.Equal(150, worm.Health);
     }
 
     [Fact]

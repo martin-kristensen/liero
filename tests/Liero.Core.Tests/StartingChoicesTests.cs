@@ -10,7 +10,7 @@ public class StartingChoicesTests
         var world = CreateWorld(startWithAllPowerUps: true);
         var worm = world.Worms[0];
         Assert.All(PowerUp.All, powerUp => Assert.Equal(PowerUp.MaxLevel, worm.LevelOf(powerUp)));
-        Assert.Equal(200, worm.Health);
+        Assert.Equal(150, worm.Health);
 
         worm.TakeDamage(1000);
         while (!worm.IsAlive)
@@ -19,7 +19,7 @@ public class StartingChoicesTests
         }
 
         Assert.All(PowerUp.All, powerUp => Assert.Equal(PowerUp.MaxLevel - 1, worm.LevelOf(powerUp)));
-        Assert.Equal(150, worm.Health);
+        Assert.Equal(125, worm.Health);
     }
 
     [Theory]

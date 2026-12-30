@@ -4,10 +4,13 @@ namespace Liero.Core;
 /// One press of the trigger. It is shared by everything that comes from it, such as all pellets of a shotgun or the
 /// small grenades of a cluster, so it only counts as one hit.
 /// </summary>
-internal sealed class Shot(Weapon weapon)
+internal sealed class Shot(Weapon weapon, int damagePercent)
 {
     /// <summary>The weapon the worm held, also when it was a part of a cluster that hit.</summary>
     public Weapon Weapon { get; } = weapon;
+
+    /// <summary>How strong the worm was when it fired. It may have died since then.</summary>
+    public int DamagePercent { get; } = damagePercent;
 
     public bool HasHit { get; set; }
 

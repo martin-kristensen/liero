@@ -48,7 +48,8 @@ public sealed class Worm(
     internal const int RespawnDelay = 120;
 
     // What each level of a power-up adds.
-    private const int HealthPerLevel = 50;
+    private const int HealthPerLevel = 25;
+    private const int DamagePercentPerLevel = 15;
     private const int CooldownPercentPerLevel = 15;
     private const int JumpSpeedPerLevel = 300;
     private const int RunSpeedPerLevel = 250;
@@ -64,6 +65,7 @@ public sealed class Worm(
     private int _weaponIndex;
     private int _fallSpeed;
     private int _landingSpeed;
+    private int _damageLeftOver;
     private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
 
@@ -98,6 +100,9 @@ public sealed class Worm(
     public int MaxHealth => StartHealth + Bonus(PowerUp.MoreHealth, HealthPerLevel);
 
     public bool IsAlive => Health > 0;
+
+    /// <summary>How much its weapons hurt now, compared to a worm without power-ups.</summary>
+    internal int DamagePercent => 100 + Bonus(PowerUp.MoreDamage, DamagePercentPerLevel);
 
     public bool IsBurning => Burn != null;
 
@@ -296,6 +301,17 @@ public sealed class Worm(
     /// <summary>Whether a stab with the shovel, the way this worm aims, reaches something with its middle here.</summary>
     internal bool CanStab(Vector center) => ShovelPosition.DistanceTo(center) <= StabReach;
 
+    /// <summary>
+    /// Makes damage it deals stronger. What is lost by rounding is saved for the next time, or weak hits such as flames
+    /// would never get any stronger.
+    /// </summary>
+    internal int Strengthen(int damage, int percent)
+    {
+        var total = damage * percent + _damageLeftOver;
+        _damageLeftOver = total % 100;
+        return total / 100;
+    }
+
     internal void TakeDamage(int damage)
     {
         Health = Math.Max(0, Health - damage);
@@ -385,6 +401,7 @@ public sealed class Worm(
         checksum.Add(Velocity.Y);
         checksum.Add(FacesRight ? 1 : 0);
         checksum.Add(_fallSpeed);
+        checksum.Add(_damageLeftOver);
         checksum.Add(Aim);
         checksum.Add(FireCooldown);
         checksum.Add(DigCooldown);

@@ -26,7 +26,7 @@ public partial class PowerUpBadge : Control
     {
         Name = powerUp.Name.Replace(" ", "");
         _icon = GD.Load<Texture2D>($"res://power_ups/{powerUp.Name.ToLowerInvariant().Replace(' ', '_')}.svg");
-        CustomMinimumSize = new Vector2(44, 34);
+        CustomMinimumSize = new Vector2(38, 34);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         MouseFilter = MouseFilterEnum.Ignore;
     }

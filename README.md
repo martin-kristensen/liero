@@ -100,13 +100,14 @@ health, and purple for power-ups.
 A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu. Worms with full health
 leave it alone.
 
-A purple crate with a yellow arrow has a power-up. It lifts you one level in one of five things, never one you already
+A purple crate with a yellow arrow has a power-up. It lifts you one level in one of six things, never one you already
 have at the highest level. Everyone starts at level 1, and level 3 is the highest. Each death costs one level of all of
 them.
 
 | Power-up | Level 1 | Level 2 | Level 3 |
 | --- | --- | --- | --- |
-| More health (also heals you completely) | 100 | 150 | 200 |
+| More health (also heals you completely) | 100 | 125 | 150 |
+| More damage, also to yourself | Normal | 15 % more | 30 % more |
 | Faster reload | Normal | 15 % shorter | 30 % shorter |
 | Higher jumps, in cells | 22 | 29 | 38 |
 | Faster running | Normal | 25 % faster | 50 % faster |

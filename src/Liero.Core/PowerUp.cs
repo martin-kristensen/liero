@@ -23,5 +23,9 @@ public sealed record PowerUp(string Name)
 
     public static readonly PowerUp LongerRope = new("Longer rope");
 
-    public static readonly ImmutableArray<PowerUp> All = [MoreHealth, FasterReload, HigherJumps, FasterRunning, LongerRope];
+    /// <summary>For everything the worm fires and its shovel, also when it hurts itself.</summary>
+    public static readonly PowerUp MoreDamage = new("More damage");
+
+    public static readonly ImmutableArray<PowerUp> All =
+        [MoreHealth, MoreDamage, FasterReload, HigherJumps, FasterRunning, LongerRope];
 }

@@ -299,7 +299,7 @@ public sealed class World
 
     private void Fire(Worm worm, Weapon weapon)
     {
-        var shot = new Shot(weapon);
+        var shot = new Shot(weapon, worm.DamagePercent);
         worm.Stats.AddShot(weapon);
         for (var pellet = 0; pellet < weapon.Pellets; pellet++)
         {
@@ -326,14 +326,14 @@ public sealed class World
             Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, null, attacker, worm.Center - attacker.Center);
         }
 
-        HurtCrates(crate => attacker.CanStab(crate.Center) ? Weapon.Shovel.HitDamage : 0);
+        HurtCrates(crate => attacker.CanStab(crate.Center) ? Weapon.Shovel.HitDamage : 0, attacker, attacker.DamagePercent);
 
         EndRoundIfWon(attacker);
     }
 
     private void FireBeam(Worm owner, Weapon weapon)
     {
-        var shot = new Shot(weapon);
+        var shot = new Shot(weapon, owner.DamagePercent);
         owner.Stats.AddShot(weapon);
         var path = Beam.Trace(Terrain, owner, weapon.BeamDepth);
 
@@ -361,7 +361,7 @@ public sealed class World
             Hurt(worm, weapon.HitDamage, weapon, shot, owner, path[^1] - owner.Center);
         }
 
-        HurtCrates(crate => path.Any(crate.Contains) ? weapon.HitDamage : 0);
+        HurtCrates(crate => path.Any(crate.Contains) ? weapon.HitDamage : 0, owner, shot.DamagePercent);
 
         EndRoundIfWon(owner);
     }
@@ -469,7 +469,7 @@ public sealed class World
             }
         }
 
-        HurtCrates(projectile.DamageTo);
+        HurtCrates(projectile.DamageTo, projectile.Owner, projectile.Shot.DamagePercent);
 
         EndRoundIfWon(projectile.Owner);
     }
@@ -485,7 +485,7 @@ public sealed class World
     }
 
     /// <summary>What is in a destroyed crate is lost.</summary>
-    private void HurtCrates(Func<Crate, int> damageTo)
+    private void HurtCrates(Func<Crate, int> damageTo, Worm attacker, int damagePercent)
     {
         foreach (var crate in BreakableCrates.ToList())
         {
@@ -495,6 +495,7 @@ public sealed class World
                 continue;
             }
 
+            damage = attacker.Strengthen(damage, damagePercent);
             crate.TakeDamage(damage);
             _events.Add(new GameEvent(GameEventKind.CrateHit, crate.Center, Amount: damage, CrateKind: crate.Kind));
             if (crate.IsDestroyed)
@@ -508,6 +509,12 @@ public sealed class World
     /// <param name="shot">The shot that did it, or null for the shovel.</param>
     private void Hurt(Worm worm, int damage, Weapon? weapon, Shot? shot, Worm attacker, Vector direction)
     {
+        // Not a fall, which has no weapon.
+        if (weapon != null)
+        {
+            damage = attacker.Strengthen(damage, shot?.DamagePercent ?? attacker.DamagePercent);
+        }
+
         if (worm != attacker)
         {
             attacker.Stats.AddDamage(shot?.Weapon ?? weapon!, Math.Min(damage, worm.Health));

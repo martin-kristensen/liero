@@ -91,14 +91,16 @@ internal static class BotSights
     {
         if (weapon.BeamDepth > 0)
         {
-            return Beam.Trace(terrain, worm.Center, angle, Math.Min(weapon.BeamDepth, MostDirt)).Any(target.Contains) ? weapon.HitDamage : 0;
+            return Beam.Trace(terrain, worm.Center, angle, Math.Min(weapon.BeamDepth, MostDirt)).Any(target.Contains)
+                ? weapon.HitDamage * worm.DamagePercent / 100
+                : 0;
         }
 
         var shot = new Projectile(
             id: 0,
             worm,
             weapon,
-            new Shot(weapon),
+            new Shot(weapon, worm.DamagePercent),
             worm.Center,
             Vector.FromAngle(angle, weapon.Speed),
             weapon.Fuse + weapon.FuseSpread / 2,
@@ -109,10 +111,10 @@ internal static class BotSights
             if (shot.Step(terrain, worms, [], Ignored))
             {
                 Ignored.Clear();
-                var hurtsItself = shot.DamageTo(worm);
-                var isDangerous = hurtsItself >= worm.Health || hurtsItself > shot.DamageTo(target) / 2
+                var hurtsItself = shot.DamageTo(worm) * worm.DamagePercent / 100;
+                var damage = shot.DamageTo(target) * worm.DamagePercent / 100;
+                var isDangerous = hurtsItself >= worm.Health || hurtsItself > damage / 2
                     || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
-                var damage = shot.DamageTo(target);
                 if (weapon.Cluster is { } cluster)
                 {
                     damage += shot.Position.DistanceTo(target.Center) < ClusterReach ? cluster.BlastDamage / 2 : 0;

@@ -52,11 +52,13 @@ public sealed class Worm(
     private const int RopeSpeedPerLevel = 1000;
 
     private readonly List<CarriedWeapon> _weapons = [.. startingWeapons.Select(weapon => new CarriedWeapon(weapon))];
-    private readonly int _weaponsToFinish = startingWeapons.Length;
+    private readonly List<Weapon> _finished = [];
     private readonly int[] _levels = [.. PowerUp.All.Select(_ => startingLevel)];
+    private readonly ImmutableArray<Weapon> _allStartingWeapons = startingWeapons;
     private ImmutableArray<Weapon> _startingWeapons = startingWeapons;
     private PlayerInput _previousInput;
     private int _weaponIndex;
+    private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
 
     /// <summary>The middle of the worm's feet.</summary>
@@ -83,6 +85,8 @@ public sealed class Worm(
 
     public Weapon? Weapon => HeldWeapon?.Weapon;
 
+    public bool Carries(Weapon weapon) => _weapons.Exists(carried => carried.Weapon == weapon);
+
     public int Health { get; private set; } = StartHealth + (startingLevel - 1) * HealthPerLevel;
 
     public int MaxHealth => StartHealth + Bonus(PowerUp.MoreHealth, HealthPerLevel);
@@ -90,6 +94,12 @@ public sealed class Worm(
     public bool IsAlive => Health > 0;
 
     public bool IsBurning => Burn != null;
+
+    /// <summary>
+    /// Whether the fire button does nothing until the player lets go of it. A new weapon in its hands must not go off
+    /// just because the button was held for the last one, since it may be dangerous up close.
+    /// </summary>
+    internal bool MustReleaseFire { get; private set; }
 
     /// <summary>The fire it is in, if any.</summary>
     internal Burn? Burn { get; set; }
@@ -107,10 +117,10 @@ public sealed class Worm(
     public int FlagsCaptured { get; internal set; }
 
     /// <summary>In a gun game, how many weapons this player has got a kill with.</summary>
-    public int WeaponsFinished => _weaponsToFinish - _startingWeapons.Length;
+    public int WeaponsFinished => _finished.Count;
 
     /// <summary>In a gun game, how many weapons this player needs a kill with to win.</summary>
-    public int WeaponsToFinish => _weaponsToFinish;
+    public int WeaponsToFinish => _allStartingWeapons.Length;
 
     public WormStats Stats { get; } = new();
 
@@ -140,8 +150,8 @@ public sealed class Worm(
     }
 
     /// <summary>
-    /// Takes a weapon away for the rest of a gun game. Returns false if it was already gone, such as when a mine kills
-    /// a worm long after it was thrown.
+    /// Takes a weapon away in a gun game. Returns false if it was already gone, such as when a mine kills a worm long
+    /// after it was thrown.
     /// </summary>
     internal bool Finish(Weapon weapon)
     {
@@ -150,6 +160,7 @@ public sealed class Worm(
             return false;
         }
 
+        _finished.Add(weapon);
         _startingWeapons = _startingWeapons.Remove(weapon);
         var index = _weapons.FindIndex(carried => carried.Weapon == weapon);
         _weapons.RemoveAt(index);
@@ -167,12 +178,31 @@ public sealed class Worm(
         return true;
     }
 
+    /// <summary>
+    /// Brings back the weapon it finished last in a gun game, in its old place. Returns null if it has not finished any.
+    /// The worm must be dead, since it gets its weapons when it comes back.
+    /// </summary>
+    internal Weapon? BringBackLastFinished()
+    {
+        if (_finished.Count == 0)
+        {
+            return null;
+        }
+
+        var weapon = _finished[^1];
+        _finished.RemoveAt(_finished.Count - 1);
+        _startingWeapons = _allStartingWeapons.RemoveAll(_finished.Contains);
+        _weapons.Add(new CarriedWeapon(weapon));
+        return weapon;
+    }
+
     /// <summary>Moves the worm one tick. Returns the weapon it fires, if any, or the shovel when it digs.</summary>
     internal Weapon? Step(PlayerInput input, Terrain terrain, List<GameEvent> events)
     {
         if (!IsAlive)
         {
             RespawnCountdown--;
+            _previousInput = input;
             return null;
         }
 
@@ -205,7 +235,11 @@ public sealed class Worm(
         Move(direction, jumpPressed, terrain, events);
 
         // Without a weapon, the fire button digs too.
-        var fires = input.HasFlag(PlayerInput.Fire);
+        MustReleaseFire = (MustReleaseFire || Weapon != _lastWeapon)
+            && input.HasFlag(PlayerInput.Fire)
+            && !pressed.HasFlag(PlayerInput.Fire);
+        _lastWeapon = Weapon;
+        var fires = input.HasFlag(PlayerInput.Fire) && !MustReleaseFire;
         var digs = input.HasFlag(PlayerInput.Dig) || (fires && HeldWeapon == null);
         var stabs = Dig(digs, terrain, events);
         var fired = TryFire(fires && !digs);
@@ -320,7 +354,11 @@ public sealed class Worm(
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
         checksum.Add(FlagsCaptured);
-        foreach (var weapon in _startingWeapons)
+        checksum.Add(MustReleaseFire ? 1 : 0);
+        checksum.Add(_lastWeapon == null ? -1 : Core.Weapon.All.IndexOf(_lastWeapon));
+
+        // The order they were finished in also decides what is left.
+        foreach (var weapon in _finished)
         {
             checksum.Add(Core.Weapon.All.IndexOf(weapon));
         }

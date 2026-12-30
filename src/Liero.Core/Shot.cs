@@ -10,4 +10,10 @@ internal sealed class Shot(Weapon weapon)
     public Weapon Weapon { get; } = weapon;
 
     public bool HasHit { get; set; }
+
+    /// <summary>Whether it has killed another worm.</summary>
+    public bool HasKilled { get; set; }
+
+    /// <summary>In a gun game, the weapon that came back because this shot killed the worm that fired it.</summary>
+    public Weapon? BroughtBack { get; set; }
 }

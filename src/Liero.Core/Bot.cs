@@ -60,8 +60,8 @@ public sealed class Bot
         _legs = new BotLegs(world.Terrain, _random);
     }
 
-    /// <summary>In a gun game, a kill counts even if the bot dies too, and dying costs nothing but time.</summary>
-    private bool IsReckless => _world.Mode == GameMode.GunGame;
+    /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
+    private int? HealthToKill(Worm enemy) => _world.Mode == GameMode.GunGame ? enemy.Health : null;
 
     /// <summary>In a gun game, a kill with the shovel only gives the other worm its health back.</summary>
     private bool CanWinWithShovel => _world.Mode != GameMode.GunGame;
@@ -72,6 +72,11 @@ public sealed class Bot
         var worm = _world.Worms[_player];
         _tick++;
         _previous = worm.IsAlive && _world.Winner == null ? Play(worm) : PlayerInput.None;
+        if (worm.MustReleaseFire)
+        {
+            _previous &= ~PlayerInput.Fire;
+        }
+
         return _previous;
     }
 
@@ -164,7 +169,7 @@ public sealed class Bot
 
         if (turn == 0 && worm.HeldWeapon is { } held)
         {
-            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon, IsReckless);
+            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon, HealthToKill(enemy));
             _values[held.Weapon] = ValueOf(held, _shot) * TasteFor(held.Weapon) / 100;
         }
 
@@ -172,7 +177,7 @@ public sealed class Bot
         {
             _weaponToTry = (_weaponToTry + 1) % worm.Weapons.Count;
             var other = worm.Weapons[_weaponToTry];
-            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon, IsReckless);
+            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon, HealthToKill(enemy));
             _values[other.Weapon] = ValueOf(other, shot) * TasteFor(other.Weapon) / 100;
         }
     }

@@ -134,6 +134,7 @@ public partial class Main : Node3D
         for (var player = 0; player < _panels.Count; player++)
         {
             _panels[player].Reset(_world.Worms[player]);
+            _wormViews[player].Reset();
         }
 
         ShowWorld();
@@ -172,6 +173,11 @@ public partial class Main : Node3D
             if (gameEvent.Kind == GameEventKind.WeaponFinished && player is { } killer)
             {
                 _wormViews[killer].ShowFinished(gameEvent.Weapon!);
+            }
+
+            if (gameEvent.Kind == GameEventKind.WeaponBroughtBack && player is { } unlucky)
+            {
+                _wormViews[unlucky].ShowBroughtBack(gameEvent.Weapon!);
             }
 
             if (player is { } runner)

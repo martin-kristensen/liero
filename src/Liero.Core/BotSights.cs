@@ -39,8 +39,11 @@ internal static class BotSights
     private static readonly List<GameEvent> Ignored = [];
 
     /// <param name="target">A worm where the bot thinks that the other worm will be.</param>
-    /// <param name="isReckless">Whether hurting the target is worth it even when it hurts or kills itself too.</param>
-    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon, bool isReckless = false)
+    /// <param name="healthToKill">
+    /// The health of the target when only the kill matters, or null. Then it is fine to get hurt, as long as the worm
+    /// survives or takes the target with it.
+    /// </param>
+    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon, int? healthToKill = null)
     {
         if (weapon.DirtRadius > 0)
         {
@@ -53,7 +56,7 @@ internal static class BotSights
         BotShot? best = null;
         foreach (var aim in AimsToTry(weapon, straight))
         {
-            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim, isReckless);
+            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim, healthToKill);
             if (value > (best?.Value ?? 0))
             {
                 best = new BotShot(facesRight, aim, value);
@@ -84,7 +87,7 @@ internal static class BotSights
         }
     }
 
-    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle, bool isReckless)
+    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle, int? healthToKill)
     {
         if (weapon.BeamDepth > 0)
         {
@@ -109,15 +112,17 @@ internal static class BotSights
                 var hurtsItself = shot.DamageTo(worm);
                 var isDangerous = hurtsItself >= worm.Health || hurtsItself > shot.DamageTo(target) / 2
                     || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
-                if (isDangerous && !isReckless)
+                var damage = shot.DamageTo(target);
+                if (weapon.Cluster is { } cluster)
                 {
-                    return 0;
+                    damage += shot.Position.DistanceTo(target.Center) < ClusterReach ? cluster.BlastDamage / 2 : 0;
+                    hurtsItself += shot.Position.DistanceTo(worm.Center) < ClusterReach ? cluster.BlastDamage : 0;
                 }
 
-                var damage = shot.DamageTo(target);
-                if (weapon.Cluster is { } cluster && shot.Position.DistanceTo(target.Center) < ClusterReach)
+                var isWorthIt = healthToKill is { } health && (hurtsItself < worm.Health || damage >= health);
+                if (isDangerous && !isWorthIt)
                 {
-                    damage += cluster.BlastDamage / 2;
+                    return 0;
                 }
 
                 // Even then, a way that is safe is better.

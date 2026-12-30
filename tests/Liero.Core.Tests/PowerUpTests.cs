@@ -68,6 +68,7 @@ public class PowerUpTests
         Assert.Equal(51, worm.HeldWeapon!.CooldownLeft);
 
         worm.PickUp(Weapon.HeavyMachineGun);
+        world.Step(PlayerInput.None);
         worm.Take(PowerUp.FasterReload);
         Run(world, PlayerInput.Fire, 10);
         world.Step(PlayerInput.Reload);

@@ -39,6 +39,9 @@ A kill gives one point, killing yourself costs one. Dead worms come back after t
 The first to 10 kills wins. Then you see what both players did, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.
 
+In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills the other player
+too.
+
 In capture the flag (CTF), each player has a flag on a platform, and starts and comes back there. Take the other flag and
 bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its owner sends it home
 by touching it, and otherwise it goes home after 30 seconds. The first to 3 rounds wins (also a setting).
@@ -69,6 +72,7 @@ The shovel also hurts worms right in front of you: 5 health for each stab, about
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms
 start with nothing, with the light machine gun or with all of them. Crates with weapons drop in open spots around
 the map. Touch one to take the weapon, and keep it until you die.
+When the weapon in your hands changes, let go of the fire button and press it again to fire the new one.
 
 The flamethrower only reaches a short way, but a worm it hits burns for four more seconds. The homing rocket turns
 towards the other worm until it hits something, and it does not see walls.

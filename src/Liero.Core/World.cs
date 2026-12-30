@@ -505,11 +505,14 @@ public sealed class World
             {
                 // Kills only decide a normal game, so there is nothing to lose in the others.
                 attacker.Kills = Mode == GameMode.Normal ? Math.Max(0, attacker.Kills - 1) : attacker.Kills;
+                PayForSuicide(worm, shot);
             }
             else
             {
                 attacker.Kills++;
                 attacker.Stats.AddKill();
+
+                RefundSuicide(attacker, shot);
 
                 // The weapon it was fired with, also when a small grenade from a cluster did it.
                 if (Mode == GameMode.GunGame && shot != null && attacker.Finish(shot.Weapon))
@@ -517,6 +520,32 @@ public sealed class World
                     _events.Add(new GameEvent(GameEventKind.WeaponFinished, attacker.Center, shot.Weapon, attacker));
                 }
             }
+        }
+    }
+
+    /// <summary>In a gun game, a worm that kills itself loses progress, unless the same shot kills another worm too.</summary>
+    private void PayForSuicide(Worm worm, Shot? shot)
+    {
+        if (Mode == GameMode.GunGame && shot is { HasKilled: false } && worm.BringBackLastFinished() is { } weapon)
+        {
+            shot.BroughtBack = weapon;
+            _events.Add(new GameEvent(GameEventKind.WeaponBroughtBack, worm.Center, weapon, worm));
+        }
+    }
+
+    /// <summary>The small grenades of a cluster can kill the worm that fired it first, and another one after that.</summary>
+    private static void RefundSuicide(Worm attacker, Shot? shot)
+    {
+        if (shot == null)
+        {
+            return;
+        }
+
+        shot.HasKilled = true;
+        if (shot.BroughtBack is { } weapon)
+        {
+            attacker.Finish(weapon);
+            shot.BroughtBack = null;
         }
     }
 

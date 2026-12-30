@@ -28,6 +28,7 @@ public partial class WormView : Node3D
     private MeshInstance3D _ammoBar = null!;
     private Label3D _text = null!;
     private Tween? _textFade;
+    private Weapon? _broughtBack;
     private CarriedWeapon? _shownWeapon;
     private Node3D _rope = null!;
     private Node3D _hook = null!;
@@ -72,6 +73,14 @@ public partial class WormView : Node3D
         if (cameBack)
         {
             _model.Reset();
+
+            // It may be finished again already, when the shot killed the other worm a moment later.
+            if (_broughtBack is { } weapon && worm.Carries(weapon))
+            {
+                ShowText($"{weapon.Name} is back!");
+            }
+
+            _broughtBack = null;
         }
 
         Position = WorldSpace.ToGodot(worm.Position);
@@ -134,6 +143,12 @@ public partial class WormView : Node3D
             ShowText(text);
         }
     }
+
+    /// <summary>In a gun game, when it killed itself. The worm is gone, so the text waits until it comes back.</summary>
+    public void ShowBroughtBack(Weapon weapon) => _broughtBack = weapon;
+
+    /// <summary>For a new round.</summary>
+    public void Reset() => _broughtBack = null;
 
     public void ShowHealing(int amount) => ShowText($"+{amount} health");
 

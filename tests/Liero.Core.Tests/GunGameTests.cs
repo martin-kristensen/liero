@@ -119,6 +119,147 @@ public class GunGameTests
         Assert.Contains(world.Crates, crate => crate.Kind == CrateKind.Health);
     }
 
+    [Fact]
+    public void The_next_weapon_only_fires_when_the_button_is_pressed_again()
+    {
+        var world = CreateWorld(Weapon.Uzi, Weapon.Zapper);
+        var worm = world.Worms[0];
+        PlaceEnemy(world, distance: 20);
+        world.Worms[1].TakeDamage(world.Worms[1].Health - 1);
+        for (var tick = 0; tick < 60 && worm.WeaponsFinished == 0; tick++)
+        {
+            world.Step(PlayerInput.Fire, PlayerInput.None);
+        }
+
+        Assert.Equal(Weapon.Zapper, worm.Weapon);
+        for (var tick = 0; tick < 120; tick++)
+        {
+            world.Step(PlayerInput.Fire, PlayerInput.None);
+            Assert.DoesNotContain(world.Events, e => e.Kind is GameEventKind.ShotFired or GameEventKind.TriedToFire);
+        }
+
+        world.Step(PlayerInput.None, PlayerInput.None);
+        world.Step(PlayerInput.Fire, PlayerInput.None);
+
+        Assert.Contains(world.Events, e => e.Kind == GameEventKind.ShotFired && e.Weapon == Weapon.Zapper);
+    }
+
+    [Fact]
+    public void Killing_itself_brings_back_the_weapon_it_finished_last()
+    {
+        var world = CreateWorld(Weapon.Magnum, Weapon.Uzi, Weapon.Bazooka);
+        KillWithHeldWeapon(world);
+        KillWithHeldWeapon(world);
+        var worm = world.Worms[0];
+        Assert.Equal(Weapon.Bazooka, worm.Weapon);
+
+        KillItself(world);
+
+        Assert.Contains(world.Events, e => e.Kind == GameEventKind.WeaponBroughtBack && e.Weapon == Weapon.Uzi && e.Worm == worm);
+        Assert.Equal(1, worm.WeaponsFinished);
+        RunUntilAlive(world);
+        Assert.Equal([Weapon.Uzi, Weapon.Bazooka], worm.Weapons.Select(carried => carried.Weapon));
+    }
+
+    [Fact]
+    public void Killing_itself_costs_nothing_without_finished_weapons()
+    {
+        var world = CreateWorld(Weapon.Bazooka, Weapon.Uzi);
+
+        KillItself(world);
+
+        Assert.DoesNotContain(world.Events, e => e.Kind == GameEventKind.WeaponBroughtBack);
+        Assert.Equal(0, world.Worms[0].WeaponsFinished);
+    }
+
+    [Fact]
+    public void Killing_both_with_the_same_shot_costs_nothing_and_counts()
+    {
+        var world = CreateWorld(Weapon.Magnum, Weapon.Bazooka, Weapon.Uzi);
+        KillWithHeldWeapon(world);
+        PlaceEnemy(world, distance: 8);
+        world.Worms[1].TakeDamage(world.Worms[1].Health - 1);
+
+        KillItself(world);
+
+        Assert.False(world.Worms[1].IsAlive);
+        Assert.Equal(2, world.Worms[0].WeaponsFinished);
+        RunUntilAlive(world);
+        Assert.Equal([Weapon.Uzi], world.Worms[0].Weapons.Select(carried => carried.Weapon));
+    }
+
+    [Fact]
+    public void A_cluster_that_kills_the_other_worm_a_moment_later_gives_back_what_it_cost()
+    {
+        var world = CreateWorld(Weapon.Magnum, Weapon.ClusterLauncher, Weapon.Uzi);
+        KillWithHeldWeapon(world);
+        var worm = world.Worms[0];
+        PlaceEnemy(world, distance: 30);
+
+        KillItself(world);
+        Assert.Equal(0, worm.WeaponsFinished);
+        for (var tick = 0; tick < 110 && world.Worms[1].IsAlive; tick++)
+        {
+            if (world.Worms[1].Health > 1)
+            {
+                world.Worms[1].TakeDamage(world.Worms[1].Health - 1);
+            }
+
+            world.Step(PlayerInput.None, PlayerInput.None);
+        }
+
+        Assert.False(world.Worms[1].IsAlive);
+        Assert.Equal(2, worm.WeaponsFinished);
+        RunUntilAlive(world);
+        Assert.False(worm.Carries(Weapon.Magnum));
+        Assert.True(worm.Carries(Weapon.Uzi));
+    }
+
+    [Fact]
+    public void Being_killed_by_the_other_worm_costs_nothing()
+    {
+        var world = CreateWorld(Weapon.Magnum, Weapon.Uzi);
+        KillWithHeldWeapon(world);
+        PlaceEnemy(world, distance: 20);
+        world.Worms[0].TakeDamage(world.Worms[0].Health - 1);
+
+        for (var tick = 0; tick < 60 && world.Worms[0].IsAlive; tick++)
+        {
+            world.Step(PlayerInput.None, PlayerInput.Fire | (world.Worms[1].FacesRight ? PlayerInput.Left : PlayerInput.None));
+        }
+
+        Assert.False(world.Worms[0].IsAlive);
+        Assert.Equal(1, world.Worms[0].WeaponsFinished);
+    }
+
+    /// <summary>Fires at the ground in front of its own feet, with only a little health left.</summary>
+    private static void KillItself(World world)
+    {
+        var worm = world.Worms[0];
+        while (worm.Aim > -800)
+        {
+            world.Step(PlayerInput.AimDown, PlayerInput.None);
+        }
+
+        worm.TakeDamage(worm.Health - 1);
+        for (var tick = 0; tick < 60 && worm.IsAlive; tick++)
+        {
+            world.Step(PlayerInput.Fire, PlayerInput.None);
+        }
+
+        Assert.False(worm.IsAlive);
+    }
+
+    private static void RunUntilAlive(World world)
+    {
+        for (var tick = 0; tick < 200 && !world.Worms[0].IsAlive; tick++)
+        {
+            world.Step(PlayerInput.None, PlayerInput.None);
+        }
+
+        Assert.True(world.Worms[0].IsAlive);
+    }
+
     private static void KillWithHeldWeapon(World world)
     {
         PlaceEnemy(world, distance: 20);
@@ -129,6 +270,7 @@ public class GunGameTests
         }
 
         Assert.False(world.Worms[1].IsAlive);
+        world.Step(PlayerInput.None, PlayerInput.None);
     }
 
     private static void PlaceEnemy(World world, int distance)

@@ -34,6 +34,13 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="shield"]
+bg_color = Color(0.3, 0.62, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [node name="PlayerPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(290, 0)
 mouse_filter = 2
@@ -84,6 +91,20 @@ theme_override_constants/outline_size = 5
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ShieldBar" type="ProgressBar" parent="Rows/HealthBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+offset_top = -6.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("shield")
+max_value = 1.0
+step = 0.001
+show_percentage = false
 
 [node name="WeaponRow" type="HBoxContainer" parent="Rows"]
 custom_minimum_size = Vector2(0, 42)

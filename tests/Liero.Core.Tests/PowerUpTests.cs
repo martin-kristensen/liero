@@ -20,7 +20,7 @@ public class PowerUpTests
     }
 
     [Fact]
-    public void Each_death_costs_one_level_of_everything()
+    public void Each_death_costs_all_power_ups()
     {
         var world = CreateWorld();
         var worm = world.Worms[0];
@@ -29,16 +29,9 @@ public class PowerUpTests
         worm.Take(PowerUp.HigherJumps);
 
         Die(world);
-        Assert.Equal(2, worm.LevelOf(PowerUp.MoreHealth));
-        Assert.Equal(125, worm.Health);
-        Assert.Equal(1, worm.LevelOf(PowerUp.HigherJumps));
 
-        Die(world);
-        Assert.Equal(1, worm.LevelOf(PowerUp.MoreHealth));
-        Assert.Equal(100, worm.Health);
-
-        Die(world);
         Assert.All(PowerUp.All, powerUp => Assert.Equal(1, worm.LevelOf(powerUp)));
+        Assert.Equal(Worm.StartHealth, worm.Health);
     }
 
     [Fact]

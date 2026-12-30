@@ -20,6 +20,7 @@ public partial class Effects : Node3D
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
     private static readonly Color SparkColor = new(1, 0.7f, 0.25f);
+    private static readonly Color ShieldColor = new(0.3f, 0.6f, 1);
     private static readonly Color ZapColor = new(0.4f, 0.9f, 1);
 
     private float _shake;
@@ -74,6 +75,14 @@ public partial class Effects : Node3D
             case GameEventKind.DirtAdded:
             case GameEventKind.Dug:
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
+                break;
+
+            case GameEventKind.ShieldHit:
+                AddDebris(gameEvent.Position, ShieldColor, 2 + gameEvent.Amount / 3);
+                break;
+
+            case GameEventKind.ShieldBroken:
+                AddDebris(gameEvent.Position, ShieldColor, 30);
                 break;
 
             case GameEventKind.LandedHard:

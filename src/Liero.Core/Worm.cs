@@ -47,8 +47,15 @@ public sealed class Worm(
 
     internal const int RespawnDelay = 120;
 
+    /// <summary>Ticks without being hurt before the shield starts to come back.</summary>
+    internal const int ShieldDelay = 4 * World.TicksPerSecond;
+
+    /// <summary>Ticks for each point the shield gets back.</summary>
+    private const int ShieldRefillTime = World.TicksPerSecond / 5;
+
     // What each level of a power-up adds.
     private const int HealthPerLevel = 25;
+    private const int ShieldPerLevel = 15;
     private const int DamagePercentPerLevel = 15;
     private const int CooldownPercentPerLevel = 15;
     private const int JumpSpeedPerLevel = 300;
@@ -66,6 +73,7 @@ public sealed class Worm(
     private int _fallSpeed;
     private int _landingSpeed;
     private int _damageLeftOver;
+    private int _ticksSinceHurt;
     private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
 
@@ -98,6 +106,14 @@ public sealed class Worm(
     public int Health { get; private set; } = StartHealth + (startingLevel - 1) * HealthPerLevel;
 
     public int MaxHealth => StartHealth + Bonus(PowerUp.MoreHealth, HealthPerLevel);
+
+    /// <summary>What is left of the shield. It takes damage before the health does.</summary>
+    public int Shield { get; private set; } = (startingLevel - 1) * ShieldPerLevel;
+
+    public int MaxShield => Bonus(PowerUp.Shield, ShieldPerLevel);
+
+    /// <summary>How much damage it takes to kill the worm now.</summary>
+    internal int Toughness => Health + Shield;
 
     public bool IsAlive => Health > 0;
 
@@ -237,6 +253,7 @@ public sealed class Worm(
             return null;
         }
 
+        RefillShield(events);
         var direction = (input.HasFlag(PlayerInput.Right) ? 1 : 0) - (input.HasFlag(PlayerInput.Left) ? 1 : 0);
         var upOrDown = (input.HasFlag(PlayerInput.AimUp) ? 1 : 0) - (input.HasFlag(PlayerInput.AimDown) ? 1 : 0);
         var pressed = input & ~_previousInput;
@@ -312,14 +329,38 @@ public sealed class Worm(
         return total / 100;
     }
 
-    internal void TakeDamage(int damage)
+    /// <summary>Returns how much of the damage the shield took.</summary>
+    internal int TakeDamage(int damage)
     {
-        Health = Math.Max(0, Health - damage);
+        var shielded = Math.Min(damage, Shield);
+        Shield -= shielded;
+        _ticksSinceHurt = 0;
+        Health = Math.Max(0, Health - (damage - shielded));
         if (!IsAlive)
         {
             RespawnCountdown = RespawnDelay;
             Rope = null;
             Burn = null;
+        }
+
+        return shielded;
+    }
+
+    private void RefillShield(List<GameEvent> events)
+    {
+        if (Shield == MaxShield || ++_ticksSinceHurt < ShieldDelay)
+        {
+            return;
+        }
+
+        if (_ticksSinceHurt == ShieldDelay)
+        {
+            events.Add(new GameEvent(GameEventKind.ShieldRefilling, Center, Worm: this));
+        }
+
+        if ((_ticksSinceHurt - ShieldDelay) % ShieldRefillTime == ShieldRefillTime - 1)
+        {
+            Shield++;
         }
     }
 
@@ -344,6 +385,10 @@ public sealed class Worm(
         if (powerUp == PowerUp.MoreHealth)
         {
             Health = MaxHealth;
+        }
+        else if (powerUp == PowerUp.Shield)
+        {
+            Shield = MaxShield;
         }
     }
 
@@ -380,13 +425,10 @@ public sealed class Worm(
         FireCooldown = 0;
         DigCooldown = 0;
 
-        // Each death costs one level of every power-up.
-        for (var i = 0; i < _levels.Length; i++)
-        {
-            _levels[i] = Math.Max(1, _levels[i] - 1);
-        }
-
+        // Each death costs all power-ups.
+        Array.Fill(_levels, 1);
         Health = MaxHealth;
+        Shield = MaxShield;
 
         _weapons.Clear();
         _weapons.AddRange(_startingWeapons.Select(weapon => new CarriedWeapon(weapon)));
@@ -413,6 +455,8 @@ public sealed class Worm(
         }
 
         checksum.Add(Health);
+        checksum.Add(Shield);
+        checksum.Add(_ticksSinceHurt);
         foreach (var level in _levels)
         {
             checksum.Add(level);

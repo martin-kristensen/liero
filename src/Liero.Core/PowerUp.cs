@@ -3,8 +3,8 @@ using System.Collections.Immutable;
 namespace Liero.Core;
 
 /// <summary>
-/// Something from a crate that makes a worm better. Each one lifts the worm one level, and each death takes one level
-/// away again. What a level gives is in <see cref="Worm"/>.
+/// Something from a crate that makes a worm better. Each one lifts the worm one level, and it loses them all
+/// when it dies. What a level gives is in <see cref="Worm"/>.
 /// </summary>
 public sealed record PowerUp(string Name)
 {
@@ -23,9 +23,12 @@ public sealed record PowerUp(string Name)
 
     public static readonly PowerUp LongerRope = new("Longer rope");
 
+    /// <summary>Takes damage before the worm's health does, and comes back when the worm is left alone.</summary>
+    public static readonly PowerUp Shield = new("Shield");
+
     /// <summary>For everything the worm fires and its shovel, also when it hurts itself.</summary>
     public static readonly PowerUp MoreDamage = new("More damage");
 
     public static readonly ImmutableArray<PowerUp> All =
-        [MoreHealth, MoreDamage, FasterReload, HigherJumps, FasterRunning, LongerRope];
+        [MoreHealth, Shield, MoreDamage, FasterReload, HigherJumps, FasterRunning, LongerRope];
 }

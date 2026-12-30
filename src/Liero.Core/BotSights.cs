@@ -113,7 +113,7 @@ internal static class BotSights
                 Ignored.Clear();
                 var hurtsItself = shot.DamageTo(worm) * worm.DamagePercent / 100;
                 var damage = shot.DamageTo(target) * worm.DamagePercent / 100;
-                var isDangerous = hurtsItself >= worm.Health || hurtsItself > damage / 2
+                var isDangerous = hurtsItself >= worm.Toughness || hurtsItself > damage / 2
                     || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
                 if (weapon.Cluster is { } cluster)
                 {
@@ -121,7 +121,7 @@ internal static class BotSights
                     hurtsItself += shot.Position.DistanceTo(worm.Center) < ClusterReach ? cluster.BlastDamage : 0;
                 }
 
-                var isWorthIt = healthToKill is { } health && (hurtsItself < worm.Health || damage >= health);
+                var isWorthIt = healthToKill is { } health && (hurtsItself < worm.Toughness || damage >= health);
                 if (isDangerous && !isWorthIt)
                 {
                     return 0;

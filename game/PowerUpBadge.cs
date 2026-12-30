@@ -9,8 +9,8 @@ public partial class PowerUpBadge : Control
     private const float IconSize = 22;
     private const float FlashSeconds = 1.5f;
 
-    private static readonly Vector2 MarkSize = new(9, 4);
-    private const float MarkSpacing = 12;
+    private static readonly Vector2 MarkSize = new(8, 4);
+    private const float MarkSpacing = 10;
 
     private static readonly Color StartColor = new(1, 1, 1, 0.5f);
     private static readonly Color BetterColor = new(1f, 0.88f, 0.3f);
@@ -26,7 +26,7 @@ public partial class PowerUpBadge : Control
     {
         Name = powerUp.Name.Replace(" ", "");
         _icon = GD.Load<Texture2D>($"res://power_ups/{powerUp.Name.ToLowerInvariant().Replace(' ', '_')}.svg");
-        CustomMinimumSize = new Vector2(38, 34);
+        CustomMinimumSize = new Vector2(34, 34);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         MouseFilter = MouseFilterEnum.Ignore;
     }

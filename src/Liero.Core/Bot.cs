@@ -63,7 +63,7 @@ public sealed class Bot
     }
 
     /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
-    private int? HealthToKill(Worm enemy) => _world.Mode == GameMode.GunGame ? enemy.Health : null;
+    private int? HealthToKill(Worm enemy) => _world.Mode == GameMode.GunGame ? enemy.Toughness : null;
 
     /// <summary>In a gun game, a kill with the shovel only gives the other worm its health back.</summary>
     private bool CanWinWithShovel => _world.Mode != GameMode.GunGame;

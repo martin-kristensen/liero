@@ -5,12 +5,13 @@ namespace Liero.Core.Tests;
 public class StartingChoicesTests
 {
     [Fact]
-    public void Worms_can_start_with_all_power_ups_and_still_lose_a_level_for_each_death()
+    public void Worms_can_start_with_all_power_ups_until_they_die()
     {
         var world = CreateWorld(startWithAllPowerUps: true);
         var worm = world.Worms[0];
         Assert.All(PowerUp.All, powerUp => Assert.Equal(PowerUp.MaxLevel, worm.LevelOf(powerUp)));
         Assert.Equal(150, worm.Health);
+        Assert.Equal(30, worm.Shield);
 
         worm.TakeDamage(1000);
         while (!worm.IsAlive)
@@ -18,8 +19,8 @@ public class StartingChoicesTests
             world.Step(PlayerInput.None, PlayerInput.None);
         }
 
-        Assert.All(PowerUp.All, powerUp => Assert.Equal(PowerUp.MaxLevel - 1, worm.LevelOf(powerUp)));
-        Assert.Equal(125, worm.Health);
+        Assert.All(PowerUp.All, powerUp => Assert.Equal(1, worm.LevelOf(powerUp)));
+        Assert.Equal(Worm.StartHealth, worm.Health);
     }
 
     [Theory]

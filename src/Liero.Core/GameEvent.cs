@@ -27,6 +27,15 @@ public enum GameEventKind
     CrateDestroyed,
     WormHurt,
 
+    /// <summary>A shield took damage, and there is some of it left.</summary>
+    ShieldHit,
+
+    /// <summary>A shield took damage, and now it is gone.</summary>
+    ShieldBroken,
+
+    /// <summary>A shield starts to come back.</summary>
+    ShieldRefilling,
+
     /// <summary>A worm hit the ground so hard that it hurt.</summary>
     LandedHard,
 
@@ -62,7 +71,7 @@ public enum GameEventKind
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces, pickups and finished weapons.</param>
 /// <param name="Worm">The worm it happened to, for jumps, wounds, pickups, deaths, finished weapons and flags.</param>
-/// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, its new level
+/// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, health lost or won back by a worm, damage taken by a shield, its new level
 /// of a power-up, or health lost by a crate.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>
 /// <param name="HitDirection">Which way the hit went, for wounds and deaths. Its length means nothing.</param>

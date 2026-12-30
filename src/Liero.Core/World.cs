@@ -517,7 +517,7 @@ public sealed class World
 
         if (worm != attacker)
         {
-            attacker.Stats.AddDamage(shot?.Weapon ?? weapon!, Math.Min(damage, worm.Health));
+            attacker.Stats.AddDamage(shot?.Weapon ?? weapon!, Math.Min(damage, worm.Toughness));
             if (shot is { HasHit: false })
             {
                 shot.HasHit = true;
@@ -525,8 +525,19 @@ public sealed class World
             }
         }
 
-        worm.TakeDamage(damage);
-        _events.Add(new GameEvent(GameEventKind.WormHurt, worm.Center, weapon, worm, damage, HitDirection: direction));
+        var shielded = worm.TakeDamage(damage);
+        if (shielded > 0)
+        {
+            var kind = worm.Shield > 0 ? GameEventKind.ShieldHit : GameEventKind.ShieldBroken;
+            _events.Add(new GameEvent(kind, worm.Center, weapon, worm, shielded, HitDirection: direction));
+        }
+
+        if (damage > shielded)
+        {
+            _events.Add(new GameEvent(
+                GameEventKind.WormHurt, worm.Center, weapon, worm, damage - shielded, HitDirection: direction));
+        }
+
         if (!worm.IsAlive)
         {
             _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm, HitDirection: direction));

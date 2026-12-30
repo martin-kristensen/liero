@@ -21,6 +21,7 @@ public partial class PlayerPanel : PanelContainer
     private Label _kills = null!;
     private ProgressBar _healthBar = null!;
     private Label _health = null!;
+    private ProgressBar _shieldBar = null!;
     private TextureRect _weaponPicture = null!;
     private Label _weapon = null!;
     private ProgressBar _ammoBar = null!;
@@ -32,6 +33,7 @@ public partial class PlayerPanel : PanelContainer
         _kills = GetNode<Label>("%Kills");
         _healthBar = GetNode<ProgressBar>("%HealthBar");
         _health = GetNode<Label>("%Health");
+        _shieldBar = GetNode<ProgressBar>("%ShieldBar");
         _weaponPicture = GetNode<TextureRect>("%WeaponPicture");
         _weapon = GetNode<Label>("%Weapon");
         _ammoBar = GetNode<ProgressBar>("%AmmoBar");
@@ -74,6 +76,8 @@ public partial class PlayerPanel : PanelContainer
     {
         _healthBar.Value = (double)worm.Health / worm.MaxHealth;
         _health.Text = $"{worm.Health} / {worm.MaxHealth}";
+        _shieldBar.Visible = worm.MaxShield > 0;
+        _shieldBar.Value = worm.MaxShield > 0 ? (double)worm.Shield / worm.MaxShield : 0;
         ShowWeapon(worm.HeldWeapon, weaponPictures);
 
         foreach (var (powerUp, badge) in _badges)

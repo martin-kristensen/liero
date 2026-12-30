@@ -61,7 +61,7 @@ public static class GameSettings
     /// <summary>What both players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
-    /// <summary>Everyone starts at the highest level of each power-up. Deaths still cost levels.</summary>
+    /// <summary>Everyone starts at the highest level of each power-up. They lose them when they die, like all others.</summary>
     public static bool StartWithAllPowerUps { get; set; }
 
     /// <summary>There are none when everyone starts with all weapons, since then there is nothing left to find.</summary>

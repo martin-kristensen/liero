@@ -57,6 +57,9 @@
 [ext_resource type="AudioStream" path="res://sounds/spikes_throw.wav" id="spikes_throw"]
 [ext_resource type="AudioStream" path="res://sounds/spike_land.wav" id="spike_land"]
 [ext_resource type="AudioStream" path="res://sounds/land_hard.wav" id="land_hard"]
+[ext_resource type="AudioStream" path="res://sounds/shield_hit.wav" id="shield_hit"]
+[ext_resource type="AudioStream" path="res://sounds/shield_break.wav" id="shield_break"]
+[ext_resource type="AudioStream" path="res://sounds/shield_charge.wav" id="shield_charge"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_1.wav" id="ricochet_1"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_2.wav" id="ricochet_2"]
 [ext_resource type="AudioStream" path="res://sounds/ricochet_3.wav" id="ricochet_3"]
@@ -299,6 +302,21 @@ max_polyphony = 2
 [node name="SpikesThrow" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("spikes_throw")
 volume_db = -13.0
+max_polyphony = 2
+
+[node name="ShieldHit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shield_hit")
+volume_db = -16.0
+max_polyphony = 2
+
+[node name="ShieldBreak" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shield_break")
+volume_db = -10.0
+max_polyphony = 2
+
+[node name="ShieldCharge" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shield_charge")
+volume_db = -18.0
 max_polyphony = 2
 
 [node name="LandHard" type="AudioStreamPlayer" parent="."]

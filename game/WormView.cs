@@ -33,6 +33,7 @@ public partial class WormView : Node3D
     private Node3D _rope = null!;
     private Node3D _hook = null!;
     private CpuParticles3D _fire = null!;
+    private ShieldView _shield = null!;
     private Rope? _shownRope;
     private bool _facesRight = true;
     private bool _hasBeenShown;
@@ -49,6 +50,7 @@ public partial class WormView : Node3D
         _rope = GetNode<Node3D>("Rope");
         _hook = GetNode<Node3D>("Hook");
         _fire = GetNode<CpuParticles3D>("Fire");
+        _shield = GetNode<ShieldView>("Shield");
     }
 
     /// <summary>Must be called before the worm is shown.</summary>
@@ -86,6 +88,7 @@ public partial class WormView : Node3D
         Position = WorldSpace.ToGodot(worm.Position);
         _model.ShowWorm(worm);
         _guns.ShowWorm(worm);
+        _shield.ShowShield(worm);
 
         var degrees = worm.Aim / 10f;
         _aimPivot.RotationDegrees = new Vector3(0, 0, worm.FacesRight ? degrees : 180 - degrees);

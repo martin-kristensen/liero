@@ -384,3 +384,20 @@ save("land_hard", mix(
     (1.0, fade(sweep(0.2, 150, 45), 5)),
     (0.6, fade(noise(0.07, 1800, 300), 7)),
     (0.4, later(0.03, gravel(pebbles=6, seconds=0.12, low=400, high=1800)))))
+
+# A shield that takes a hit: a short glassy ping. When it breaks, it slides down and shatters.
+save("shield_hit", mix(
+    (0.6, fade(sweep(0.16, 1500, 1100), 6)),
+    (0.4, fade(sweep(0.12, 2270, 1700), 8)),
+    (0.3, fade(thin(noise(0.03, 7000, 3000), 1500), 6))))
+save("shield_break", mix(
+    (0.8, fade(sweep(0.4, 1400, 160), 4)),
+    (0.5, fade(sweep(0.35, 2100, 260), 5)),
+    (0.5, fade(thin(noise(0.35, 8000, 1500), 1200), 6))))
+
+# A soft hum that rises when the shield starts to come back.
+hum = sweep(0.7, 220, 660)
+save("shield_charge", [
+    (0.7 * low + 0.3 * high) * math.sin(math.pi * i / len(hum))
+    for i, (low, high) in enumerate(zip(hum, sweep(0.7, 440, 1320), strict=True))
+])

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://WormView.cs" id="1"]
 [ext_resource type="PackedScene" path="res://guns.tscn" id="guns"]
+[ext_resource type="Script" path="res://ShieldView.cs" id="shield"]
+[ext_resource type="Shader" path="res://shield.gdshader" id="shield_shader"]
 
 [sub_resource type="StandardMaterial3D" id="gun_material"]
 albedo_color = Color(0.2, 0.2, 0.24, 1)
@@ -68,6 +70,13 @@ rings = 4
 offsets = PackedFloat32Array(0, 0.4, 1)
 colors = PackedColorArray(1, 0.8, 0.25, 0.75, 1, 0.35, 0.05, 0.6, 0.5, 0.08, 0.02, 0)
 
+[sub_resource type="ShaderMaterial" id="shield_material"]
+resource_local_to_scene = true
+shader = ExtResource("shield_shader")
+
+[sub_resource type="QuadMesh" id="shield_mesh"]
+size = Vector2(1.7, 1.7)
+
 [node name="Worm" type="Node3D"]
 script = ExtResource("1")
 
@@ -106,6 +115,14 @@ no_depth_test = true
 pixel_size = 0.01
 font_size = 64
 outline_size = 20
+
+[node name="Shield" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.1)
+material_override = SubResource("shield_material")
+cast_shadow = 0
+mesh = SubResource("shield_mesh")
+script = ExtResource("shield")
 
 [node name="Rope" type="MeshInstance3D" parent="."]
 visible = false

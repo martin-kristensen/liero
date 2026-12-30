@@ -100,18 +100,22 @@ health, and purple for power-ups.
 A white crate with a red cross gives back health: 50 of 100, unless you change it in the menu. Worms with full health
 leave it alone.
 
-A purple crate with a yellow arrow has a power-up. It lifts you one level in one of six things, never one you already
-have at the highest level. Everyone starts at level 1, and level 3 is the highest. Each death costs one level of all of
-them.
+A purple crate with a yellow arrow has a power-up. It lifts you one level in one of seven things, never one you already
+have at the highest level. Everyone starts at level 1, and level 3 is the highest. You lose them all when
+you die.
 
 | Power-up | Level 1 | Level 2 | Level 3 |
 | --- | --- | --- | --- |
 | More health (also heals you completely) | 100 | 125 | 150 |
+| Shield, in health points | None | 15 | 30 |
 | More damage, also to yourself | Normal | 15 % more | 30 % more |
 | Faster reload | Normal | 15 % shorter | 30 % shorter |
 | Higher jumps, in cells | 22 | 29 | 38 |
 | Faster running | Normal | 25 % faster | 50 % faster |
 | Longer rope, in cells | 180 | 240 | 300 |
+
+A shield is a blue glow around the worm. It takes all damage before your health does. When you have not been hurt for
+four seconds it fills up again, five points per second.
 
 The light machine gun has 30 shots, enough for four seconds, and then cools down for one.
 The heavy machine gun sprays for three seconds and then cools down for three. The bazooka fires one rocket
@@ -135,7 +139,7 @@ Each player can have three mines on the map; placing a fourth sets off the oldes
 the shots left (yellow), or how far it has cooled down (grey).
 
 Each player has a panel in a top corner with kills, health, weapon and power-ups. The marks under a power-up show its
-level: it lights up purple when you gain one and red when a death costs you one. The mini-map between
+level: it lights up purple when you gain one and red when a death costs you them. A thin blue bar above your health shows the shield. The mini-map between
 them shows the whole map, with the worms, the crates and a frame around the part on the screen. You can see the game
 through it. The panels and the mini-map fade when a worm is behind them. The pause menu has a page with all the
 controls.

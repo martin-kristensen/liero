@@ -445,3 +445,8 @@ save("shot_gauss", mix(
     (1.3, crunch(fade(sweep(0.4, 150, 30), 4), 2)),
     (0.6, fade(thin(noise(0.1, 9000, 2500), 700), 7)),
     (0.45, fade(soften(coils, 1800), 4))))
+
+# The grasshopper: a springy "boing" that slides up while it wobbles.
+wobble = sweep(0.4, 28, 16)
+spring = [a * (0.55 + 0.45 * b) for a, b in zip(sweep(0.4, 190, 520), wobble, strict=True)]
+save("boing", mix((1.0, fade(spring, 4)), (0.35, fade(sweep(0.4, 380, 1040), 6))))

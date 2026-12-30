@@ -22,6 +22,9 @@ public sealed class ProjectileView
     private const float SmallestFlame = 0.75f;
     private const float LargestFlame = 1.9f;
 
+    /// <summary>The speed up or down that stretches the legs of a grasshopper all the way.</summary>
+    private const float FullStretchSpeed = 1500;
+
     /// <summary>Lifts the balls, so they lie on the ground and not halfway in it.</summary>
     private static readonly Vector3 SpikeBallHeight = new(0, 0.1f, 0);
 
@@ -35,6 +38,7 @@ public sealed class ProjectileView
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
+    private readonly PackedScene _grasshopper = GD.Load<PackedScene>("res://grasshopper.tscn");
     private readonly PackedScene _slug = GD.Load<PackedScene>("res://slug.tscn");
     private readonly PackedScene _explosives = GD.Load<PackedScene>("res://explosives.tscn");
     private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
@@ -55,6 +59,7 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.Grenade ? _grenade
         : projectile.Weapon == Weapon.Explosives ? _explosives
         : projectile.Weapon == Weapon.GaussGun ? _slug
+        : projectile.Weapon == Weapon.Grasshopper ? _grasshopper
         : projectile.Weapon == Weapon.Mine ? _mine
         : projectile.Weapon == Weapon.FloatingMine ? _floatingMine
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell
@@ -92,6 +97,15 @@ public sealed class ProjectileView
                 node.Position += new Vector3(0, bob * BobHeight, 0);
             }
 
+            return;
+        }
+
+        if (projectile.Weapon.Hops > 0)
+        {
+            // It looks the way it hops. The legs are stretched on the way up and down, and pulled in at the top.
+            node.Rotation = new Vector3(0, projectile.Velocity.X >= 0 ? 0 : Mathf.Pi, 0);
+            var stretch = Mathf.Min(1, Mathf.Abs(projectile.Velocity.Y) / FullStretchSpeed);
+            node.GetNode<Node3D>("Legs").Scale = new Vector3(1, Mathf.Lerp(0.5f, 1.3f, stretch), 1);
             return;
         }
 

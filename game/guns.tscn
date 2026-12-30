@@ -962,6 +962,67 @@ size = Vector3(0.09, 0.18, 0.09)
 material = SubResource("copper_material")
 size = Vector3(0.22, 0.05, 0.08)
 
+[sub_resource type="StandardMaterial3D" id="hopper_material"]
+albedo_color = Color(0.45, 0.8, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="hopperlegs_material"]
+albedo_color = Color(0.27, 0.55, 0.12, 1)
+
+[sub_resource type="SphereMesh" id="body_grasshopper"]
+material = SubResource("hopper_material")
+radius = 0.15
+height = 0.3
+
+[sub_resource type="BoxMesh" id="belly_grasshopper"]
+material = SubResource("brass_material")
+size = Vector3(0.07, 0.31, 0.31)
+
+[sub_resource type="SphereMesh" id="eye_grasshopper"]
+material = SubResource("white_material")
+radius = 0.045
+height = 0.09
+
+[sub_resource type="SphereMesh" id="backeye_grasshopper"]
+material = SubResource("white_material")
+radius = 0.045
+height = 0.09
+
+[sub_resource type="BoxMesh" id="fuse_grasshopper"]
+material = SubResource("red_material")
+size = Vector3(0.06, 0.07, 0.06)
+
+[sub_resource type="BoxMesh" id="thigh_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.288, 0.075, 0.075)
+
+[sub_resource type="BoxMesh" id="shin_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.385, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="foot_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.13, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="front_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.193, 0.045, 0.045)
+
+[sub_resource type="BoxMesh" id="backthigh_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.288, 0.075, 0.075)
+
+[sub_resource type="BoxMesh" id="backshin_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.385, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="backfoot_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.13, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="backfront_grasshopper"]
+material = SubResource("hopperlegs_material")
+size = Vector3(0.193, 0.045, 0.045)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -2032,3 +2093,67 @@ mesh = SubResource("grip_gaussgun")
 [node name="Rail" type="MeshInstance3D" parent="GaussGun"]
 position = Vector3(0.12, 0.175, 0)
 mesh = SubResource("rail_gaussgun")
+
+[node name="Grasshopper" type="Node3D" parent="."]
+position = Vector3(0.42, -0.2, 0)
+visible = false
+
+[node name="Body" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("body_grasshopper")
+
+[node name="Belly" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("belly_grasshopper")
+
+[node name="Eye" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0.1, 0.31, 0.09)
+mesh = SubResource("eye_grasshopper")
+
+[node name="BackEye" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0.1, 0.31, -0.09)
+mesh = SubResource("backeye_grasshopper")
+
+[node name="Fuse" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0, 0.41, 0)
+mesh = SubResource("fuse_grasshopper")
+
+[node name="Thigh" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.14, 0.3, 0.15)
+rotation_degrees = Vector3(0, 0, 146.3)
+mesh = SubResource("thigh_grasshopper")
+
+[node name="Shin" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.23, 0.19, 0.15)
+rotation_degrees = Vector3(0, 0, -81)
+mesh = SubResource("shin_grasshopper")
+
+[node name="Foot" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.145, 0.01, 0.15)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("foot_grasshopper")
+
+[node name="Front" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0.115, 0.09, 0.15)
+rotation_degrees = Vector3(0, 0, -68.7)
+mesh = SubResource("front_grasshopper")
+
+[node name="BackThigh" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.14, 0.3, -0.15)
+rotation_degrees = Vector3(0, 0, 146.3)
+mesh = SubResource("backthigh_grasshopper")
+
+[node name="BackShin" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.23, 0.19, -0.15)
+rotation_degrees = Vector3(0, 0, -81)
+mesh = SubResource("backshin_grasshopper")
+
+[node name="BackFoot" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(-0.145, 0.01, -0.15)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("backfoot_grasshopper")
+
+[node name="BackFront" type="MeshInstance3D" parent="Grasshopper"]
+position = Vector3(0.115, 0.09, -0.15)
+rotation_degrees = Vector3(0, 0, -68.7)
+mesh = SubResource("backfront_grasshopper")

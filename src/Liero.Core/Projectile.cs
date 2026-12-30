@@ -6,6 +6,13 @@ public sealed class Projectile
     /// <summary>Slower bounces make no sound, so a grenade that has come to rest is quiet.</summary>
     private const int MinSpeedToHearBounce = 500;
 
+    /// <summary>A hop goes about two worm heights up, and a little further ahead.</summary>
+    private const int HopSpeed = 650;
+    private const int HopLift = 1650;
+
+    /// <summary>Ground this high above the place it hits is a wall, and turns a hop around. Less is only a step.</summary>
+    private const int WallHeight = 5 * Units.PerCell;
+
     /// <summary>For small angles, the sideways part divided by the forward part is the angle in radians.</summary>
     private const int TenthsPerRadian = 573;
 
@@ -14,6 +21,9 @@ public sealed class Projectile
     private readonly HashSet<object> _passed = [];
     private Worm? _hitWorm;
     private Crate? _hitCrate;
+    private Worm? _hoppedOff;
+    private bool _hasHitWall;
+    private bool _hasHitCeiling;
     private int _age;
     private int _ticksStuck;
     private bool _isStuck;
@@ -89,6 +99,19 @@ public sealed class Projectile
 
     /// <summary>Makes it explode on its next step.</summary>
     internal void SetOff() => _isSetOff = true;
+
+    /// <summary>Whether it goes on after this explosion.</summary>
+    internal bool CanHopOn => _bounces + 1 < Weapon.Hops;
+
+    /// <summary>Leaves the place where it has just exploded.</summary>
+    internal void HopOn()
+    {
+        _bounces++;
+        _hoppedOff = _hitWorm;
+        Position = LastOpenPosition;
+        var goesRight = Velocity.X >= 0 != _hasHitWall;
+        Velocity = new Vector(goesRight ? HopSpeed : -HopSpeed, _hasHitCeiling ? 0 : -HopLift);
+    }
 
     /// <summary>Moves or waits for one tick. Returns true if it must explode.</summary>
     /// <param name="crates">The crates that can be hit.</param>
@@ -193,6 +216,8 @@ public sealed class Projectile
             }
 
             var previous = Position;
+            _hasHitWall = hitsGround && IsWall(terrain, previous, next);
+            _hasHitCeiling = hitsGround && Velocity.Y < 0 && IsGround(terrain, previous with { Y = next.Y });
             Position = next;
             LastOpenPosition = hitsGround ? LastOpenPosition : next;
             _hasLeftOwner |= !Owner.Contains(next);
@@ -283,6 +308,7 @@ public sealed class Projectile
         checksum.Add(_hasLeftOwner ? 1 : 0);
         checksum.Add(_heading);
         checksum.Add(_passed.Count);
+        checksum.Add(_hoppedOff != null ? 1 : 0);
     }
 
     private int BlastDamageAt(Vector place) => ShareAt(Weapon.BlastDamage, place);
@@ -320,6 +346,12 @@ public sealed class Projectile
             Velocity.Y * (hitsFloorOrCeiling ? -Weapon.Bounce : alongGround) / 100);
     }
 
+    private static bool IsWall(Terrain terrain, Vector previous, Vector next)
+    {
+        var side = previous with { X = next.X };
+        return IsGround(terrain, side) && IsGround(terrain, side with { Y = side.Y - WallHeight });
+    }
+
     /// <summary>Whether there is ground in any of the cells around it. If not, a mine falls.</summary>
     private bool TouchesGround(Terrain terrain)
     {
@@ -342,9 +374,15 @@ public sealed class Projectile
 
     private Worm? FindHitWorm(IReadOnlyList<Worm> worms)
     {
+        // It starts its hop inside the worm it has just hit.
+        if (_hoppedOff?.Contains(Position) == false)
+        {
+            _hoppedOff = null;
+        }
+
         foreach (var worm in worms)
         {
-            if ((worm != Owner || CanHitOwner) && worm.IsAlive && worm.Contains(Position))
+            if ((worm != Owner || CanHitOwner) && worm != _hoppedOff && worm.IsAlive && worm.Contains(Position))
             {
                 return worm;
             }

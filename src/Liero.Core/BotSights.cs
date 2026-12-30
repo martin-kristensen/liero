@@ -24,6 +24,9 @@ internal static class BotSights
 
     private const int MaxFlight = 150;
 
+    /// <summary>Long enough for all the hops of a grasshopper.</summary>
+    private const int MaxHopFlight = 400;
+
     /// <summary>A shot that takes this long to arrive only hits half the time.</summary>
     private const int LongFlight = 90;
 
@@ -119,7 +122,9 @@ internal static class BotSights
             angle);
         Worm[] worms = [worm, target];
         var dirt = 0;
-        for (var tick = 1; tick <= MaxFlight; tick++)
+        var (totalDamage, totalToItself) = (0, 0);
+        var maxFlight = weapon.Hops > 0 ? MaxHopFlight : MaxFlight;
+        for (var tick = 1; tick <= maxFlight; tick++)
         {
             var hasHitGround = shot.Step(terrain, worms, [], Ignored);
             if (weapon.Pierces)
@@ -135,6 +140,23 @@ internal static class BotSights
                     return target.GuessDamageToTake(weapon.HitDamage * worm.DamagePercent / 100)
                         * LongFlight / (LongFlight + tick);
                 }
+            }
+
+            if (hasHitGround && weapon.Hops > 0)
+            {
+                // The later ones count less, since the target has time to move.
+                totalDamage += shot.DamageTo(target) * LongFlight / (LongFlight + tick);
+                totalToItself += shot.DamageTo(worm);
+                if (shot.CanHopOn)
+                {
+                    shot.HopOn();
+                    continue;
+                }
+
+                Ignored.Clear();
+                var toItself = worm.GuessDamageToTake(totalToItself * worm.DamagePercent / 100);
+                var toTarget = target.GuessDamageToTake(totalDamage * worm.DamagePercent / 100);
+                return toItself >= worm.Toughness || toItself > toTarget / 2 ? 0 : toTarget;
             }
 
             if (hasHitGround)

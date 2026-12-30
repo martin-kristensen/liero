@@ -517,7 +517,13 @@ public sealed class World
                 Drill(projectile);
             }
 
-            if (mustExplode)
+            if (mustExplode && projectile.CanHopOn)
+            {
+                Explode(projectile);
+                projectile.HopOn();
+                _events.Add(new GameEvent(GameEventKind.Bounced, projectile.Position, projectile.Weapon));
+            }
+            else if (mustExplode)
             {
                 _projectiles.RemoveAt(i);
                 if (projectile.Weapon.DirtRadius > 0)

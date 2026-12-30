@@ -68,7 +68,7 @@ internal static class BotDigging
     public static bool IsGoodFor(Weapon weapon, Worm worm, Vector ceiling, Vector goal)
     {
         // Not the ones that lie around, turn, or bounce back before they explode.
-        var hitsWhereItAims = weapon is { Speed: > 0, Fuse: 0, Bounce: 0, TurnSpeed: 0, TriggerRadius: 0, Cluster: null };
+        var hitsWhereItAims = weapon is { Speed: > 0, Fuse: 0, Bounce: 0, TurnSpeed: 0, TriggerRadius: 0, Hops: 0, Cluster: null };
         if (!hitsWhereItAims || DirtPerSecond(weapon) < LeastDirtPerSecond)
         {
             return false;

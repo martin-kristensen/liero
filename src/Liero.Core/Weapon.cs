@@ -129,6 +129,22 @@ public sealed record Weapon
         KnockBack = 2400,
     };
 
+    /// <summary>A bomb that explodes when it lands, and then hops on in the same direction, five times in all.</summary>
+    public static readonly Weapon Grasshopper = new()
+    {
+        Name = "Grasshopper",
+        FireDelay = 1,
+        Speed = 2500,
+        Gravity = 60,
+        Hops = 5,
+        BlastRadius = 17,
+        BlastDamage = 35,
+        HitDamage = 8,
+        MagazineSize = 1,
+        Cooldown = 180,
+        KnockBack = 1000,
+    };
+
     /// <summary>Falls straight down and explodes after three seconds. The biggest blast of all, also for its owner.</summary>
     public static readonly Weapon Explosives = new()
     {
@@ -498,7 +514,7 @@ public sealed record Weapon
         Bazooka, MiniRockets, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
-        Grenade, PoisonGrenade, Explosives, Mine, FloatingMine, SpikeBalls,
+        Grenade, PoisonGrenade, Grasshopper, Explosives, Mine, FloatingMine, SpikeBalls,
 
         // Everything else
         Flamethrower, RailGun, GaussGun, Zapper, DirtGun,
@@ -607,6 +623,9 @@ public sealed record Weapon
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }
+
+    /// <summary>How many times it explodes. It hops on after each time but the last. 0 if it does not hop.</summary>
+    public int Hops { get; init; }
 
     /// <summary>Whether its shots go on through dirt, worms and crates. Only rock stops them.</summary>
     public bool Pierces { get; init; }

@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="green_material"]
+albedo_color = Color(0.45, 0.8, 0.2, 1)
+emission_enabled = true
+emission = Color(0.08, 0.18, 0.03, 1)
+
+[sub_resource type="StandardMaterial3D" id="legs_material"]
+albedo_color = Color(0.27, 0.55, 0.12, 1)
+emission_enabled = true
+emission = Color(0.05, 0.12, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="band_material"]
+albedo_color = Color(1, 0.8, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="white_material"]
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+albedo_color = Color(0.9, 0.2, 0.1, 1)
+emission_enabled = true
+emission = Color(0.5, 0.05, 0, 1)
+
+[sub_resource type="SphereMesh" id="body_hopping"]
+material = SubResource("green_material")
+radius = 0.15
+height = 0.3
+
+[sub_resource type="BoxMesh" id="belly_hopping"]
+material = SubResource("band_material")
+size = Vector3(0.07, 0.31, 0.31)
+
+[sub_resource type="SphereMesh" id="eye_hopping"]
+material = SubResource("white_material")
+radius = 0.045
+height = 0.09
+
+[sub_resource type="SphereMesh" id="backeye_hopping"]
+material = SubResource("white_material")
+radius = 0.045
+height = 0.09
+
+[sub_resource type="BoxMesh" id="fuse_hopping"]
+material = SubResource("red_material")
+size = Vector3(0.06, 0.07, 0.06)
+
+[sub_resource type="BoxMesh" id="thigh_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.288, 0.075, 0.075)
+
+[sub_resource type="BoxMesh" id="shin_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.385, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="foot_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.13, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="front_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.193, 0.045, 0.045)
+
+[sub_resource type="BoxMesh" id="backthigh_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.288, 0.075, 0.075)
+
+[sub_resource type="BoxMesh" id="backshin_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.385, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="backfoot_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.13, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="backfront_hopping"]
+material = SubResource("legs_material")
+size = Vector3(0.193, 0.045, 0.045)
+
+[node name="Grasshopper" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("body_hopping")
+
+[node name="Belly" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("belly_hopping")
+
+[node name="Eye" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.31, 0.09)
+mesh = SubResource("eye_hopping")
+
+[node name="BackEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.31, -0.09)
+mesh = SubResource("backeye_hopping")
+
+[node name="Fuse" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.41, 0)
+mesh = SubResource("fuse_hopping")
+
+[node name="Legs" type="Node3D" parent="."]
+position = Vector3(0, 0.24, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.14, 0.06, 0.15)
+rotation_degrees = Vector3(0, 0, 146.3)
+mesh = SubResource("thigh_hopping")
+
+[node name="Shin" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.23, -0.05, 0.15)
+rotation_degrees = Vector3(0, 0, -81)
+mesh = SubResource("shin_hopping")
+
+[node name="Foot" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.145, -0.23, 0.15)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("foot_hopping")
+
+[node name="Front" type="MeshInstance3D" parent="Legs"]
+position = Vector3(0.115, -0.15, 0.15)
+rotation_degrees = Vector3(0, 0, -68.7)
+mesh = SubResource("front_hopping")
+
+[node name="BackThigh" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.14, 0.06, -0.15)
+rotation_degrees = Vector3(0, 0, 146.3)
+mesh = SubResource("backthigh_hopping")
+
+[node name="BackShin" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.23, -0.05, -0.15)
+rotation_degrees = Vector3(0, 0, -81)
+mesh = SubResource("backshin_hopping")
+
+[node name="BackFoot" type="MeshInstance3D" parent="Legs"]
+position = Vector3(-0.145, -0.23, -0.15)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("backfoot_hopping")
+
+[node name="BackFront" type="MeshInstance3D" parent="Legs"]
+position = Vector3(0.115, -0.15, -0.15)
+rotation_degrees = Vector3(0, 0, -68.7)
+mesh = SubResource("backfront_hopping")

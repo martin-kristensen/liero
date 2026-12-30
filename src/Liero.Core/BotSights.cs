@@ -92,7 +92,7 @@ internal static class BotSights
         if (weapon.BeamDepth > 0)
         {
             return Beam.Trace(terrain, worm.Center, angle, Math.Min(weapon.BeamDepth, MostDirt)).Any(target.Contains)
-                ? weapon.HitDamage * worm.DamagePercent / 100
+                ? target.GuessDamageToTake(weapon.HitDamage * worm.DamagePercent / 100)
                 : 0;
         }
 
@@ -111,8 +111,8 @@ internal static class BotSights
             if (shot.Step(terrain, worms, [], Ignored))
             {
                 Ignored.Clear();
-                var hurtsItself = shot.DamageTo(worm) * worm.DamagePercent / 100;
-                var damage = shot.DamageTo(target) * worm.DamagePercent / 100;
+                var hurtsItself = worm.GuessDamageToTake(shot.DamageTo(worm) * worm.DamagePercent / 100);
+                var damage = target.GuessDamageToTake(shot.DamageTo(target) * worm.DamagePercent / 100);
                 var isDangerous = hurtsItself >= worm.Toughness || hurtsItself > damage / 2
                     || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
                 if (weapon.Cluster is { } cluster)

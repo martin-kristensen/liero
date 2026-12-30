@@ -212,7 +212,10 @@ public sealed class Bot
 
         // The error grows with the distance.
         var share = distance / (100 * Units.PerCell / 100);
-        return new Worm(new Vector(place.X + _error.X / 100 * share, place.Y + _error.Y / 100 * share), []);
+        return new Worm(
+            new Vector(place.X + _error.X / 100 * share, place.Y + _error.Y / 100 * share),
+            [],
+            damageTakenPercent: worm.DamageTakenPercent);
     }
 
     /// <summary>How much damage this weapon could do in the next moments.</summary>

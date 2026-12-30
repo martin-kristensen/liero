@@ -57,7 +57,8 @@ The main screen has six pages with settings:
   save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
-- Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.
+- Player settings: names, characters, colors, voices, whether to switch to a weapon when taking it from a crate, and
+  how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
 - Weapon settings: which weapons are in the game.
 - Control settings: the keys and gamepad buttons for both players.
 

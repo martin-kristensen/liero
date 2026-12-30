@@ -50,6 +50,15 @@ public partial class PlayerPanel : PanelContainer
         var name = GetNode<Label>("%PlayerName");
         name.Text = player.Name;
         name.Modulate = player.Color.Lightened(0.4f);
+        if (player.DamageTaken != 100)
+        {
+            // Right after the name, instead of over at the kills.
+            name.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            name.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+            var handicap = GetNode<Label>("%Handicap");
+            handicap.Text = $"{player.DamageTaken} %";
+            handicap.Show();
+        }
     }
 
     /// <summary>For a new round, so the power-ups do not light up as if they were just gained or lost.</summary>

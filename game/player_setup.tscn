@@ -47,17 +47,27 @@ text = "Character"
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="ColorLabel" type="Label" parent="Rows"]
+[node name="ColorRow" type="HBoxContainer" parent="Rows"]
+theme_override_constants/separation = 8
+
+[node name="ColorLabel" type="Label" parent="Rows/ColorRow"]
+custom_minimum_size = Vector2(60, 0)
 text = "Color"
 
-[node name="Colors" type="HBoxContainer" parent="Rows"]
+[node name="Colors" type="HBoxContainer" parent="Rows/ColorRow"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="VoiceLabel" type="Label" parent="Rows"]
+[node name="VoiceRow" type="HBoxContainer" parent="Rows"]
+theme_override_constants/separation = 8
+
+[node name="VoiceLabel" type="Label" parent="Rows/VoiceRow"]
+custom_minimum_size = Vector2(60, 0)
 text = "Voice"
 
-[node name="Voices" type="HBoxContainer" parent="Rows"]
+[node name="Voices" type="HBoxContainer" parent="Rows/VoiceRow"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
@@ -65,3 +75,8 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 text = "Switch to weapons from crates"
+
+[node name="Handicap" type="GridContainer" parent="Rows"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 20
+columns = 3

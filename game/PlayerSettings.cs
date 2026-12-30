@@ -35,6 +35,12 @@ public sealed class PlayerSettings
     /// <summary>Whether the worm switches to a weapon when it takes one from a crate.</summary>
     public bool AutoWeaponSwap { get; set; } = true;
 
+    public const int LeastDamageTaken = 50;
+    public const int MostDamageTaken = 150;
+
+    /// <summary>In percent, to make the fight fair between good and new players.</summary>
+    public int DamageTaken { get; set; } = 100;
+
     public Color Color => Colors[ColorIndex];
 
     public Character Character => Character.All[CharacterIndex];

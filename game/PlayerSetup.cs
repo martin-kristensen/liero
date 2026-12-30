@@ -47,6 +47,14 @@ public partial class PlayerSetup : PanelContainer
         var autoWeaponSwap = GetNode<CheckBox>("%AutoWeaponSwap");
         autoWeaponSwap.ButtonPressed = settings.AutoWeaponSwap;
         autoWeaponSwap.Toggled += isOn => settings.AutoWeaponSwap = isOn;
+
+        SettingRows.AddSlider(
+            GetNode("%Handicap"),
+            "Damage taken",
+            (PlayerSettings.LeastDamageTaken, PlayerSettings.MostDamageTaken, Step: 10),
+            settings.DamageTaken,
+            percent => $"{percent} %",
+            percent => settings.DamageTaken = percent);
     }
 
     /// <summary>

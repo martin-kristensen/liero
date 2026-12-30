@@ -142,6 +142,7 @@ public static class GameSettings
             file.SetValue(section, "voice", Players[player].VoiceIndex);
             file.SetValue(section, "played_by", Players[player].PlayedByIndex);
             file.SetValue(section, "auto_weapon_swap", Players[player].AutoWeaponSwap);
+            file.SetValue(section, "damage_taken", Players[player].DamageTaken);
             foreach (var action in KeyBinds.Actions)
             {
                 file.SetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action));
@@ -209,6 +210,10 @@ public static class GameSettings
             settings.PlayedByIndex = LoadIndex(
                 file, section, "played_by", settings.PlayedByIndex, BotLevel.All.Length + 1);
             settings.AutoWeaponSwap = file.GetValue(section, "auto_weapon_swap", settings.AutoWeaponSwap).AsBool();
+            settings.DamageTaken = Math.Clamp(
+                file.GetValue(section, "damage_taken", settings.DamageTaken).AsInt32(),
+                PlayerSettings.LeastDamageTaken,
+                PlayerSettings.MostDamageTaken);
             foreach (var action in KeyBinds.Actions)
             {
                 var key = file.GetValue(section, $"key_{action}", (long)KeyBinds.KeyOf(player, action)).AsInt64();

@@ -3,11 +3,13 @@ using System.Collections.Immutable;
 namespace Liero.Core;
 
 /// <summary>A player's worm. Change the constants here to change how it feels to play.</summary>
+/// <param name="damageTakenPercent">Makes the fight fair between good and new players. 100 is normal.</param>
 public sealed class Worm(
     Vector position,
     ImmutableArray<Weapon> startingWeapons,
     int startingLevel = 1,
-    bool switchesToPickups = true)
+    bool switchesToPickups = true,
+    int damageTakenPercent = 100)
 {
     public const int StartHealth = 100;
     public const int Width = 6 * Units.PerCell;
@@ -73,6 +75,7 @@ public sealed class Worm(
     private int _fallSpeed;
     private int _landingSpeed;
     private int _damageLeftOver;
+    private int _takenLeftOver;
     private int _ticksSinceHurt;
     private Weapon? _lastWeapon = startingWeapons.FirstOrDefault();
     private int _clickCountdown;
@@ -119,6 +122,8 @@ public sealed class Worm(
 
     /// <summary>How much its weapons hurt now, compared to a worm without power-ups.</summary>
     internal int DamagePercent => 100 + Bonus(PowerUp.MoreDamage, DamagePercentPerLevel);
+
+    internal int DamageTakenPercent { get; } = damageTakenPercent;
 
     public bool IsBurning => Burn != null;
 
@@ -329,6 +334,20 @@ public sealed class Worm(
         return total / 100;
     }
 
+    /// <summary>
+    /// How much of this damage gets to this worm, which depends on the player's settings. What is lost by rounding is
+    /// saved for the next time, or weak hits would do nothing at all.
+    /// </summary>
+    internal int DamageToTake(int damage)
+    {
+        var total = damage * DamageTakenPercent + _takenLeftOver;
+        _takenLeftOver = total % 100;
+        return total / 100;
+    }
+
+    /// <summary>For bots that wonder what a shot would do. Changes nothing.</summary>
+    internal int GuessDamageToTake(int damage) => damage * DamageTakenPercent / 100;
+
     /// <summary>Returns how much of the damage the shield took.</summary>
     internal int TakeDamage(int damage)
     {
@@ -444,6 +463,7 @@ public sealed class Worm(
         checksum.Add(FacesRight ? 1 : 0);
         checksum.Add(_fallSpeed);
         checksum.Add(_damageLeftOver);
+        checksum.Add(_takenLeftOver);
         checksum.Add(Aim);
         checksum.Add(FireCooldown);
         checksum.Add(DigCooldown);

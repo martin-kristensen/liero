@@ -66,7 +66,8 @@ public sealed class World
         GameMode mode = GameMode.Normal,
         int flagsToWin = DefaultFlagsToWin,
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
-        bool fallsHurt = false)
+        bool fallsHurt = false,
+        ImmutableArray<int>? damageTakenPercents = null)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -84,12 +85,14 @@ public sealed class World
             mode,
             flagsToWin,
             weaponsOnDeath,
-            fallsHurt)
+            fallsHurt,
+            damageTakenPercents)
     {
     }
 
     /// <param name="switchesToPickups">For each player, whether the worm switches to a weapon from a crate.</param>
     /// <param name="cratesCanBreak">Whether weapons hurt crates. If not, shots fly past them.</param>
+    /// <param name="damageTakenPercents">For each player, how much damage the worm takes. 100 is normal.</param>
     /// <param name="flagsToWin">Only used in capture the flag.</param>
     public World(
         Terrain terrain,
@@ -108,7 +111,8 @@ public sealed class World
         GameMode mode = GameMode.Normal,
         int flagsToWin = DefaultFlagsToWin,
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
-        bool fallsHurt = false)
+        bool fallsHurt = false,
+        ImmutableArray<int>? damageTakenPercents = null)
     {
         weaponCrates ??= CrateDrops.Default;
         startingWeapons ??= Weapon.AtStart;
@@ -149,7 +153,8 @@ public sealed class World
                 starts[player],
                 startingWeapons.Value,
                 startWithAllPowerUps ? PowerUp.MaxLevel : 1,
-                switchesToPickups?[player] ?? true));
+                switchesToPickups?[player] ?? true,
+                damageTakenPercents?[player] ?? 100));
         }
 
         if (mode == GameMode.CaptureTheFlag)
@@ -515,6 +520,7 @@ public sealed class World
             damage = attacker.Strengthen(damage, shot?.DamagePercent ?? attacker.DamagePercent);
         }
 
+        damage = worm.DamageToTake(damage);
         if (worm != attacker)
         {
             attacker.Stats.AddDamage(shot?.Weapon ?? weapon!, Math.Min(damage, worm.Toughness));

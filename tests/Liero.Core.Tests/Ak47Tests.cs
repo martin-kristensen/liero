@@ -17,7 +17,7 @@ public class Ak47Tests
         var spreads = Fire(CreateWorld(), shots: 20);
 
         Assert.All(spreads.Take(Gun.SteadyShots), spread => Assert.InRange(spread, 0, Gun.Spread + 1));
-        Assert.Contains(spreads.Skip(10), spread => spread > 3 * Gun.Spread);
+        Assert.Contains(spreads.Skip(10), spread => spread > Weapon.HeavyMachineGun.Spread);
         Assert.All(spreads, spread => Assert.InRange(spread, 0, Gun.MaxSpread + 1));
     }
 

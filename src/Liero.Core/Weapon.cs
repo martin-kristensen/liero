@@ -57,8 +57,8 @@ public sealed record Weapon
         Gravity = 5,
         Spread = 5,
         SteadyShots = 3,
-        SpreadGrowth = 8,
-        MaxSpread = HeavyMachineGun.Spread,
+        SpreadGrowth = 20,
+        MaxSpread = 120,
         BlastRadius = 4,
         HitDamage = 11,
         MagazineSize = 30,
@@ -242,7 +242,10 @@ public sealed record Weapon
         KnockBack = 1000,
     };
 
-    /// <summary>Not quite as strong as the magnum, but throws worms away, also a little the one who fires it.</summary>
+    /// <summary>
+    /// Three hits kill, like with the magnum, but it fires slower. It throws worms away, also a little the one who
+    /// fires it.
+    /// </summary>
     public static readonly Weapon DesertEagle = new()
     {
         Name = "Desert Eagle",
@@ -251,7 +254,7 @@ public sealed record Weapon
         Gravity = 5,
         Spread = 5,
         BlastRadius = 5,
-        HitDamage = 30,
+        HitDamage = 34,
         MagazineSize = 7,
         Cooldown = 180,
         KnockBack = 1700,

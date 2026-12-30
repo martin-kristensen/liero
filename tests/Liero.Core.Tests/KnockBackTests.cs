@@ -12,6 +12,10 @@ public class KnockBackTests
     }
 
     [Fact]
+    public void Three_hits_from_a_desert_eagle_kill_a_healthy_worm() =>
+        Assert.InRange(Worm.StartHealth, 2 * Weapon.DesertEagle.HitDamage + 1, 3 * Weapon.DesertEagle.HitDamage);
+
+    [Fact]
     public void Hard_hitters_push_more_than_light_ones()
     {
         Assert.True(PushWith(Weapon.Magnum) > 5 * PushWith(Weapon.MachineGun));

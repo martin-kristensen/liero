@@ -12,7 +12,7 @@ internal sealed class BotClouds(World world)
     /// <summary>Where to go when it stands in a cloud, or null if it does not.</summary>
     public Vector? FindWayOut(Worm worm)
     {
-        if (world.Clouds.FirstOrDefault(cloud => cloud.Touches(worm)) is not { } cloud)
+        if (DangersTo(worm).FirstOrDefault(cloud => cloud.Touches(worm)) is not { } cloud)
         {
             return null;
         }
@@ -27,7 +27,7 @@ internal sealed class BotClouds(World world)
     /// <summary>Takes away the buttons that would walk it into a cloud. It waits outside until the cloud is gone.</summary>
     public PlayerInput StayOut(Worm worm, PlayerInput input)
     {
-        if (world.Clouds.Count == 0 || world.Clouds.Any(cloud => cloud.Touches(worm)))
+        if (world.Clouds.Count == 0 || DangersTo(worm).Any(cloud => cloud.Touches(worm)))
         {
             return input;
         }
@@ -37,8 +37,11 @@ internal sealed class BotClouds(World world)
             & ~(IsCloudAt(worm, -LookAhead) ? PlayerInput.Left : PlayerInput.None);
     }
 
+    /// <summary>The clouds of teammates are harmless without friendly fire.</summary>
+    private IEnumerable<Cloud> DangersTo(Worm worm) => world.Clouds.Where(cloud => world.CanHurt(cloud.Owner, worm));
+
     private bool IsCloudAt(Worm worm, int distance) =>
-        world.Clouds.Any(cloud => cloud.Touches(worm.Position with { X = worm.Position.X + distance }));
+        DangersTo(worm).Any(cloud => cloud.Touches(worm.Position with { X = worm.Position.X + distance }));
 
     private bool IsBlocked(Vector place) => world.Terrain.IsSolid(Units.ToCell(place.X), Units.ToCell(place.Y));
 }

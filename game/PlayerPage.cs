@@ -25,7 +25,7 @@ public partial class PlayerPage : Control
         {
             var player = i;
             _setups[player].Open(player);
-            _setups[player].ColorChanged += BlockColors;
+            _setups[player].LooksChanged += ShowLooks;
             _setups[player].VoiceTried += voice => VoiceTried?.Invoke(player, voice);
         }
 
@@ -43,7 +43,9 @@ public partial class PlayerPage : Control
         _secondPair.Pressed += () => ShowPair(1);
 
         ShowPair(0);
-        BlockColors();
+
+        // Teams are turned on and off on another page.
+        VisibilityChanged += ShowLooks;
     }
 
     /// <summary>Goes straight to the new players, since they are the ones to set up.</summary>
@@ -52,8 +54,8 @@ public partial class PlayerPage : Control
         var hasMore = count > GameSettings.PlayerCount;
         GameSettings.PlayerCount = count;
         GameSettings.MakeColorsDifferent();
-        Array.ForEach(_setups, setup => setup.ShowColor());
-        BlockColors();
+        GameSettings.MakeTeamsWork();
+        ShowLooks();
         ShowPair(hasMore ? 1 : 0);
     }
 
@@ -70,13 +72,11 @@ public partial class PlayerPage : Control
         (pair == 0 ? _firstPair : _secondPair).ButtonPressed = true;
     }
 
-    private void BlockColors()
+    private void ShowLooks()
     {
-        var playing = GameSettings.AllPlayers.Take(GameSettings.PlayerCount).ToList();
-        for (var player = 0; player < _setups.Length; player++)
+        if (IsVisibleInTree())
         {
-            var self = GameSettings.AllPlayers[player];
-            _setups[player].BlockColors([.. playing.Where(other => other != self).Select(other => other.ColorIndex)]);
+            Array.ForEach(_setups, setup => setup.ShowLooks());
         }
     }
 }

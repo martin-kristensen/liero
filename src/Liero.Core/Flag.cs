@@ -1,10 +1,10 @@
 namespace Liero.Core;
 
 /// <summary>
-/// The flag of one worm. It stands on its platform until another worm takes it. When that worm dies, the flag falls to
-/// the ground, and goes home when its owner touches it or after a while.
+/// The flag of one team. It stands on its platform until an enemy takes it. When that worm dies, the flag falls to the
+/// ground, and goes home when a worm of its team touches it or after a while.
 /// </summary>
-public sealed class Flag(Worm owner, Vector home)
+public sealed class Flag(Team team, Vector home)
 {
     public const int Width = 6 * Units.PerCell;
     public const int Height = 12 * Units.PerCell;
@@ -22,7 +22,7 @@ public sealed class Flag(Worm owner, Vector home)
 
     private int _fallSpeed;
 
-    public Worm Owner { get; } = owner;
+    public Team Team { get; } = team;
 
     /// <summary>The middle of the platform, where the flag stands.</summary>
     public Vector Home { get; } = home;

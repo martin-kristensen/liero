@@ -9,7 +9,7 @@ public class FlagTests
         {
             var world = CreateWorld(seed);
 
-            Assert.Equal(world.Worms, world.Flags.Select(flag => flag.Owner));
+            Assert.Equal(world.Worms, world.Flags.Select(flag => flag.Team.Members[0]));
             Assert.InRange(Units.ToCell(world.Flags[0].Home.X), 1, world.Terrain.Width / 4);
             Assert.InRange(Units.ToCell(world.Flags[1].Home.X), world.Terrain.Width * 3 / 4, world.Terrain.Width);
             foreach (var flag in world.Flags)
@@ -140,10 +140,10 @@ public class FlagTests
         Assert.False(flag.IsHome);
         Assert.NotEqual(flag.Home, flag.Position);
 
-        TouchFlag(world, flag.Owner, flag);
+        TouchFlag(world, flag.Team.Members[0], flag);
 
         Assert.True(flag.IsHome);
-        Assert.Contains(world.Events, e => e.Kind == GameEventKind.FlagReturned && e.Worm == flag.Owner);
+        Assert.Contains(world.Events, e => e.Kind == GameEventKind.FlagReturned && e.Worm == flag.Team.Members[0]);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public class FlagTests
         var world = CreateWorld();
         for (var i = 0; i < 3; i++)
         {
-            Assert.All(world.Flags, flag => Assert.Equal(flag.Home, flag.Owner.Position));
+            Assert.All(world.Flags, flag => Assert.Equal(flag.Home, flag.Team.Members[0].Position));
             foreach (var worm in world.Worms)
             {
                 GoTo(world, worm, new Vector(200 * Units.PerCell, 125 * Units.PerCell));
@@ -233,13 +233,13 @@ public class FlagTests
         var world = CreateWorld();
         var flag = world.Flags[1];
         TouchFlag(world, world.Worms[0], flag);
-        flag.Owner.TakeDamage(1000);
+        flag.Team.Members[0].TakeDamage(1000);
 
         Wait(world, Worm.RespawnDelay + 1);
 
         Assert.False(flag.IsHome);
-        Assert.True(flag.Owner.IsAlive);
-        Assert.Equal(flag.Home, flag.Owner.Position);
+        Assert.True(flag.Team.Members[0].IsAlive);
+        Assert.Equal(flag.Home, flag.Team.Members[0].Position);
     }
 
     [Fact]

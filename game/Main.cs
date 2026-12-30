@@ -23,7 +23,7 @@ public partial class Main : Node3D
 
     /// <summary>One for each player, or null for those that a person plays.</summary>
     private Bot?[] _bots = [];
-    private BotLevel?[] _botLevels = [];
+    private (BotLevel? Level, bool IsGuard)[] _botRoles = [];
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
@@ -145,9 +145,11 @@ public partial class Main : Node3D
             GameSettings.WeaponsOnDeath,
             GameSettings.FallsHurt,
             [.. Players.Select(player => player.DamageTaken)],
-            GameSettings.KnockBack);
+            GameSettings.KnockBack,
+            GameSettings.HasTeams ? [.. Players.Select(player => player.TeamIndex)] : null,
+            GameSettings.FriendlyFire);
         _bots = new Bot?[Players.Length];
-        _botLevels = new BotLevel?[Players.Length];
+        _botRoles = new (BotLevel?, bool)[Players.Length];
         ChooseBots();
         ShowBackWall(_world.Terrain);
 
@@ -173,14 +175,22 @@ public partial class Main : Node3D
     {
         for (var player = 0; player < Players.Length; player++)
         {
-            var level = Players[player].Bot;
-            if (level != _botLevels[player])
+            var role = (Level: Players[player].Bot, IsGuard: IsGuard(player));
+            if (role != _botRoles[player])
             {
-                _botLevels[player] = level;
-                _bots[player] = level == null ? null : new Bot(_world, player, level, GD.Randi());
+                _botRoles[player] = role;
+                _bots[player] = role.Level == null
+                    ? null
+                    : new Bot(_world, player, role.Level, GD.Randi(), role.IsGuard);
             }
         }
     }
+
+    /// <summary>With two bots or more in a team, the second one guards their flag.</summary>
+    private bool IsGuard(int player) =>
+        Players[player].Bot != null
+        && _world.Worms[player].Team.Members.TakeWhile(member => member != _world.Worms[player])
+            .Count(member => Players[PlayerOf(member)!.Value].Bot != null) == 1;
 
     private void OnGamepadChanged(long index, bool isConnected)
     {
@@ -314,9 +324,9 @@ public partial class Main : Node3D
     {
         _flagViews.ForEach(view => view.QueueFree());
         _flagViews.Clear();
-        for (var player = 0; player < _world.Flags.Count; player++)
+        for (var i = 0; i < _world.Flags.Count; i++)
         {
-            var view = new FlagView(_world.Flags[player], Players[player].Color);
+            var view = new FlagView(_world.Flags[i], GameSettings.FlagColor(i));
             AddChild(view);
             _flagViews.Add(view);
         }

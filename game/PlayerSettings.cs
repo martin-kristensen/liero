@@ -18,11 +18,17 @@ public sealed class PlayerSettings
         new(0.3f, 0.9f, 0.85f),
     ];
 
+    public static readonly string[] ColorNames =
+        ["Green", "Blue", "Red", "Yellow", "Orange", "Purple", "Pink", "Turquoise"];
+
     private const int NormalBot = 1;
 
     public required string Name { get; set; }
 
     public required int ColorIndex { get; set; }
+
+    /// <summary>Which team the player is in, when there are teams.</summary>
+    public int TeamIndex { get; set; }
 
     public int CharacterIndex { get; set; }
 
@@ -46,7 +52,8 @@ public sealed class PlayerSettings
     /// <summary>In percent, to make the fight fair between good and new players.</summary>
     public int DamageTaken { get; set; } = 100;
 
-    public Color Color => Colors[ColorIndex];
+    /// <summary>Teammates all have the color of their team.</summary>
+    public Color Color => Colors[GameSettings.HasTeams ? GameSettings.TeamColors[TeamIndex] : ColorIndex];
 
     public Character Character => Character.All[CharacterIndex];
 

@@ -19,6 +19,9 @@ public partial class WinSplash : Control
     private const float HopSeconds = 0.8f;
     private const float HopHeight = 0.35f;
 
+    private const float SpaceForOne = 1.7f;
+    private const float FloorHeight = 1.45f;
+
     private static readonly Color Gold = new(1, 0.75f, 0.3f);
     private static readonly Color Faded = new(1, 1, 1, 0.6f);
 
@@ -30,7 +33,8 @@ public partial class WinSplash : Control
     private Button _mainMenu = null!;
     private GridContainer _table = null!;
     private Node3D _stage = null!;
-    private PosingWorm? _winner;
+    private readonly List<PosingWorm> _winners = [];
+    private Camera3D _camera = null!;
     private Tween? _opening;
     private double _time;
 
@@ -55,9 +59,11 @@ public partial class WinSplash : Control
         }
 
         _time += delta;
-        if (_winner != null)
+        for (var i = 0; i < _winners.Count; i++)
         {
-            _winner.Position = new Vector3(0, HopHeight * (float)Math.Abs(Math.Sin(_time * Math.PI / HopSeconds)), 0);
+            // Teammates hop one after the other.
+            var hop = Math.Abs(Math.Sin((_time / HopSeconds + (double)i / _winners.Count) * Math.PI));
+            _winners[i].Position = new Vector3(0, FloorOf(i) + HopHeight * (float)hop, 0);
         }
 
         // Also after the pause menu, which takes the focus.
@@ -72,12 +78,14 @@ public partial class WinSplash : Control
         var winner = Enumerable.Range(0, world.Worms.Count).First(player => world.Worms[player] == world.Winner);
         var color = players[winner].Color;
         var title = GetNode<Label>("%Title");
-        title.Text = $"{players[winner].Name} wins!";
+        title.Text = GameSettings.HasTeams
+            ? $"{GameSettings.TeamName(players[winner].TeamIndex)} wins!"
+            : $"{players[winner].Name} wins!";
         title.Modulate = color.Lightened(0.4f);
         var time = TimeSpan.FromSeconds(world.Tick / (double)Engine.PhysicsTicksPerSecond);
         GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
 
-        ShowWinner(world.Worms[winner], players[winner]);
+        ShowWinners([.. world.Worms.Zip(players).Where(pair => pair.First.Team == world.Winner!.Team)]);
         ShowTable(world, players, pictures);
 
         SetLocked(true);
@@ -120,35 +128,54 @@ public partial class WinSplash : Control
     {
         var picture = GetNode<SubViewport>("%Picture");
         picture.AddChild(MenuLight.Create());
-        picture.AddChild(new Camera3D
+        _camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal,
-            Size = 1.7f,
-            Position = new Vector3(0.1f, 0.72f, 10),
             Environment = MenuLight.CreateEnvironment(),
-        });
+        };
+        picture.AddChild(_camera);
 
         var stage = new Node3D();
         picture.AddChild(stage);
         return stage;
     }
 
-    /// <summary>The winner hops around with the weapon that did the most damage.</summary>
-    private void ShowWinner(Worm worm, PlayerSettings player)
+    /// <summary>The winners hop around, each with the weapon that did the most damage.</summary>
+    private void ShowWinners(IReadOnlyList<(Worm Worm, PlayerSettings Player)> winners)
     {
-        _winner?.QueueFree();
-        var weapon = worm.Stats.BestWeapon;
-        _winner = new PosingWorm(weapon == Weapon.Shovel ? null : weapon, facesRight: true);
-        _stage.AddChild(_winner);
-        _winner.SetLooks(player);
+        _winners.ForEach(winner => winner.QueueFree());
+        _winners.Clear();
+        foreach (var (worm, player) in winners)
+        {
+            var weapon = worm.Stats.BestWeapon;
+            var winner = new PosingWorm(weapon == Weapon.Shovel ? null : weapon, facesRight: true);
+            _winners.Add(winner);
+            _stage.AddChild(winner);
+            winner.SetLooks(player);
+        }
+
+        var top = FloorOf(0);
+        _camera.Size = SpaceForOne + top;
+        _camera.Position = new Vector3(0.1f, 0.72f + top / 2, 10);
     }
+
+    /// <summary>Teammates stand above each other, the first at the top.</summary>
+    private float FloorOf(int winner) => (_winners.Count - 1 - winner) * FloorHeight;
 
     private void ShowTable(
         World world,
         IReadOnlyList<PlayerSettings> players,
         IReadOnlyDictionary<Weapon, Texture2D> pictures)
     {
+        // Teammates next to each other.
         var worms = world.Worms;
+        if (GameSettings.HasTeams)
+        {
+            var order = Enumerable.Range(0, players.Count).OrderBy(player => players[player].TeamIndex).ToList();
+            worms = [.. order.Select(player => world.Worms[player])];
+            players = [.. order.Select(player => players[player])];
+        }
+
         foreach (var child in _table.GetChildren())
         {
             _table.RemoveChild(child);
@@ -158,6 +185,11 @@ public partial class WinSplash : Control
         _table.Columns = players.Count + 1;
         _cellWidth = CellWidths[players.Count - GameSettings.FewestPlayers];
         AddRow("", [.. players.Select(player => CreateText(player.Name, player.Color.Lightened(0.4f)))]);
+        if (GameSettings.HasTeams && world.Mode == GameMode.Normal)
+        {
+            AddNumbers("Team points", worms, worm => worm.Team.Kills);
+        }
+
         if (world.Mode == GameMode.CaptureTheFlag)
         {
             AddNumbers("Flags brought home", worms, worm => worm.FlagsCaptured);

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Liero.Core;
 
@@ -22,8 +23,8 @@ public partial class MenuCave : Node3D
 
     private const int CaveHeight = 25;
 
-    /// <summary>How far each worm is from the middle. The third and the fourth stand behind the other two.</summary>
-    private static readonly float[] WormPlaces = [-1.5f, 1.5f, -2.7f, 2.7f];
+    /// <summary>How far each worm is from the middle. The ones on the left look right, and the other way around.</summary>
+    private static readonly float[] WormPlaces = [-1.5f, 1.5f, -2.7f, 2.7f, -3.9f, 3.9f];
 
     private static readonly FastNoiseLite Bumps = new() { Seed = 5, Frequency = 0.05f };
 
@@ -45,14 +46,14 @@ public partial class MenuCave : Node3D
         cave.GetNode<TerrainView>("TerrainView").ShowTerrain(CreateTerrain());
         cave.GetNode<BackWall>("BackWall").Build(Width, Height);
 
-        for (var player = 0; player < _worms.Length; player++)
+        for (var i = 0; i < _worms.Length; i++)
         {
-            var place = WormPlaces[player];
-            _worms[player] = new PosingWorm(Weapon.Bazooka, facesRight: place < 0)
+            var place = WormPlaces[i];
+            _worms[i] = new PosingWorm(Weapon.Bazooka, facesRight: place < 0)
             {
                 Position = new Vector3(place, 0, 0),
             };
-            GetNode("Worms").AddChild(_worms[player]);
+            GetNode("Worms").AddChild(_worms[i]);
         }
 
         ShowLooks();
@@ -68,10 +69,21 @@ public partial class MenuCave : Node3D
 
     public void ShowLooks()
     {
-        for (var player = 0; player < _worms.Length; player++)
+        foreach (var worm in _worms)
         {
-            _worms[player].Visible = player < GameSettings.Players.Length;
-            _worms[player].SetLooks(GameSettings.AllPlayers[player]);
+            worm.Hide();
+        }
+
+        var players = GameSettings.Players;
+        for (var player = 0; player < players.Length; player++)
+        {
+            // Teams face each other, and the others take turns on both sides.
+            var team = players[player].TeamIndex;
+            var place = GameSettings.HasTeams
+                ? team + 2 * players.Take(player).Count(other => other.TeamIndex == team)
+                : player;
+            _worms[place].Show();
+            _worms[place].SetLooks(players[player]);
         }
     }
 

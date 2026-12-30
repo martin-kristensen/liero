@@ -2,7 +2,7 @@ namespace Liero.Core;
 
 /// <summary>
 /// Keeps a bot from walking into its own mines. It shoots the ones that are in its way. It does not look out for the
-/// mines of others, or it would be no use to place any.
+/// mines of enemies, or it would be no use to place any.
 /// </summary>
 internal sealed class BotMines(World world, int player)
 {
@@ -66,8 +66,15 @@ internal sealed class BotMines(World world, int player)
 
     private Projectile? FindMineInWay(Worm worm, PlayerInput input) =>
         world.Projectiles
-            .Where(mine => mine.Weapon.TriggerRadius > 0 && mine.Owner == world.Worms[player] && IsInWay(worm, mine, input))
+            .Where(mine => mine.Weapon.TriggerRadius > 0 && IsDangerous(mine) && IsInWay(worm, mine, input))
             .MinBy(mine => mine.Position.DistanceTo(worm.Center));
+
+    /// <summary>Its own, and with friendly fire also those of its teammates.</summary>
+    private bool IsDangerous(Projectile mine)
+    {
+        var self = world.Worms[player];
+        return mine.Owner == self || (mine.Owner.IsTeammateOf(self) && world.HasFriendlyFire);
+    }
 
     private bool IsInWay(Worm worm, Projectile mine, PlayerInput input)
     {

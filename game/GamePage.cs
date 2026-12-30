@@ -42,6 +42,15 @@ public partial class GamePage : Control
         allPowerUps.ButtonPressed = GameSettings.StartWithAllPowerUps;
         allPowerUps.Toggled += isOn => GameSettings.StartWithAllPowerUps = isOn;
 
+        var teams = GetNode<CheckBox>("%Teams");
+        teams.ButtonPressed = GameSettings.WantsTeams;
+        teams.Toggled += isOn =>
+        {
+            GameSettings.WantsTeams = isOn;
+            GameSettings.MakeTeamsWork();
+            ShowWhatApplies();
+        };
+
         AddCrateSliders(
             GetNode("%WeaponCrates"),
             GameSettings.MostWeaponCrates,
@@ -112,7 +121,12 @@ public partial class GamePage : Control
         var canChooseStart = GameSettings.Mode != GameMode.GunGame;
         GetNode<Control>("%GunGameHelp").Visible = !canChooseStart;
         GetNode<Control>("%FlagHelp").Visible = GameSettings.Mode == GameMode.CaptureTheFlag
+            && !GameSettings.HasTeams
             && GameSettings.PlayerCount > GameSettings.FewestPlayers;
+        var canHaveTeams = GameSettings.PlayerCount > GameSettings.FewestPlayers;
+        var teams = GetNode<CheckBox>("%Teams");
+        teams.Text = canHaveTeams ? "Teams" : "Teams (for 3 or 4 players)";
+        SettingRows.SetApplies(teams, canHaveTeams);
         GetNode<Control>("%KillsRow").Visible = GameSettings.Mode == GameMode.Normal;
         GetNode<Control>("%FlagsRow").Visible = GameSettings.Mode == GameMode.CaptureTheFlag;
         GetNode<Control>("%StartWith").Modulate = Faded(canChooseStart);

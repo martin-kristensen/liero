@@ -182,7 +182,7 @@ public sealed class Projectile
     private void TurnTowardsNearest(IReadOnlyList<Worm> worms)
     {
         var target = worms
-            .Where(worm => worm != Owner && worm.IsAlive)
+            .Where(worm => worm.Team != Owner.Team && worm.IsAlive)
             .MinBy(worm => Position.DistanceTo(worm.Center));
         if (target == null)
         {

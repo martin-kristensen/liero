@@ -38,6 +38,8 @@ public sealed class Bot
     private readonly BotBrake _brake;
     private readonly BotClouds _clouds;
     private readonly BotMines _mines;
+    private readonly BotFriends _friends;
+    private readonly bool _isGuard;
     private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
     private readonly Dictionary<Weapon, int> _values = [];
     private readonly Dictionary<Weapon, int> _taste = [];
@@ -54,7 +56,8 @@ public sealed class Bot
 
     /// <param name="player">Which worm it plays, counted from 0.</param>
     /// <param name="seed">The same seed makes it do the same things in the same world.</param>
-    public Bot(World world, int player, BotLevel level, uint seed)
+    /// <param name="isGuard">In capture the flag, whether it stays at its own flag while a teammate gets the other.</param>
+    public Bot(World world, int player, BotLevel level, uint seed, bool isGuard = false)
     {
         _world = world;
         _player = player;
@@ -64,6 +67,8 @@ public sealed class Bot
         _brake = new BotBrake(world);
         _clouds = new BotClouds(world);
         _mines = new BotMines(world, player);
+        _friends = new BotFriends(world);
+        _isGuard = isGuard;
     }
 
     /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
@@ -83,6 +88,7 @@ public sealed class Bot
             _previous &= ~PlayerInput.Fire;
         }
 
+        _previous = _friends.HoldFire(worm, _shot == null ? null : FindEnemy(worm), _previous);
         return _previous;
     }
 
@@ -102,7 +108,7 @@ public sealed class Bot
 
     private Worm? FindEnemy(Worm worm) =>
         _world.Worms
-            .Where(other => other != worm && other.IsAlive)
+            .Where(other => other.Team != worm.Team && other.IsAlive)
             .MinBy(other => other.Center.DistanceTo(worm.Center));
 
     private PlayerInput Play(Worm worm)
@@ -126,8 +132,11 @@ public sealed class Bot
             return switching | _legs.GoTo(worm, wayOut, _previous) | (_shot is { } last ? ShootIfAimed(worm, last) : PlayerInput.None);
         }
 
-        var flagGoal = BotPlan.FindFlagGoal(_world, worm);
-        var isInAHurry = flagGoal != null && BotPlan.IsInAHurry(worm, enemy);
+        var guardPlace = _isGuard ? BotPlan.FindGuardPlace(_world, worm) : null;
+        var mustFight = guardPlace is { } guarded && BotPlan.IsInDanger(_world, worm, guarded);
+        var isWaiting = !mustFight && guardPlace is { } waitingPlace && BotPlan.IsAtGuardPlace(worm, waitingPlace);
+        var flagGoal = mustFight ? null : guardPlace ?? BotPlan.FindFlagGoal(_world, worm);
+        var isInAHurry = flagGoal != null && !isWaiting && BotPlan.IsInAHurry(worm, enemy);
         if (_shot is { } shot && !isInAHurry)
         {
             _ticksWithShot++;
@@ -141,9 +150,14 @@ public sealed class Bot
         }
 
         var crate = FindGoal(worm, enemy);
-        if (isInAHurry && crate?.DistanceTo(worm.Center) > SmallDetour)
+        if ((isInAHurry || isWaiting) && crate?.DistanceTo(worm.Center) > SmallDetour)
         {
             crate = null;
+        }
+
+        if (isWaiting && crate == null)
+        {
+            return switching | Prepare(worm) | _legs.Stop(worm, _previous);
         }
 
         var running = _legs.GoTo(worm, crate ?? flagGoal ?? enemy.Center, _previous);

@@ -45,16 +45,27 @@ public static class GameSettings
     [
         new() { Name = "Green", ColorIndex = 0, Controller = Controller.LeftKeys },
         new() { Name = "Blue", ColorIndex = 1, Controller = Controller.RightKeys },
-        new() { Name = "Red", ColorIndex = 2 },
-        new() { Name = "Yellow", ColorIndex = 3 },
+        new() { Name = "Red", ColorIndex = 2, TeamIndex = 1 },
+        new() { Name = "Yellow", ColorIndex = 3, TeamIndex = 1 },
     ];
 
     /// <summary>The number of players chosen in the menu.</summary>
     public static int PlayerCount { get; set; } = FewestPlayers;
 
-    /// <summary>The ones who play. There are only flags for two.</summary>
+    /// <summary>The ones who play. There are only two flags, so without teams only two can play for them.</summary>
     public static PlayerSettings[] Players =>
-        AllPlayers[..(Mode == GameMode.CaptureTheFlag ? FewestPlayers : PlayerCount)];
+        AllPlayers[..(Mode == GameMode.CaptureTheFlag && !HasTeams ? FewestPlayers : PlayerCount)];
+
+    /// <summary>Whether teams are chosen in the menu. Two players are always against each other.</summary>
+    public static bool WantsTeams { get; set; }
+
+    public static bool HasTeams => WantsTeams && PlayerCount > FewestPlayers;
+
+    /// <summary>For each team, its place in <see cref="PlayerSettings.Colors"/>.</summary>
+    public static int[] TeamColors { get; } = [1, 2];
+
+    /// <summary>Whether players can hurt their teammates.</summary>
+    public static bool FriendlyFire { get; set; }
 
     public static GameMode Mode { get; set; }
 
@@ -135,6 +146,43 @@ public static class GameSettings
     public static Terrain CreateMap(uint seed) =>
         (PlaysOwnMap ? SavedMaps.Load(OwnMap) : null) ?? MapGenerator.Create(seed, Map);
 
+    public static string TeamName(int team) => $"{PlayerSettings.ColorNames[TeamColors[team]]} team";
+
+    /// <summary>In capture the flag, the color of a flag, which belongs to a team or to a player.</summary>
+    public static Color FlagColor(int flag) =>
+        HasTeams ? PlayerSettings.Colors[TeamColors[flag]] : AllPlayers[flag].Color;
+
+    /// <summary>
+    /// Makes sure that both teams have a player, and that teammates have different characters, since they have the same
+    /// color.
+    /// </summary>
+    /// <param name="newest">The player who has just changed teams, and has to pick another character if there is one like it.</param>
+    public static void MakeTeamsWork(PlayerSettings? newest = null)
+    {
+        if (!HasTeams)
+        {
+            return;
+        }
+
+        var playing = AllPlayers[..PlayerCount];
+        if (playing.All(player => player.TeamIndex == playing[0].TeamIndex))
+        {
+            playing[^1].TeamIndex = 1 - playing[0].TeamIndex;
+        }
+
+        List<PlayerSettings> done = [];
+        foreach (var player in playing.OrderBy(player => player == newest))
+        {
+            var taken = done.Where(other => other.TeamIndex == player.TeamIndex).Select(other => other.CharacterIndex).ToList();
+            if (taken.Contains(player.CharacterIndex))
+            {
+                player.CharacterIndex = Enumerable.Range(0, Character.All.Length).Except(taken).First();
+            }
+
+            done.Add(player);
+        }
+    }
+
     /// <summary>
     /// Gives a new color to each player who has the same as one before them, since their worms would be impossible to
     /// tell apart.
@@ -156,6 +204,9 @@ public static class GameSettings
         var file = new ConfigFile();
         file.SetValue(GameSection, "mode", (int)Mode);
         file.SetValue(GameSection, "player_count", PlayerCount);
+        file.SetValue(GameSection, "teams", WantsTeams);
+        file.SetValue(GameSection, "team_colors", TeamColors);
+        file.SetValue(GameSection, "friendly_fire", FriendlyFire);
         file.SetValue(GameSection, "flags_to_win", FlagsToWin);
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
         file.SetValue(GameSection, "map_size", Map.Size.Name);
@@ -184,6 +235,7 @@ public static class GameSettings
             var section = SectionOf(player);
             file.SetValue(section, "name", AllPlayers[player].Name);
             file.SetValue(section, "color", AllPlayers[player].ColorIndex);
+            file.SetValue(section, "team", AllPlayers[player].TeamIndex);
             file.SetValue(section, "character", AllPlayers[player].CharacterIndex);
             file.SetValue(section, "voice", AllPlayers[player].VoiceIndex);
             file.SetValue(section, "controller", AllPlayers[player].Controller?.Name ?? "");
@@ -211,6 +263,9 @@ public static class GameSettings
         Mode = (GameMode)LoadIndex(file, GameSection, "mode", (int)Mode, Enum.GetValues<GameMode>().Length);
         PlayerCount = Math.Clamp(
             file.GetValue(GameSection, "player_count", PlayerCount).AsInt32(), FewestPlayers, AllPlayers.Length);
+        WantsTeams = file.GetValue(GameSection, "teams", WantsTeams).AsBool();
+        FriendlyFire = file.GetValue(GameSection, "friendly_fire", FriendlyFire).AsBool();
+        LoadTeamColors(file);
         FlagsToWin = Math.Clamp(file.GetValue(GameSection, "flags_to_win", FlagsToWin).AsInt32(), 1, MostFlagsToWin);
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         Map = new MapSettings(
@@ -249,6 +304,7 @@ public static class GameSettings
             var settings = AllPlayers[player];
             settings.Name = file.GetValue(section, "name", settings.Name).AsString();
             settings.ColorIndex = LoadIndex(file, section, "color", settings.ColorIndex, PlayerSettings.Colors.Length);
+            settings.TeamIndex = LoadIndex(file, section, "team", settings.TeamIndex, TeamColors.Length);
             settings.CharacterIndex = LoadIndex(file, section, "character", settings.CharacterIndex, Character.All.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
             LoadController(file, section, settings);
@@ -260,6 +316,18 @@ public static class GameSettings
         }
 
         MakeColorsDifferent();
+        MakeTeamsWork();
+    }
+
+    private static void LoadTeamColors(ConfigFile file)
+    {
+        var colors = file.GetValue(GameSection, "team_colors", TeamColors).AsInt32Array();
+        if (colors.Length == TeamColors.Length
+            && colors.Distinct().Count() == colors.Length
+            && colors.All(color => color >= 0 && color < PlayerSettings.Colors.Length))
+        {
+            colors.CopyTo(TeamColors, 0);
+        }
     }
 
     /// <summary>The first two sections have a set of keys each, from when each player had their own. The gamepad

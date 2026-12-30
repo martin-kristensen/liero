@@ -1,6 +1,6 @@
 namespace Liero.Core;
 
-/// <summary>Finds a place for each flag: far out on its owner's side of the map, but never behind a wall of rock.</summary>
+/// <summary>Finds a place for each flag: far out on its team's side of the map, but never behind a wall of rock.</summary>
 internal static class FlagPlaces
 {
     private const int CaveRadius = 14;

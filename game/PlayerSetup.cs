@@ -13,6 +13,9 @@ public partial class PlayerSetup : PanelContainer
 
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
 
+    private readonly List<Button> _characterButtons = [];
+    private readonly List<Button> _teamButtons = [];
+
     private readonly Texture2D _takenCross = GD.Load<Texture2D>("res://taken.svg");
 
     private readonly List<CharacterPicture> _characterPictures = [];
@@ -21,7 +24,8 @@ public partial class PlayerSetup : PanelContainer
     private LineEdit _name = null!;
     private PlayerSettings _settings = null!;
 
-    public event Action? ColorChanged;
+    /// <summary>Raised for a new color, character or team, since all of them decide what the others can pick.</summary>
+    public event Action? LooksChanged;
 
     /// <summary>Also raised for the voice that is already chosen, so it can be heard again.</summary>
     public event Action<Voice>? VoiceTried;
@@ -40,9 +44,10 @@ public partial class PlayerSetup : PanelContainer
         _name.TextChanged += _ => SaveName();
 
         AddCharacterButtons();
+        AddTeamButtons();
         AddColorButtons();
         AddVoiceButtons();
-        ShowColor();
+        ShowLooks();
         VisibilityChanged += TakePictures;
 
         var autoWeaponSwap = GetNode<CheckBox>("%AutoWeaponSwap");
@@ -59,23 +64,60 @@ public partial class PlayerSetup : PanelContainer
     }
 
     /// <summary>
-    /// Crosses out the colors of the other players. Two worms with the same color would be impossible to tell apart.
+    /// Shows what this player looks like now, and crosses out what the others have. Two worms that look the same would
+    /// be impossible to tell apart: without teams they need their own color, and in a team their own character.
     /// </summary>
-    public void BlockColors(IReadOnlyCollection<int> taken)
+    public void ShowLooks()
     {
-        for (var i = 0; i < _colorButtons.Length; i++)
+        var others = GameSettings.AllPlayers.Take(GameSettings.PlayerCount).Where(other => other != _settings).ToList();
+        var hasTeams = GameSettings.HasTeams;
+        var teammates = others.Where(other => hasTeams && other.TeamIndex == _settings.TeamIndex).ToList();
+        _heading.Modulate = _settings.Color.Lightened(0.4f);
+        TakePictures();
+
+        Block(_characterButtons, [.. teammates.Select(other => other.CharacterIndex)]);
+        _characterButtons[_settings.CharacterIndex].ButtonPressed = true;
+
+        GetNode<Label>("%ColorLabel").Text = hasTeams ? "Team color" : "Color";
+        Block(
+            _colorButtons,
+            hasTeams ? [GameSettings.TeamColors[1 - _settings.TeamIndex]] : [.. others.Select(other => other.ColorIndex)]);
+        _colorButtons[hasTeams ? GameSettings.TeamColors[_settings.TeamIndex] : _settings.ColorIndex].ButtonPressed = true;
+
+        GetNode<Control>("%TeamRow").Visible = hasTeams;
+        for (var team = 0; team < _teamButtons.Count; team++)
         {
-            var isTaken = taken.Contains(i);
-            _colorButtons[i].Disabled = isTaken;
-            _colorButtons[i].Icon = isTaken ? _takenCross : null;
+            _teamButtons[team].Text = GameSettings.TeamName(team);
+
+            // Someone has to stay in each team.
+            _teamButtons[team].Disabled = team != _settings.TeamIndex && teammates.Count == 0;
+        }
+
+        _teamButtons[_settings.TeamIndex].ButtonPressed = true;
+    }
+
+    private void Block(IReadOnlyList<Button> buttons, IReadOnlyCollection<int> taken)
+    {
+        for (var i = 0; i < buttons.Count; i++)
+        {
+            buttons[i].Disabled = taken.Contains(i);
+            buttons[i].GetNode<Control>("Cross").Visible = taken.Contains(i);
         }
     }
 
-    public void ShowColor()
+    /// <summary>It lies on top of the button, so there can be a picture under it.</summary>
+    private void AddCross(Button button)
     {
-        _heading.Modulate = _settings.Color.Lightened(0.4f);
-        TakePictures();
-        _colorButtons[_settings.ColorIndex].ButtonPressed = true;
+        var cross = new TextureRect
+        {
+            Name = "Cross",
+            Texture = _takenCross,
+            StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        button.AddChild(cross);
+        cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
     /// <summary>Only for a player who is shown. All players at once is too much for the graphics card.</summary>
@@ -114,12 +156,43 @@ public partial class PlayerSetup : PanelContainer
                 SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
-                ButtonPressed = i == _settings.CharacterIndex,
             };
             button.AddThemeConstantOverride("icon_max_width", CharacterPicture.Width);
             button.AddThemeFontSizeOverride("font_size", 14);
-            button.Pressed += () => _settings.CharacterIndex = index;
+            button.AddThemeColorOverride("icon_disabled_color", new Color(1, 1, 1, 0.25f));
+            button.Pressed += () =>
+            {
+                _settings.CharacterIndex = index;
+                LooksChanged?.Invoke();
+            };
+            AddCross(button);
+            _characterButtons.Add(button);
             GetNode("%Characters").AddChild(button);
+        }
+    }
+
+    private void AddTeamButtons()
+    {
+        var onlyOne = new ButtonGroup();
+        for (var i = 0; i < GameSettings.TeamColors.Length; i++)
+        {
+            var team = i;
+            var button = new Button
+            {
+                Name = $"Team{i + 1}",
+                CustomMinimumSize = new Vector2(0, 40),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ToggleMode = true,
+                ButtonGroup = onlyOne,
+            };
+            button.Pressed += () =>
+            {
+                _settings.TeamIndex = team;
+                GameSettings.MakeTeamsWork(newest: _settings);
+                LooksChanged?.Invoke();
+            };
+            _teamButtons.Add(button);
+            GetNode("%Teams").AddChild(button);
         }
     }
 
@@ -134,7 +207,6 @@ public partial class PlayerSetup : PanelContainer
             {
                 Name = $"Color{i + 1}",
                 CustomMinimumSize = new Vector2(42, 42),
-                IconAlignment = HorizontalAlignment.Center,
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
@@ -143,13 +215,20 @@ public partial class PlayerSetup : PanelContainer
             button.AddThemeStyleboxOverride("pressed", ColorBox(color, Colors.White));
             button.AddThemeStyleboxOverride("hover_pressed", ColorBox(color, Colors.White));
             button.AddThemeStyleboxOverride("disabled", ColorBox(color.Darkened(0.5f), Colors.Transparent));
-            button.AddThemeColorOverride("icon_disabled_color", Colors.White);
             button.Pressed += () =>
             {
-                _settings.ColorIndex = index;
-                ShowColor();
-                ColorChanged?.Invoke();
+                if (GameSettings.HasTeams)
+                {
+                    GameSettings.TeamColors[_settings.TeamIndex] = index;
+                }
+                else
+                {
+                    _settings.ColorIndex = index;
+                }
+
+                LooksChanged?.Invoke();
             };
+            AddCross(button);
 
             _colorButtons[i] = button;
             GetNode("%Colors").AddChild(button);

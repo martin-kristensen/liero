@@ -59,10 +59,10 @@ public partial class Arrows : Control
             PointTo(crate.Center, ColorOf(crate.Kind), middle => DrawMark(middle, crate.Kind));
         }
 
-        for (var player = 0; player < _world.Flags.Count; player++)
+        for (var i = 0; i < _world.Flags.Count; i++)
         {
-            var flag = _world.Flags[player];
-            var color = GameSettings.AllPlayers[player].Color;
+            var flag = _world.Flags[i];
+            var color = GameSettings.FlagColor(i);
             if (!flag.IsHome)
             {
                 PointTo(flag.Home, color, DrawPlatform);

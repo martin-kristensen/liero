@@ -70,15 +70,19 @@ public partial class PlayerPanel : PanelContainer
         }
     }
 
-    /// <summary>What counts depends on the kind of game.</summary>
+    /// <summary>What counts depends on the kind of game, and teammates share it.</summary>
     public void ShowScore(Worm worm, GameMode mode)
     {
         (_killsLabel.Text, _kills.Text) = mode switch
         {
             GameMode.GunGame => ("Weapons", $"{worm.WeaponsFinished} / {worm.WeaponsToFinish}"),
-            GameMode.CaptureTheFlag => ("Flags", $"{worm.FlagsCaptured} / {GameSettings.FlagsToWin}"),
-            _ => ("Kills", $"{worm.Kills} / {GameSettings.KillsToWin}"),
+            GameMode.CaptureTheFlag => ("Flags", $"{worm.Team.FlagsCaptured} / {GameSettings.FlagsToWin}"),
+            _ => ("Kills", $"{worm.Team.Kills} / {GameSettings.KillsToWin}"),
         };
+        if (GameSettings.HasTeams)
+        {
+            _killsLabel.Text = "Team";
+        }
     }
 
     public void ShowWorm(Worm worm, IReadOnlyDictionary<Weapon, Texture2D> weaponPictures)

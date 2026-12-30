@@ -18,6 +18,9 @@ public sealed class World
     private const int SpawnMargin = 20;
     private const int SpawnCandidates = 10;
 
+    /// <summary>Between teammates when they start at their flag.</summary>
+    private const int SpaceAtFlag = 5 * Units.PerCell;
+
     private const int CratePlacesToTry = 1000;
 
     /// <summary>How close to a mine a beam or a shot must pass to set it off.</summary>
@@ -36,6 +39,10 @@ public sealed class World
     private const int FullCircle = 3600;
 
     private readonly List<Worm> _worms = [];
+    private readonly List<Team> _teams = [];
+
+    /// <summary>For each worm, everyone it can hurt, and that is also itself.</summary>
+    private readonly Dictionary<Worm, List<Worm>> _targets = [];
     private readonly List<Projectile> _projectiles = [];
     private readonly List<Crate> _crates = [];
     private readonly List<Cloud> _clouds = [];
@@ -74,7 +81,9 @@ public sealed class World
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
         bool fallsHurt = false,
         ImmutableArray<int>? damageTakenPercents = null,
-        bool knockBack = true)
+        bool knockBack = true,
+        ImmutableArray<int>? teams = null,
+        bool friendlyFire = false)
         : this(
             MapGenerator.Create(seed, map ?? MapSettings.Default),
             playerCount,
@@ -94,7 +103,9 @@ public sealed class World
             weaponsOnDeath,
             fallsHurt,
             damageTakenPercents,
-            knockBack)
+            knockBack,
+            teams,
+            friendlyFire)
     {
     }
 
@@ -103,6 +114,8 @@ public sealed class World
     /// <param name="damageTakenPercents">For each player, how much damage the worm takes. 100 is normal.</param>
     /// <param name="knockBack">Whether hits push worms.</param>
     /// <param name="flagsToWin">Only used in capture the flag.</param>
+    /// <param name="teams">For each player, the number of its team. Without it, everyone fights everyone.</param>
+    /// <param name="friendlyFire">Whether worms can hurt their teammates. If not, shots fly past them.</param>
     public World(
         Terrain terrain,
         int playerCount,
@@ -122,7 +135,9 @@ public sealed class World
         WeaponsOnDeath weaponsOnDeath = WeaponsOnDeath.LoseAll,
         bool fallsHurt = false,
         ImmutableArray<int>? damageTakenPercents = null,
-        bool knockBack = true)
+        bool knockBack = true,
+        ImmutableArray<int>? teams = null,
+        bool friendlyFire = false)
     {
         weaponCrates ??= CrateDrops.Default;
         startingWeapons ??= Weapon.AtStart;
@@ -138,6 +153,7 @@ public sealed class World
         _weaponsOnDeath = weaponsOnDeath;
         FallsHurt = fallsHurt;
         HasKnockBack = knockBack;
+        HasFriendlyFire = friendlyFire;
         _crateWeapons = crateWeapons ?? Weapon.InCrates;
         _healthPerCrate = healthPerCrate;
         _cratesCanBreak = cratesCanBreak;
@@ -147,30 +163,44 @@ public sealed class World
         _random = new SeededRandom(seed);
         Terrain = terrain;
 
+        // Teammates start next to each other.
+        var teamOf = teams ?? [.. Enumerable.Range(0, playerCount)];
+        var teamNumbers = teamOf.Distinct().Order().ToList();
+        _teams.AddRange(teamNumbers.Select(_ => new Team()));
+        var order = Enumerable.Range(0, playerCount).OrderBy(player => teamOf[player]).ToList();
         var starts = Enumerable.Range(0, playerCount)
-            .Select(player => StartPlace(terrain, player, playerCount))
+            .Select(player => StartPlace(terrain, order.IndexOf(player), playerCount))
             .Select(place => DigSpawnCave(place.X, place.Y))
             .ToList();
         if (mode == GameMode.CaptureTheFlag)
         {
             // The caves in the middle are left open, and the worms start at their flags instead.
             var middle = starts[0];
-            starts = [.. starts.Select((_, player) => FlagPlaces.Create(terrain, _random, IsOnLeft(player), middle))];
+            _flags.AddRange(_teams.Select((team, i) =>
+                new Flag(team, home: FlagPlaces.Create(terrain, _random, IsOnLeft(i), middle))));
         }
 
         for (var player = 0; player < playerCount; player++)
         {
-            _worms.Add(new Worm(
-                starts[player],
+            var team = teamNumbers.IndexOf(teamOf[player]);
+            var teammatesBefore = teamOf.Take(player).Count(other => other == teamOf[player]);
+            var teamSize = teamOf.Count(other => other == teamOf[player]);
+            var worm = new Worm(
+                mode == GameMode.CaptureTheFlag ? PlaceAtFlag(_flags[team], teammatesBefore, teamSize) : starts[player],
                 startingWeapons.Value,
                 startWithAllPowerUps ? PowerUp.MaxLevel : 1,
                 switchesToPickups?[player] ?? true,
-                damageTakenPercents?[player] ?? 100));
+                damageTakenPercents?[player] ?? 100)
+            {
+                Team = _teams[team],
+            };
+            _worms.Add(worm);
+            _teams[team].Add(worm);
         }
 
-        if (mode == GameMode.CaptureTheFlag)
+        foreach (var worm in _worms)
         {
-            _flags.AddRange(_worms.Select(worm => new Flag(worm, home: worm.Position)));
+            _targets.Add(worm, [.. _worms.Where(other => CanHurt(worm, other))]);
         }
 
         // Worms without weapons need something to look for right away.
@@ -196,9 +226,15 @@ public sealed class World
     /// <summary>Whether hits push worms.</summary>
     public bool HasKnockBack { get; }
 
+    /// <summary>Whether worms can hurt their teammates.</summary>
+    public bool HasFriendlyFire { get; }
+
     public GameMode Mode { get; }
 
-    /// <summary>The first worm to do what it takes in this <see cref="Mode"/>, or null while the round is on.</summary>
+    /// <summary>
+    /// The worm that did the last of what it takes in this <see cref="Mode"/>, or null while the round is on. Its whole
+    /// team has won.
+    /// </summary>
     public Worm? Winner { get; private set; }
 
     public int Tick { get; private set; }
@@ -207,13 +243,15 @@ public sealed class World
 
     public IReadOnlyList<Worm> Worms => _worms;
 
+    public IReadOnlyList<Team> Teams => _teams;
+
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
     public IReadOnlyList<Crate> Crates => _crates;
 
     public IReadOnlyList<Cloud> Clouds => _clouds;
 
-    /// <summary>One for each worm, in the same order, but only in capture the flag.</summary>
+    /// <summary>One for each team, in the same order, but only in capture the flag.</summary>
     public IReadOnlyList<Flag> Flags => _flags;
 
     private IReadOnlyList<Crate> BreakableCrates => _cratesCanBreak ? _crates : [];
@@ -296,6 +334,11 @@ public sealed class World
             checksum.Add(worm.PushedBy == null ? -1 : _worms.IndexOf(worm.PushedBy));
         }
 
+        foreach (var team in _teams)
+        {
+            checksum.Add(team.Kills);
+        }
+
         foreach (var projectile in _projectiles)
         {
             projectile.AddTo(ref checksum);
@@ -366,7 +409,7 @@ public sealed class World
 
     private void Stab(Worm attacker)
     {
-        foreach (var worm in _worms.Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm.Center)))
+        foreach (var worm in _targets[attacker].Where(worm => worm != attacker && worm.IsAlive && attacker.CanStab(worm.Center)))
         {
             Hurt(worm, Weapon.Shovel.HitDamage, Weapon.Shovel, null, attacker, worm.Center - attacker.Center);
             Push(worm, (worm.Center - attacker.Center).WithLength(Weapon.Shovel.KnockBack), attacker);
@@ -402,7 +445,7 @@ public sealed class World
             }
         }
 
-        foreach (var worm in _worms.Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
+        foreach (var worm in _targets[owner].Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
         {
             Hurt(worm, weapon.HitDamage, weapon, shot, owner, path[^1] - owner.Center);
             Push(worm, (path[^1] - owner.Center).WithLength(weapon.KnockBack), owner);
@@ -429,7 +472,7 @@ public sealed class World
         {
             var projectile = _projectiles[i];
             var start = projectile.Position;
-            var mustExplode = projectile.Step(Terrain, _worms, BreakableCrates, _events);
+            var mustExplode = projectile.Step(Terrain, _targets[projectile.Owner], BreakableCrates, _events);
             if (projectile.Weapon.ExplodesOnHit)
             {
                 SetOffFloatingMines(start, projectile.Position);
@@ -495,7 +538,7 @@ public sealed class World
         foreach (var worm in _worms.Where(worm => worm.IsAlive))
         {
             // Two clouds in the same place do not hurt more than one.
-            if (_clouds.Find(cloud => cloud.Touches(worm)) is { } cloud)
+            if (_clouds.Find(cloud => cloud.Touches(worm) && CanHurt(cloud.Owner, worm)) is { } cloud)
             {
                 Hurt(worm, CloudDamage, cloud.Weapon, cloud.Shot, cloud.Owner, Up, GameEventKind.PoisonHurt);
                 EndRoundIfWon(cloud.Owner);
@@ -529,7 +572,7 @@ public sealed class World
         ThrowCluster(projectile);
 
         // The owner last, so killing both worms at once gives the same kills no matter who fired.
-        foreach (var worm in _worms.OrderBy(worm => worm == projectile.Owner))
+        foreach (var worm in _targets[projectile.Owner].OrderBy(worm => worm == projectile.Owner))
         {
             if (!worm.IsAlive)
             {
@@ -621,7 +664,7 @@ public sealed class World
         }
 
         damage = worm.DamageToTake(damage);
-        if (worm != attacker && weapon != null)
+        if (worm.Team != attacker.Team && weapon != null)
         {
             attacker.Stats.AddDamage(shot?.Weapon ?? weapon, Math.Min(damage, worm.Toughness));
             if (shot is { HasHit: false })
@@ -648,40 +691,60 @@ public sealed class World
         {
             _events.Add(new GameEvent(GameEventKind.WormDied, worm.Center, Worm: worm, HitDirection: direction));
             worm.Stats.AddDeath();
-            if (worm == attacker)
+            if (worm.Team == attacker.Team)
             {
                 // Kills only decide a normal game, so there is nothing to lose in the others.
-                attacker.Kills = Mode == GameMode.Normal ? Math.Max(0, attacker.Kills - 1) : attacker.Kills;
-                PayForSuicide(worm, shot);
+                if (Mode == GameMode.Normal)
+                {
+                    attacker.Kills = Math.Max(0, attacker.Kills - 1);
+                    attacker.Team.LoseKill();
+                }
+
+                PayForOwnKill(attacker.Team, shot);
             }
             else
             {
                 attacker.Kills++;
+                attacker.Team.AddKill();
                 attacker.Stats.AddKill();
 
-                RefundSuicide(attacker, shot);
+                RefundOwnKill(attacker.Team, shot);
 
                 // The weapon it was fired with, also when a small grenade from a cluster did it.
-                if (Mode == GameMode.GunGame && shot != null && attacker.Finish(shot.Weapon))
+                if (Mode == GameMode.GunGame && shot != null)
                 {
-                    _events.Add(new GameEvent(GameEventKind.WeaponFinished, attacker.Center, shot.Weapon, attacker));
+                    foreach (var member in attacker.Team.Members.Where(member => member.Finish(shot.Weapon)))
+                    {
+                        _events.Add(new GameEvent(GameEventKind.WeaponFinished, member.Center, shot.Weapon, member));
+                    }
                 }
             }
         }
     }
 
-    /// <summary>In a gun game, a worm that kills itself loses progress, unless the same shot kills another worm too.</summary>
-    private void PayForSuicide(Worm worm, Shot? shot)
+    /// <summary>
+    /// In a gun game, a worm that kills itself or a teammate loses progress for its team, unless the same shot kills an
+    /// enemy too. Only once for each shot.
+    /// </summary>
+    private void PayForOwnKill(Team team, Shot? shot)
     {
-        if (Mode == GameMode.GunGame && shot is { HasKilled: false } && worm.BringBackLastFinished() is { } weapon)
+        if (Mode != GameMode.GunGame || shot is not { HasKilled: false, BroughtBack: null })
         {
-            shot.BroughtBack = weapon;
-            _events.Add(new GameEvent(GameEventKind.WeaponBroughtBack, worm.Center, weapon, worm));
+            return;
+        }
+
+        foreach (var member in team.Members)
+        {
+            if (member.BringBackLastFinished() is { } weapon)
+            {
+                shot.BroughtBack = weapon;
+                _events.Add(new GameEvent(GameEventKind.WeaponBroughtBack, member.Center, weapon, member));
+            }
         }
     }
 
     /// <summary>The small grenades of a cluster can kill the worm that fired it first, and another one after that.</summary>
-    private static void RefundSuicide(Worm attacker, Shot? shot)
+    private static void RefundOwnKill(Team team, Shot? shot)
     {
         if (shot == null)
         {
@@ -691,7 +754,11 @@ public sealed class World
         shot.HasKilled = true;
         if (shot.BroughtBack is { } weapon)
         {
-            attacker.Finish(weapon);
+            foreach (var member in team.Members)
+            {
+                member.Finish(weapon);
+            }
+
             shot.BroughtBack = null;
         }
     }
@@ -701,8 +768,8 @@ public sealed class World
         var hasWon = Mode switch
         {
             GameMode.GunGame => worm.WeaponsFinished == worm.WeaponsToFinish,
-            GameMode.CaptureTheFlag => worm.FlagsCaptured >= _flagsToWin,
-            _ => worm.Kills >= _killsToWin,
+            GameMode.CaptureTheFlag => worm.Team.FlagsCaptured >= _flagsToWin,
+            _ => worm.Team.Kills >= _killsToWin,
         };
         if (Winner == null && hasWon)
         {
@@ -819,19 +886,23 @@ public sealed class World
             {
                 Carry(flag, carrier);
             }
-            else if (!flag.IsHome && (flag.TicksToReturn <= 0 || (flag.Owner.IsAlive && flag.IsTouchedBy(flag.Owner))))
+            else if (!flag.IsHome && (flag.TicksToReturn <= 0 || FindFinder(flag) != null))
             {
-                var finder = flag.TicksToReturn <= 0 ? null : flag.Owner;
+                var finder = flag.TicksToReturn <= 0 ? null : FindFinder(flag);
                 flag.GoHome();
                 _events.Add(new GameEvent(GameEventKind.FlagReturned, flag.Position, Worm: finder));
             }
-            else if (_worms.Find(worm => worm != flag.Owner && worm.IsAlive && flag.IsTouchedBy(worm)) is { } thief)
+            else if (_worms.Find(worm => worm.Team != flag.Team && worm.IsAlive && flag.IsTouchedBy(worm)) is { } thief)
             {
                 flag.GiveTo(thief);
                 _events.Add(new GameEvent(GameEventKind.FlagTaken, thief.Center, Worm: thief));
             }
         }
     }
+
+    /// <summary>A worm of the flag's own team that touches it.</summary>
+    private static Worm? FindFinder(Flag flag) =>
+        flag.Team.Members.FirstOrDefault(worm => worm.IsAlive && flag.IsTouchedBy(worm));
 
     private void Carry(Flag flag, Worm carrier)
     {
@@ -843,7 +914,7 @@ public sealed class World
         }
 
         // Its own flag must be there too, so two worms with each other's flags have to fight about it.
-        var own = _flags.Find(other => other.Owner == carrier)!;
+        var own = _flags.Find(other => other.Team == carrier.Team)!;
         if (own.IsHome && own.IsPlatformTouchedBy(carrier))
         {
             flag.GoHome();
@@ -929,13 +1000,14 @@ public sealed class World
 
     /// <summary>
     /// In capture the flag, a worm always comes back at its flag. Otherwise it tries some random places and picks the
-    /// one farthest from the living worms.
+    /// one farthest from the living enemies.
     /// </summary>
     private Vector FindSpawn(Worm worm)
     {
-        if (_flags.Find(flag => flag.Owner == worm) is { } own)
+        if (_flags.Find(flag => flag.Team == worm.Team) is { } own)
         {
-            return own.Home;
+            var members = worm.Team.Members;
+            return PlaceAtFlag(own, members.TakeWhile(member => member != worm).Count(), members.Count);
         }
 
         var best = (X: 0, Y: 0, Distance: -1);
@@ -944,7 +1016,7 @@ public sealed class World
         {
             var x = _random.Next(SpawnMargin, Terrain.Width - SpawnMargin);
             var y = _random.Next(SpawnMargin, Terrain.Height - SpawnMargin);
-            var distance = DistanceToNearestWorm(ToPosition(x, y));
+            var distance = DistanceToNearestEnemy(worm, ToPosition(x, y));
             if (distance > best.Distance)
             {
                 best = (x, y, distance);
@@ -954,14 +1026,20 @@ public sealed class World
         return DigSpawnCave(best.X, best.Y);
     }
 
-    private static bool IsOnLeft(int player) => player % 2 == 0;
+    private static bool IsOnLeft(int team) => team % 2 == 0;
 
-    private int DistanceToNearestWorm(Vector position)
+    /// <summary>Teammates stand side by side on their platform.</summary>
+    private static Vector PlaceAtFlag(Flag flag, int member, int teamSize) =>
+        flag.Home with { X = flag.Home.X + (2 * member - (teamSize - 1)) * SpaceAtFlag / 2 };
+
+    internal bool CanHurt(Worm attacker, Worm worm) => HasFriendlyFire || !attacker.IsTeammateOf(worm);
+
+    private int DistanceToNearestEnemy(Worm self, Vector position)
     {
         var nearest = int.MaxValue;
         foreach (var worm in _worms)
         {
-            if (worm.IsAlive)
+            if (worm.IsAlive && worm.Team != self.Team)
             {
                 nearest = Math.Min(nearest, position.DistanceTo(worm.Position));
             }

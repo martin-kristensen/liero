@@ -46,22 +46,27 @@ with R or Start). Esc (or Back) pauses the game.
 In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills another player
 too.
 
-Capture the flag (CTF) is for two players. Each player has a flag on a platform, and starts and comes back there. Take the other flag and
-bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its owner sends it home
+With three or four players there can be teams, in any game mode and also uneven ones. Teammates have the same color, so
+each needs a character of their own. Their points are added together, and killing yourself or a teammate costs the team
+a point. In a gun game they share their weapons: a kill with one takes it away from both. Shots fly past teammates,
+unless friendly fire is on.
+
+Capture the flag (CTF) is for two players or two teams. Each side has a flag on a platform, and starts and comes back there. Take the other flag and
+bring it to your own platform while your own flag is there to score. A killed worm drops the flag: its own side sends it home
 by touching it, and otherwise it goes home after 30 seconds. The first to 3 rounds wins (also a setting).
 
 The main screen has six pages with settings:
 
 - Game settings: a normal game, capture the flag or a gun game (start with all weapons, lose each one after a kill with it, and win when
   none is left; the shovel and the dirt gun do not count), how many kills or rounds it takes to win, what the
-  players start with (weapons, and maybe all power-ups at the highest level), and which crates drop.
+  players start with (weapons, and maybe all power-ups at the highest level), whether there are teams, and which crates drop.
 - Rules: whether you lose all weapons from crates when you die, one at random or none, whether crates can be
   destroyed, whether you can see which weapon
-  is in a crate, whether hits push worms (knock-back), and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
+  is in a crate, whether hits push worms (knock-back), whether teammates can hurt each other, and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
   save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
-- Player settings: how many players, and their names, characters, colors, voices, whether to switch to a weapon when taking
+- Player settings: how many players, and their names, characters, colors, teams, voices, whether to switch to a weapon when taking
   it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
 - Weapon settings: which weapons are in the game.
 - Assign controllers: who plays with what, and how good the bots are.

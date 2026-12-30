@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Liero.Core;
 
@@ -100,7 +101,13 @@ public partial class MapCanvas : Control
         DrawTextureRect(_picture.Texture, area, tile: false);
         DrawRect(area, FrameColor, filled: false, width: 2);
 
+        // Teammates start next to each other.
         var players = GameSettings.Players;
+        if (GameSettings.HasTeams)
+        {
+            players = [.. players.OrderBy(player => player.TeamIndex)];
+        }
+
         for (var player = 0; player < players.Length; player++)
         {
             var (x, y) = World.StartPlace(_builder.Terrain, player, players.Length);

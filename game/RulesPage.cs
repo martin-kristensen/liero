@@ -25,6 +25,10 @@ public partial class RulesPage : Control
         knockBack.ButtonPressed = GameSettings.KnockBack;
         knockBack.Toggled += isOn => GameSettings.KnockBack = isOn;
 
+        var friendlyFire = GetNode<CheckBox>("%FriendlyFire");
+        friendlyFire.ButtonPressed = GameSettings.FriendlyFire;
+        friendlyFire.Toggled += isOn => GameSettings.FriendlyFire = isOn;
+
         var cratesCanBreak = GetNode<CheckBox>("%CratesCanBreak");
         cratesCanBreak.ButtonPressed = GameSettings.CratesCanBreak;
         cratesCanBreak.Toggled += isOn => GameSettings.CratesCanBreak = isOn;
@@ -33,7 +37,7 @@ public partial class RulesPage : Control
         showContents.ButtonPressed = GameSettings.ShowCrateContents;
         showContents.Toggled += isOn => GameSettings.ShowCrateContents = isOn;
 
-        // Other pages decide whether there are weapons in crates.
+        // Other pages decide whether there are weapons in crates, and teams.
         VisibilityChanged += ShowWhatApplies;
         ShowWhatApplies();
     }
@@ -53,9 +57,7 @@ public partial class RulesPage : Control
             button.FocusMode = applies ? FocusModeEnum.All : FocusModeEnum.None;
         }
 
-        var showContents = GetNode<CheckBox>("%ShowContents");
-        showContents.Disabled = !applies;
-        showContents.FocusMode = applies ? FocusModeEnum.All : FocusModeEnum.None;
-        showContents.Modulate = new Color(1, 1, 1, applies ? 1 : 0.35f);
+        SettingRows.SetApplies(GetNode<CheckBox>("%ShowContents"), applies);
+        SettingRows.SetApplies(GetNode<CheckBox>("%FriendlyFire"), GameSettings.HasTeams);
     }
 }

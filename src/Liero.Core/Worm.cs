@@ -178,6 +178,8 @@ public sealed class Worm(
     /// <summary>Worms this player has killed, minus the times it killed itself. Never below zero.</summary>
     public int Kills { get; internal set; }
 
+    public Team Team { get; internal init; } = new();
+
     /// <summary>In capture the flag, how many flags this player has brought home.</summary>
     public int FlagsCaptured { get; internal set; }
 
@@ -243,9 +245,11 @@ public sealed class Worm(
         return true;
     }
 
+    internal bool IsTeammateOf(Worm other) => other != this && other.Team == Team;
+
     /// <summary>
     /// Brings back the weapon it finished last in a gun game, in its old place. Returns null if it has not finished any.
-    /// The worm must be dead, since it gets its weapons when it comes back.
+    /// A living worm keeps what it holds.
     /// </summary>
     internal Weapon? BringBackLastFinished()
     {
@@ -257,7 +261,13 @@ public sealed class Worm(
         var weapon = _finished[^1];
         _finished.RemoveAt(_finished.Count - 1);
         _startingWeapons = _allStartingWeapons.RemoveAll(_finished.Contains);
-        _weapons.Add(new CarriedWeapon(weapon));
+        var index = _startingWeapons.IndexOf(weapon);
+        _weapons.Insert(index, new CarriedWeapon(weapon));
+        if (index <= _weaponIndex && _weapons.Count > 1)
+        {
+            _weaponIndex++;
+        }
+
         return weapon;
     }
 

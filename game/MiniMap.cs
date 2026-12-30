@@ -67,10 +67,10 @@ public partial class MiniMap : Control
     /// <summary>The platforms stay where they are when the flags are taken.</summary>
     private void DrawFlags()
     {
-        for (var player = 0; player < _world.Flags.Count; player++)
+        for (var i = 0; i < _world.Flags.Count; i++)
         {
-            var flag = _world.Flags[player];
-            var color = GameSettings.AllPlayers[player].Color;
+            var flag = _world.Flags[i];
+            var color = GameSettings.FlagColor(i);
             var platform = new Rect2(ToMap(flag.Home) - new Vector2(5, 0), new Vector2(10, 3));
             DrawRect(platform.Grow(1), Outline);
             DrawRect(platform, color);

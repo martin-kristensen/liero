@@ -119,6 +119,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 46)
 text = "Knock-back"
 
+[node name="FriendlyFire" type="CheckBox" parent="Center/Rows/Cards/Others/FallsCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 46)
+text = "Friendly fire (teammates get hurt)"
+
 [node name="FallsHurt" type="CheckBox" parent="Center/Rows/Cards/Others/FallsCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 46)

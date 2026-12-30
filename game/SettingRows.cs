@@ -27,6 +27,14 @@ public static class SettingRows
         }
     }
 
+    /// <summary>Fades a setting that makes no difference with the other settings.</summary>
+    public static void SetApplies(BaseButton button, bool applies)
+    {
+        button.Disabled = !applies;
+        button.FocusMode = applies ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
+        button.Modulate = new Color(1, 1, 1, applies ? 1 : 0.35f);
+    }
+
     /// <summary>Adds a row to a grid with three columns: what it is, a slider, and what it is set to.</summary>
     public static void AddSlider(
         Node grid,

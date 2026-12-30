@@ -51,8 +51,8 @@ The main screen has six pages with settings:
 - Game settings: a normal game, capture the flag or a gun game (start with all weapons, lose each one after a kill with it, and win when
   none is left; the shovel and the dirt gun do not count), how many kills or rounds it takes to win, what the
   players start with (weapons, and maybe all power-ups at the highest level), and which crates drop.
-- Rules: whether you lose all weapons from crates when you die, one at random or none, and whether crates can be
-  destroyed.
+- Rules: whether you lose all weapons from crates when you die, one at random or none, whether crates can be
+  destroyed, and whether you can see which weapon is in a crate.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: names, characters, colors, voices, and whether to switch to a weapon when taking it from a crate.

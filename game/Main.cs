@@ -72,7 +72,7 @@ public partial class Main : Node3D
                 CrateKind.PowerUp => PowerUpCrateScene,
                 _ => CrateScene,
             },
-            (crate, node) => ((CrateView)node).ShowCrate(crate));
+            (crate, node) => ShowCrate(crate, (CrateView)node));
 
         foreach (var weapon in Weapon.All)
         {
@@ -206,6 +206,16 @@ public partial class Main : Node3D
         }
 
         _splatter.Step(_world.Terrain);
+    }
+
+    private void ShowCrate(Crate crate, CrateView view)
+    {
+        if (GameSettings.ShowCrateContents && crate.Weapon is { } weapon)
+        {
+            view.ShowContents(_weaponPictures[weapon]);
+        }
+
+        view.ShowCrate(crate);
     }
 
     /// <summary>It only depends on the size of the map, which is mostly the same as in the last round.</summary>

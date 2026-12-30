@@ -95,6 +95,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 46)
 text = "Can be destroyed"
 
+[node name="ShowContents" type="CheckBox" parent="Center/Rows/Cards/CratesCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 46)
+text = "Show which weapon is inside"
+
 [node name="Back" type="Button" parent="Center/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 46)

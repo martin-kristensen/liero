@@ -85,6 +85,9 @@ public static class GameSettings
     /// <summary>Whether weapons can destroy crates.</summary>
     public static bool CratesCanBreak { get; set; }
 
+    /// <summary>Whether everyone can see which weapon is in a crate.</summary>
+    public static bool ShowCrateContents { get; set; }
+
     /// <summary>Weapons that are not in the game. Kept instead of the chosen ones, so new weapons are always on.</summary>
     public static HashSet<Weapon> WeaponsLeftOut { get; } = [];
 
@@ -123,6 +126,7 @@ public static class GameSettings
         SaveCrates(file, "power_up_crates", PowerUpCrates);
         file.SetValue(GameSection, "health_per_crate", HealthPerCrate);
         file.SetValue(GameSection, "crates_can_break", CratesCanBreak);
+        file.SetValue(GameSection, "show_crate_contents", ShowCrateContents);
         file.SetValue(GameSection, "weapons_on_death", (int)WeaponsOnDeath);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
@@ -184,6 +188,7 @@ public static class GameSettings
             LeastHealthPerCrate,
             MostHealthPerCrate);
         CratesCanBreak = file.GetValue(GameSection, "crates_can_break", CratesCanBreak).AsBool();
+        ShowCrateContents = file.GetValue(GameSection, "show_crate_contents", ShowCrateContents).AsBool();
         WeaponsOnDeath = (WeaponsOnDeath)LoadIndex(
             file, GameSection, "weapons_on_death", (int)WeaponsOnDeath, Enum.GetValues<WeaponsOnDeath>().Length);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();

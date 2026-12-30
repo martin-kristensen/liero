@@ -15,6 +15,14 @@ public partial class CrateView : Node3D
 
     public override void _Ready() => _healthBar = GetNode<Node3D>("HealthBar");
 
+    /// <summary>Shows a picture of what is inside, above the crate. Only weapon crates have room for it.</summary>
+    public void ShowContents(Texture2D picture)
+    {
+        var contents = GetNode<MeshInstance3D>("Contents");
+        ((ShaderMaterial)contents.MaterialOverride).SetShaderParameter("picture", picture);
+        contents.Show();
+    }
+
     public void ShowCrate(Crate crate)
     {
         _jolt = crate.Health < _health ? 1 : Mathf.Max(0, _jolt - 1 / (JoltSeconds * World.TicksPerSecond));

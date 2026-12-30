@@ -39,10 +39,29 @@ public class FireAndHomingTests
 
         RunUntil(world, () => !worm.IsBurning);
 
-        Assert.InRange(health - worm.Health, 5, 10);
+        Assert.InRange(health - worm.Health, 22, 28);
         health = worm.Health;
         Run(world, PlayerInput.None, 60);
         Assert.Equal(health, worm.Health);
+    }
+
+    [Fact]
+    public void A_new_flame_starts_the_burning_over_but_does_not_add_to_it()
+    {
+        var world = CreateWorld(Weapon.Flamethrower, distance: 15);
+        var worm = world.Worms[1];
+        Run(world, PlayerInput.Fire, 1);
+        RunUntil(world, () => world.Projectiles.Count == 0);
+        Run(world, PlayerInput.None, 120);
+        Assert.InRange(worm.Burn!.TicksLeft, 1, Weapon.Flamethrower.BurnTime - 120);
+
+        Run(world, PlayerInput.Fire, 1);
+        RunUntil(world, () => world.Projectiles.Count == 0);
+
+        Assert.InRange(worm.Burn!.TicksLeft, Weapon.Flamethrower.BurnTime - 60, Weapon.Flamethrower.BurnTime);
+        var health = worm.Health;
+        RunUntil(world, () => !worm.IsBurning);
+        Assert.InRange(health - worm.Health, 20, 28);
     }
 
     [Fact]

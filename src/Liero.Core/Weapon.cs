@@ -253,7 +253,7 @@ public sealed record Weapon
         RestTime = 270,
         FadesAway = true,
         BlastRadius = 0,
-        HitDamage = 25,
+        HitDamage = 20,
         MagazineSize = 1,
         Cooldown = 150,
     };
@@ -276,7 +276,7 @@ public sealed record Weapon
         FadesAway = true,
         BlastRadius = 0,
         HitDamage = 2,
-        BurnTime = 90,
+        BurnTime = 240,
         MagazineSize = 90,
         Cooldown = 240,
     };

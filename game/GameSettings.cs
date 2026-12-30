@@ -254,8 +254,8 @@ public static class GameSettings
         {
             if (players.Take(player).Any(other => other.ColorIndex == players[player].ColorIndex))
             {
-                players[player].ColorIndex = Enumerable.Range(0, PlayerSettings.Colors.Length)
-                    .First(color => players.All(other => other.ColorIndex != color));
+                players[player].ChangeColor(Enumerable.Range(0, PlayerSettings.Colors.Length)
+                    .First(color => players.All(other => other.ColorIndex != color)));
             }
         }
     }
@@ -384,6 +384,7 @@ public static class GameSettings
             var settings = AllPlayers[player];
             settings.Name = file.GetValue(section, "name", settings.Name).AsString();
             settings.ColorIndex = LoadIndex(file, section, "color", settings.ColorIndex, PlayerSettings.Colors.Length);
+            settings.NameAfterColor();
             settings.TeamIndex = LoadIndex(file, section, "team", settings.TeamIndex, TeamColors.Length);
             settings.CharacterIndex = LoadIndex(file, section, "character", settings.CharacterIndex, Character.All.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);

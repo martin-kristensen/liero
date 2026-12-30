@@ -14,6 +14,12 @@ public sealed record Character(string Name, string ModelFile)
         new("Dragon", "dragon_model.tscn"),
         new("Penguin", "penguin_model.tscn"),
         new("Robot", "robot_model.tscn"),
+        new("Frog", "frog_model.tscn"),
+        new("Chicken", "chicken_model.tscn"),
+        new("Dog", "dog_model.tscn"),
+        new("Hedgehog", "hedgehog_model.tscn"),
+        new("Skeleton", "skeleton_model.tscn"),
+        new("Cat", "cat_model.tscn"),
     ];
 
     public WormModel CreateModel() => GD.Load<PackedScene>($"res://{ModelFile}").Instantiate<WormModel>();

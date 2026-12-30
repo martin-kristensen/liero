@@ -21,8 +21,9 @@ public partial class WormModel : Node3D
     private const float FallSpeed = 3000f;
     private const float WiggleHeight = 0.05f;
     private const float RunLean = 0.2f;
-    private const int BlinkEveryTicks = 200;
     private const int BlinkTicks = 8;
+    private const int ShortestStare = 90;
+    private const int LongestStare = 360;
 
     // The green glow of poison slowly comes and goes.
     private const float PoisonPulse = 0.12f;
@@ -40,7 +41,10 @@ public partial class WormModel : Node3D
     private Node3D _eyes = null!;
 
     private int _ticks;
-    private float _wigglePhase;
+
+    // Each starts at its own time, so several next to each other do not blink and breathe together.
+    private int _ticksToBlink = GD.RandRange(0, LongestStare);
+    private float _wigglePhase = GD.Randf() * Mathf.Tau;
     private float _stretch;
     private float _stretchSpeed;
     private Color _color;
@@ -101,7 +105,17 @@ public partial class WormModel : Node3D
         Glow(worm);
 
         _head.Rotation = new Vector3(0, 0, Mathf.DegToRad(worm.Aim / 10f) * 0.4f);
-        _eyes.Scale = new Vector3(1, _ticks % BlinkEveryTicks < BlinkTicks ? 0.1f : 1, 1);
+        Blink();
+    }
+
+    private void Blink()
+    {
+        _ticksToBlink--;
+        _eyes.Scale = new Vector3(1, _ticksToBlink < 0 ? 0.1f : 1, 1);
+        if (_ticksToBlink <= -BlinkTicks)
+        {
+            _ticksToBlink = GD.RandRange(ShortestStare, LongestStare);
+        }
     }
 
     private void Turn(Worm worm, float run)

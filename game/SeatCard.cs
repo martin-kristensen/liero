@@ -76,7 +76,7 @@ public partial class SeatCard : PanelContainer
         _character.Visible = _own != null;
         _character.Text = player.Character.Name;
         _color.Visible = _own != null && !GameSettings.HasTeams;
-        _color.Text = PlayerSettings.ColorNames[player.ColorIndex];
+        _color.Text = player.ColorName;
 
         // The host can also move bots.
         _team.Visible = GameSettings.HasTeams;
@@ -126,8 +126,8 @@ public partial class SeatCard : PanelContainer
     }
 
     /// <summary>The next one that nobody has.</summary>
-    private void ChangeColor() => Change(player => player.ColorIndex = NextFree(
-        _lobby.Seats[_index].Person.ColorIndex, PlayerSettings.Colors.Length, Others.Select(other => other.Person.ColorIndex)));
+    private void ChangeColor() => Change(player => player.ChangeColor(NextFree(
+        _lobby.Seats[_index].Person.ColorIndex, PlayerSettings.Colors.Length, Others.Select(other => other.Person.ColorIndex))));
 
     private IEnumerable<Seat> Others => _lobby.Seats.Where((_, index) => index != _index);
 

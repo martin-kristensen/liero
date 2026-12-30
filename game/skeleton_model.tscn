@@ -1,0 +1,318 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://WormModel.cs" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="bone_material"]
+albedo_color = Color(0.95, 0.92, 0.82, 1)
+emission_enabled = true
+emission = Color(0.12, 0.12, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="black_material"]
+albedo_color = Color(0.04, 0.04, 0.05, 1)
+
+[sub_resource type="StandardMaterial3D" id="angry_material"]
+albedo_color = Color(1, 0.35, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.05, 1)
+
+[sub_resource type="SphereMesh" id="leftFoot_mesh"]
+material = SubResource("bone_material")
+radius = 0.08
+height = 0.16
+
+[sub_resource type="CylinderMesh" id="leftLeg_mesh"]
+material = SubResource("bone_material")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.18
+
+[sub_resource type="SphereMesh" id="shorts_mesh"]
+radius = 0.17
+height = 0.34
+
+[sub_resource type="CylinderMesh" id="leftShort_mesh"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.09
+
+[sub_resource type="CylinderMesh" id="spine_mesh"]
+material = SubResource("bone_material")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.32
+
+[sub_resource type="TorusMesh" id="rib1_mesh"]
+material = SubResource("bone_material")
+inner_radius = 0.13
+outer_radius = 0.178
+
+[sub_resource type="TorusMesh" id="rib2_mesh"]
+material = SubResource("bone_material")
+inner_radius = 0.14
+outer_radius = 0.188
+
+[sub_resource type="TorusMesh" id="rib3_mesh"]
+material = SubResource("bone_material")
+inner_radius = 0.115
+outer_radius = 0.163
+
+[sub_resource type="BoxMesh" id="breast_mesh"]
+material = SubResource("bone_material")
+size = Vector3(0.03, 0.19, 0.045)
+
+[sub_resource type="SphereMesh" id="leftShoulder_mesh"]
+material = SubResource("bone_material")
+radius = 0.045
+height = 0.09
+
+[sub_resource type="CylinderMesh" id="leftArm_mesh"]
+material = SubResource("bone_material")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.2
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+inner_radius = 0.05
+outer_radius = 0.185
+
+[sub_resource type="BoxMesh" id="end_mesh"]
+size = Vector3(0.24, 0.1, 0.03)
+
+[sub_resource type="SphereMesh" id="skull_mesh"]
+material = SubResource("bone_material")
+radius = 0.215
+height = 0.43
+
+[sub_resource type="BoxMesh" id="jaw_mesh"]
+material = SubResource("bone_material")
+size = Vector3(0.2, 0.11, 0.2)
+
+[sub_resource type="BoxMesh" id="mouth_mesh"]
+material = SubResource("black_material")
+size = Vector3(0.02, 0.055, 0.17)
+
+[sub_resource type="BoxMesh" id="tooth1_mesh"]
+material = SubResource("bone_material")
+size = Vector3(0.02, 0.048, 0.024)
+
+[sub_resource type="SphereMesh" id="leftSocket_mesh"]
+material = SubResource("black_material")
+radius = 0.076
+height = 0.152
+
+[sub_resource type="PrismMesh" id="nose_mesh"]
+material = SubResource("black_material")
+size = Vector3(0.045, 0.05, 0.02)
+
+[sub_resource type="SphereMesh" id="bandana_mesh"]
+radius = 0.226
+height = 0.2
+is_hemisphere = true
+
+[sub_resource type="TorusMesh" id="edge_mesh"]
+inner_radius = 0.195
+outer_radius = 0.235
+
+[sub_resource type="SphereMesh" id="knot_mesh"]
+radius = 0.045
+height = 0.09
+
+[sub_resource type="BoxMesh" id="ribbon1_mesh"]
+size = Vector3(0.16, 0.06, 0.02)
+
+[sub_resource type="SphereMesh" id="leftEye_mesh"]
+material = SubResource("angry_material")
+radius = 0.034
+height = 0.068
+
+[node name="Model" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Feet" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="LeftFoot" type="MeshInstance3D" parent="Feet"]
+position = Vector3(0.05, 0.04, -0.1)
+scale = Vector3(1.5, 0.5, 0.85)
+mesh = SubResource("leftFoot_mesh")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Feet"]
+position = Vector3(0, 0.12, -0.1)
+mesh = SubResource("leftLeg_mesh")
+
+[node name="RightFoot" type="MeshInstance3D" parent="Feet"]
+position = Vector3(0.05, 0.04, 0.1)
+scale = Vector3(1.5, 0.5, 0.85)
+mesh = SubResource("leftFoot_mesh")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Feet"]
+position = Vector3(0, 0.12, 0.1)
+mesh = SubResource("leftLeg_mesh")
+
+[node name="Hips" type="Node3D" parent="."]
+position = Vector3(-0.01, 0.25, 0)
+
+[node name="Shorts" type="MeshInstance3D" parent="Hips"]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.62, 1.1)
+mesh = SubResource("shorts_mesh")
+
+[node name="LeftShort" type="MeshInstance3D" parent="Hips"]
+position = Vector3(0.005, -0.06, -0.1)
+mesh = SubResource("leftShort_mesh")
+
+[node name="RightShort" type="MeshInstance3D" parent="Hips"]
+position = Vector3(0.005, -0.06, 0.1)
+mesh = SubResource("leftShort_mesh")
+
+[node name="Chest" type="Node3D" parent="."]
+position = Vector3(-0.01, 0.45, 0)
+
+[node name="Spine" type="MeshInstance3D" parent="Chest"]
+position = Vector3(-0.06, 0, 0)
+mesh = SubResource("spine_mesh")
+
+[node name="Rib1" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0, 0.075, 0)
+rotation_degrees = Vector3(0, 0, -8)
+scale = Vector3(0.8, 1, 1.05)
+mesh = SubResource("rib1_mesh")
+
+[node name="Rib2" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0, -0.005, 0)
+rotation_degrees = Vector3(0, 0, -8)
+scale = Vector3(0.8, 1, 1.05)
+mesh = SubResource("rib2_mesh")
+
+[node name="Rib3" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0, -0.08, 0)
+rotation_degrees = Vector3(0, 0, -8)
+scale = Vector3(0.8, 1, 1.05)
+mesh = SubResource("rib3_mesh")
+
+[node name="Breast" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0.135, -0.005, 0)
+rotation_degrees = Vector3(0, 0, 4)
+mesh = SubResource("breast_mesh")
+
+[node name="LeftShoulder" type="MeshInstance3D" parent="Chest"]
+position = Vector3(-0.02, 0.1, -0.2)
+mesh = SubResource("leftShoulder_mesh")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Chest"]
+position = Vector3(-0.01, -0, -0.225)
+rotation_degrees = Vector3(8, 0, 0)
+mesh = SubResource("leftArm_mesh")
+
+[node name="LeftHand" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0, -0.12, -0.24)
+mesh = SubResource("leftShoulder_mesh")
+
+[node name="RightShoulder" type="MeshInstance3D" parent="Chest"]
+position = Vector3(-0.02, 0.1, 0.2)
+mesh = SubResource("leftShoulder_mesh")
+
+[node name="RightArm" type="MeshInstance3D" parent="Chest"]
+position = Vector3(-0.01, -0, 0.225)
+rotation_degrees = Vector3(-8, 0, 0)
+mesh = SubResource("leftArm_mesh")
+
+[node name="RightHand" type="MeshInstance3D" parent="Chest"]
+position = Vector3(0, -0.12, 0.24)
+mesh = SubResource("leftShoulder_mesh")
+
+[node name="Scarf" type="Node3D" parent="."]
+position = Vector3(-0.01, 0.585, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Scarf"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, -6)
+mesh = SubResource("ring_mesh")
+
+[node name="End" type="MeshInstance3D" parent="Scarf" groups=["dark"]]
+position = Vector3(-0.24, -0.06, 0.03)
+rotation_degrees = Vector3(0, 10, 32)
+mesh = SubResource("end_mesh")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0.02, 0.79, 0)
+
+[node name="Skull" type="MeshInstance3D" parent="Head"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("skull_mesh")
+
+[node name="Jaw" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.09, -0.155, 0)
+mesh = SubResource("jaw_mesh")
+
+[node name="Mouth" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.186, -0.15, 0)
+mesh = SubResource("mouth_mesh")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.192, -0.15, -0.066)
+mesh = SubResource("tooth1_mesh")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.192, -0.15, -0.033)
+mesh = SubResource("tooth1_mesh")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.192, -0.15, 0)
+mesh = SubResource("tooth1_mesh")
+
+[node name="Tooth4" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.192, -0.15, 0.033)
+mesh = SubResource("tooth1_mesh")
+
+[node name="Tooth5" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.192, -0.15, 0.066)
+mesh = SubResource("tooth1_mesh")
+
+[node name="LeftSocket" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.145, 0, -0.085)
+mesh = SubResource("leftSocket_mesh")
+
+[node name="RightSocket" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.145, 0, 0.085)
+mesh = SubResource("leftSocket_mesh")
+
+[node name="Nose" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.21, -0.075, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("nose_mesh")
+
+[node name="Bandana" type="MeshInstance3D" parent="Head"]
+position = Vector3(-0.004, 0.045, 0)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("bandana_mesh")
+
+[node name="Edge" type="MeshInstance3D" parent="Head" groups=["dark"]]
+position = Vector3(-0.004, 0.045, 0)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("edge_mesh")
+
+[node name="Knot" type="MeshInstance3D" parent="Head" groups=["dark"]]
+position = Vector3(-0.24, 0.01, 0)
+mesh = SubResource("knot_mesh")
+
+[node name="Ribbon1" type="MeshInstance3D" parent="Head" groups=["dark"]]
+position = Vector3(-0.31, -0.03, 0.04)
+rotation_degrees = Vector3(0, 0, 25)
+mesh = SubResource("ribbon1_mesh")
+
+[node name="Ribbon2" type="MeshInstance3D" parent="Head" groups=["dark"]]
+position = Vector3(-0.31, -0.05, -0.04)
+rotation_degrees = Vector3(0, 0, 55)
+mesh = SubResource("ribbon1_mesh")
+
+[node name="Eyes" type="Node3D" parent="Head"]
+position = Vector3(0.2, 0, 0)
+
+[node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]
+position = Vector3(0, 0, -0.085)
+mesh = SubResource("leftEye_mesh")
+
+[node name="RightEye" type="MeshInstance3D" parent="Head/Eyes"]
+position = Vector3(0, 0, 0.085)
+mesh = SubResource("leftEye_mesh")

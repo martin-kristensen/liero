@@ -9,6 +9,8 @@ namespace Liero.Game;
 /// <summary>The part of the menu where one player picks a name, a character, a color and a voice.</summary>
 public partial class PlayerSetup : PanelContainer
 {
+    private const int PictureWidth = 48;
+
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
 
     private readonly List<Button> _characterButtons = [];
@@ -38,7 +40,6 @@ public partial class PlayerSetup : PanelContainer
         _name = GetNode<LineEdit>("%NameEdit");
         _name.MaxLength = Person.LongestName;
         _name.Text = settings.Name;
-        _name.PlaceholderText = _heading.Text;
         _name.TextChanged += _ => SaveName();
 
         AddCharacterButtons();
@@ -71,6 +72,7 @@ public partial class PlayerSetup : PanelContainer
         var hasTeams = GameSettings.HasTeams;
         var teammates = others.Where(other => hasTeams && other.TeamIndex == _settings.TeamIndex).ToList();
         _heading.Modulate = _settings.Color.Lightened(0.4f);
+        ShowName();
         TakePictures();
 
         Block(_characterButtons, [.. teammates.Select(other => other.CharacterIndex)]);
@@ -127,10 +129,19 @@ public partial class PlayerSetup : PanelContainer
         }
     }
 
+    private void ShowName()
+    {
+        _name.PlaceholderText = _settings.ColorName;
+        if (!_settings.HasOwnName && _name.Text.Length > 0)
+        {
+            _name.Text = _settings.Name;
+        }
+    }
+
     private void SaveName()
     {
         var name = _name.Text.Trim();
-        _settings.Name = name.Length > 0 ? name : _name.PlaceholderText;
+        _settings.Name = name.Length > 0 ? name : _settings.ColorName;
     }
 
     private void AddCharacterButtons()
@@ -155,7 +166,7 @@ public partial class PlayerSetup : PanelContainer
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
-            button.AddThemeConstantOverride("icon_max_width", CharacterPicture.Width);
+            button.AddThemeConstantOverride("icon_max_width", PictureWidth);
             button.AddThemeFontSizeOverride("font_size", 14);
             button.AddThemeColorOverride("icon_disabled_color", new Color(1, 1, 1, 0.25f));
             button.Pressed += () =>
@@ -204,7 +215,7 @@ public partial class PlayerSetup : PanelContainer
             var button = new Button
             {
                 Name = $"Color{i + 1}",
-                CustomMinimumSize = new Vector2(42, 42),
+                CustomMinimumSize = new Vector2(42, 34),
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
@@ -221,7 +232,7 @@ public partial class PlayerSetup : PanelContainer
                 }
                 else
                 {
-                    _settings.ColorIndex = index;
+                    _settings.ChangeColor(index);
                 }
 
                 LooksChanged?.Invoke();

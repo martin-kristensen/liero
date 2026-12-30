@@ -33,7 +33,7 @@ public sealed class Rope(Vector position, Vector velocity, int reach)
 
     public bool IsAttached { get; private set; }
 
-    /// <summary>Whether the throw missed. The hook then falls down, and is gone when it lands.</summary>
+    /// <summary>Whether the throw missed. The hook then falls down, until it hits something solid after all.</summary>
     public bool HasMissed { get; private set; }
 
     /// <summary>The rope only pulls while the worm is further away from the hook than this.</summary>
@@ -52,21 +52,25 @@ public sealed class Rope(Vector position, Vector velocity, int reach)
         HasMissed |= ++_flight > MaxFlight;
 
         var start = Position;
-        var steps = Math.Max(Math.Abs(_velocity.X), Math.Abs(_velocity.Y)) / Units.PerCell + 1;
-        for (var step = 1; step <= steps; step++)
+        var end = new Vector(start.X + _velocity.X, start.Y + _velocity.Y);
+        if (end.DistanceTo(wormCenter) > _reach)
         {
-            Position = new Vector(start.X + _velocity.X * step / steps, start.Y + _velocity.Y * step / steps);
-            if (IsInGround(terrain))
-            {
-                IsAttached = !HasMissed;
-                Length = Math.Min(_reach, Position.DistanceTo(wormCenter));
-                return IsAttached;
-            }
+            end = StopAtTheEnd(end, wormCenter);
         }
 
-        if (Position.DistanceTo(wormCenter) > _reach)
+        // One cell at a time, so it cannot skip past thin ground.
+        var way = end - start;
+        var steps = Math.Max(Math.Abs(way.X), Math.Abs(way.Y)) / Units.PerCell + 1;
+        for (var step = 1; step <= steps; step++)
         {
-            StopAtTheEnd(wormCenter);
+            Position = new Vector(start.X + way.X * step / steps, start.Y + way.Y * step / steps);
+            if (IsInGround(terrain))
+            {
+                IsAttached = true;
+                HasMissed = false;
+                Length = Math.Min(_reach, Position.DistanceTo(wormCenter));
+                return true;
+            }
         }
 
         return true;
@@ -117,8 +121,8 @@ public sealed class Rope(Vector position, Vector velocity, int reach)
         checksum.Add(Length);
     }
 
-    /// <summary>The rope is all out: it holds the hook back, which then only falls.</summary>
-    private void StopAtTheEnd(Vector wormCenter)
+    /// <summary>The rope is all out: it holds the hook back, which then only falls. Returns where it ends up.</summary>
+    private Vector StopAtTheEnd(Vector hook, Vector wormCenter)
     {
         if (!HasMissed)
         {
@@ -126,10 +130,10 @@ public sealed class Rope(Vector position, Vector velocity, int reach)
             _velocity = default;
         }
 
-        long distance = Position.DistanceTo(wormCenter);
-        Position = new Vector(
-            wormCenter.X + (int)((Position.X - wormCenter.X) * (long)_reach / distance),
-            wormCenter.Y + (int)((Position.Y - wormCenter.Y) * (long)_reach / distance));
+        long distance = hook.DistanceTo(wormCenter);
+        return new Vector(
+            wormCenter.X + (int)((hook.X - wormCenter.X) * (long)_reach / distance),
+            wormCenter.Y + (int)((hook.Y - wormCenter.Y) * (long)_reach / distance));
     }
 
     private bool IsInGround(Terrain terrain) =>

@@ -171,26 +171,67 @@ public class RopeTests
     [InlineData(20)]
     [InlineData(40)]
     [InlineData(60)]
-    public void A_throw_that_hits_nothing_stops_at_its_full_length_and_falls_down(int aimUp)
+    public void A_throw_that_hits_nothing_stops_at_its_full_length_and_falls_until_it_lands(int aimUp)
     {
         var (world, rope) = ThrowInTheOpen(aimUp);
         var worm = world.Worms[0];
         var longest = 0;
         var highest = int.MaxValue;
-        var ticks = 0;
+        var hasMissed = false;
 
-        while (worm.Rope != null && ticks++ < 600)
+        for (var tick = 0; tick < 600 && !rope.IsAttached; tick++)
         {
             longest = Math.Max(longest, rope.Position.DistanceTo(worm.Center));
             highest = Math.Min(highest, rope.Position.Y);
-            Assert.False(rope.IsAttached);
+            hasMissed |= rope.HasMissed;
             world.Step(PlayerInput.None);
         }
 
-        Assert.Null(worm.Rope);
-        Assert.True(rope.HasMissed);
+        Assert.True(hasMissed);
+        Assert.True(rope.IsAttached);
+        Assert.False(rope.HasMissed);
+        Assert.Same(rope, worm.Rope);
         Assert.InRange(longest, Rope.StartReach * 9 / 10, Rope.StartReach);
         Assert.True(rope.Position.Y > highest + 30 * Units.PerCell);
+    }
+
+    [Fact]
+    public void A_hook_that_falls_down_onto_a_ledge_holds_the_worm_until_it_jumps()
+    {
+        // There is nothing to hit on the way up, but a ledge below where the hook ends up.
+        var terrain = new Terrain(1000, 2000);
+        var world = new World(terrain, playerCount: 1);
+        var worm = world.Worms[0];
+        for (var tick = 0; tick < 30; tick++)
+        {
+            world.Step(PlayerInput.AimUp);
+        }
+
+        Run(world, PlayerInput.Jump, 1);
+        var rope = worm.Rope!;
+        for (var tick = 0; tick < 100 && !rope.HasMissed; tick++)
+        {
+            world.Step(PlayerInput.None);
+        }
+
+        Assert.True(rope.HasMissed);
+        for (var x = -60; x <= 60; x++)
+        {
+            terrain[Units.ToCell(rope.Position.X) + x, Units.ToCell(rope.Position.Y) + 30] = Cell.Rock;
+        }
+
+        for (var tick = 0; tick < 60 && !rope.IsAttached; tick++)
+        {
+            world.Step(PlayerInput.None);
+        }
+
+        Assert.True(rope.IsAttached);
+        Run(world, PlayerInput.None, 120);
+        Assert.Same(rope, worm.Rope);
+        Assert.InRange(worm.Center.DistanceTo(rope.Position), 0, Rope.StartReach + 30 * Units.PerCell);
+
+        Run(world, PlayerInput.Jump, 1);
+        Assert.Null(worm.Rope);
     }
 
     [Fact]

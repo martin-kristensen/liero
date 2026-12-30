@@ -117,7 +117,7 @@ public class PowerUpTests
             Run(world, PlayerInput.AimUp, 100);
             worm.ThrowRope();
             var longest = 0;
-            while (worm.Rope is { } rope)
+            while (worm.Rope is { IsAttached: false } rope)
             {
                 longest = Math.Max(longest, rope.Position.DistanceTo(worm.Center));
                 world.Step(PlayerInput.None);

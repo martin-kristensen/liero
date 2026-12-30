@@ -30,7 +30,8 @@ The player settings decide who plays each worm: a person, or an easy, normal or 
 you can watch them fight.
 
 Press jump in the air to throw the rope, and again to let go. The hook flies in an arc and takes your own speed with
-it. It holds you, but does not pull you in. If it hits nothing, it falls back down, and you can throw again at once.
+it. It holds you, but does not pull you in. If it hits nothing, it falls back down and holds on to
+what it lands on. While it falls, you can throw again at once.
 Push left and right in time with a swing to build up speed, and let go on the way up to fling yourself higher. Hold up
 while letting go to add a jump. Hold the climb button and press up or down to climb.
 

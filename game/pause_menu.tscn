@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://PauseMenu.cs" id="1"]
 [ext_resource type="Script" path="res://ControlsTable.cs" id="2"]
+[ext_resource type="PackedScene" path="res://volume_sliders.tscn" id="sliders"]
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
@@ -59,6 +60,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 theme_type_variation = &"BigButton"
 text = "Controls"
+
+[node name="SoundCard" type="PanelContainer" parent="Center/MainPage"]
+theme_override_styles/panel = SubResource("card")
+
+[node name="VolumeSliders" parent="Center/MainPage/SoundCard" instance=ExtResource("sliders")]
 
 [node name="MainMenu" type="Button" parent="Center/MainPage"]
 unique_name_in_owner = true

@@ -88,6 +88,12 @@ public static class GameSettings
     /// <summary>Whether hits push worms.</summary>
     public static bool KnockBack { get; set; } = true;
 
+    /// <summary>In percent. 0 is off.</summary>
+    public static int MusicVolume { get; set; } = 70;
+
+    /// <summary>In percent. 0 is off.</summary>
+    public static int SoundVolume { get; set; } = 100;
+
     /// <summary>Whether weapons can destroy crates.</summary>
     public static bool CratesCanBreak { get; set; }
 
@@ -135,6 +141,8 @@ public static class GameSettings
         file.SetValue(GameSection, "show_crate_contents", ShowCrateContents);
         file.SetValue(GameSection, "falls_hurt", FallsHurt);
         file.SetValue(GameSection, "knock_back", KnockBack);
+        file.SetValue(GameSection, "music_volume", MusicVolume);
+        file.SetValue(GameSection, "sound_volume", SoundVolume);
         file.SetValue(GameSection, "weapons_on_death", (int)WeaponsOnDeath);
         file.SetValue(GameSection, "weapons_left_out", WeaponsLeftOut.Select(weapon => weapon.Name).ToArray());
         for (var player = 0; player < Players.Length; player++)
@@ -200,6 +208,8 @@ public static class GameSettings
         ShowCrateContents = file.GetValue(GameSection, "show_crate_contents", ShowCrateContents).AsBool();
         FallsHurt = file.GetValue(GameSection, "falls_hurt", FallsHurt).AsBool();
         KnockBack = file.GetValue(GameSection, "knock_back", KnockBack).AsBool();
+        MusicVolume = Math.Clamp(file.GetValue(GameSection, "music_volume", MusicVolume).AsInt32(), 0, 100);
+        SoundVolume = Math.Clamp(file.GetValue(GameSection, "sound_volume", SoundVolume).AsInt32(), 0, 100);
         WeaponsOnDeath = (WeaponsOnDeath)LoadIndex(
             file, GameSection, "weapons_on_death", (int)WeaponsOnDeath, Enum.GetValues<WeaponsOnDeath>().Length);
         var leftOut = file.GetValue(GameSection, "weapons_left_out", Array.Empty<string>()).AsStringArray();

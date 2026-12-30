@@ -51,6 +51,11 @@ public partial class PauseMenu : Control
         {
             _continue.GrabFocus();
         }
+        else
+        {
+            // The volume may have changed.
+            GameSettings.Save();
+        }
     }
 
     private void ShowControls(bool isShown)
@@ -62,6 +67,7 @@ public partial class PauseMenu : Control
 
     private void LeaveGame()
     {
+        GameSettings.Save();
         GetTree().Paused = false;
         GetTree().ChangeSceneToFile(MapTrial.ReturnScene);
     }

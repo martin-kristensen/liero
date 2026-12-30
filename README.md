@@ -185,7 +185,8 @@ when the round is over.
 The rules report what happened each tick in `World.Events`. `game/Sounds.cs` and `game/Effects.cs` turn that
 into sound, flying dirt, flashes and shake. `game/Splatter.cs` colors the ground where a worm was hit, until that
 ground is destroyed or the round is over. Change volumes in `sounds.tscn`, and the screen shake on the
-Effects node in `main.tscn`. The sound files are made by `tools/make_sounds.py`,
+Effects node in `main.tscn`. The music is in `game/music.tscn`: add a track under "Menu" or "Match" there, and it plays in turn
+with the others. Where it comes from is in `game/music/CREDITS.md`. The sound files are made by `tools/make_sounds.py`,
 except the recordings listed in `game/sounds/CREDITS.md`.
 
 Headings and big buttons use the font `game/mayhem.ttf`, which has the letters of the

@@ -22,6 +22,7 @@ public partial class Sounds : Node
         foreach (var child in GetChildren())
         {
             var player = (AudioStreamPlayer)child;
+            player.Bus = "Sounds";
             if (player.Stream is not AudioStreamRandomizer varied)
             {
                 varied = new AudioStreamRandomizer();

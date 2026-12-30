@@ -24,6 +24,7 @@ public partial class Menu : Control
         AddPage("PlayerPage", "%PlayerSettings");
         AddPage("WeaponPage", "%WeaponSettings");
         AddPage("KeyPage", "%KeySettings");
+        AddPage("SoundPage", "%SoundSettings");
         _keyPage = GetNode<KeyPage>("KeyPage");
         GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
 

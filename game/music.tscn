@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Music.cs" id="script"]
+[ext_resource type="AudioStream" path="res://music/blue_skies.mp3" id="blue_skies"]
+[ext_resource type="AudioStream" path="res://music/final_level.mp3" id="final_level"]
+[ext_resource type="AudioStream" path="res://music/abducted.mp3" id="abducted"]
+
+[node name="Music" type="Node"]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Menu" type="Node" parent="."]
+
+[node name="BlueSkies" type="AudioStreamPlayer" parent="Menu"]
+stream = ExtResource("blue_skies")
+volume_db = -11.0
+bus = &"Music"
+
+[node name="Match" type="Node" parent="."]
+
+[node name="FinalLevel" type="AudioStreamPlayer" parent="Match"]
+stream = ExtResource("final_level")
+volume_db = -10.0
+bus = &"Music"
+
+[node name="Abducted" type="AudioStreamPlayer" parent="Match"]
+stream = ExtResource("abducted")
+volume_db = -13.5
+bus = &"Music"

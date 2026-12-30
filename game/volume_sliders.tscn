@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://VolumeSliders.cs" id="script"]
+[ext_resource type="AudioStream" path="res://sounds/pickup_1.wav" id="example"]
+
+[node name="VolumeSliders" type="GridContainer"]
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 12
+columns = 3
+script = ExtResource("script")
+
+[node name="Example" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("example")
+volume_db = -8.0
+bus = &"Sounds"

@@ -59,6 +59,7 @@
 [ext_resource type="AudioStream" path="res://sounds/land_hard.wav" id="land_hard"]
 [ext_resource type="AudioStream" path="res://sounds/shot_dart.wav" id="shot_dart"]
 [ext_resource type="AudioStream" path="res://sounds/shot_eagle.wav" id="shot_eagle"]
+[ext_resource type="AudioStream" path="res://sounds/shot_gauss.wav" id="shot_gauss"]
 [ext_resource type="AudioStream" path="res://sounds/beep.wav" id="beep"]
 [ext_resource type="AudioStream" path="res://sounds/mini_launch.wav" id="mini_launch"]
 [ext_resource type="AudioStream" path="res://sounds/shot_winchester.wav" id="shot_winchester"]
@@ -141,6 +142,11 @@ max_polyphony = 4
 stream = SubResource("explosions")
 volume_db = -7.0
 max_polyphony = 6
+
+[node name="ShotGauss" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_gauss")
+volume_db = -8.0
+max_polyphony = 3
 
 [node name="BigExplosion" type="AudioStreamPlayer" parent="."]
 stream = SubResource("explosions")

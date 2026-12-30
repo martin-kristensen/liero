@@ -19,6 +19,7 @@ public partial class GunView : Node3D
         [Weapon.HeavyShotgun] = "HeavyShotgun",
         [Weapon.Grenade] = "Grenade",
         [Weapon.Explosives] = "Explosives",
+        [Weapon.GaussGun] = "GaussGun",
         [Weapon.Mine] = "Mine",
         [Weapon.ClusterLauncher] = "ClusterLauncher",
         [Weapon.RailGun] = "RailGun",

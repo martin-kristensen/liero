@@ -144,6 +144,8 @@ takes five seconds to reload.
 The rail gun fires a beam that hits at once, straight across the map. It drills a thin tunnel through up to 80 cells of
 dirt and hits worms behind it, but rock stops it. A hit leaves a healthy worm with 5 health. It takes three seconds to
 reload.
+The Gauss gun fires a heavy slug through all dirt and every worm in its way, until it hits rock. Two hits kill. It has four
+shots, and kicks so hard that a shot straight down works like a jump.
 The uzi empties its 20 shots in one second, but each hurts less than one from the light machine gun. The sniper rifle
 has a long line to aim with instead of a dot, and hits exactly there: three hits kill a healthy worm. So do three hits
 from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The Desert Eagle also needs three hits. It fires

@@ -10,6 +10,8 @@ public sealed class Projectile
     private const int TenthsPerRadian = 573;
 
     private readonly int _fuse;
+    private readonly List<Vector> _path = [];
+    private readonly HashSet<object> _passed = [];
     private Worm? _hitWorm;
     private Crate? _hitCrate;
     private int _age;
@@ -49,6 +51,15 @@ public sealed class Projectile
 
     /// <summary>The last place it was outside the ground. A shot that hits rock ends inside it.</summary>
     internal Vector LastOpenPosition { get; private set; }
+
+    /// <summary>For shots that go through things: the places it came past in the last tick, at most one cell apart.</summary>
+    internal IReadOnlyList<Vector> Path => _path;
+
+    /// <summary>Whether it went through this worm or crate in the last tick, and had not done so before.</summary>
+    internal bool GoesThrough(Worm worm) => worm != Owner && _path.Any(worm.Contains) && _passed.Add(worm);
+
+    /// <inheritdoc cref="GoesThrough(Worm)"/>
+    internal bool GoesThrough(Crate crate) => _path.Any(crate.Contains) && _passed.Add(crate);
 
     /// <summary>The shot it came from.</summary>
     internal Shot Shot { get; }
@@ -152,6 +163,10 @@ public sealed class Projectile
             Velocity.X * (100 - Weapon.Drag) / 100,
             Velocity.Y * (100 - Weapon.Drag) / 100 + Weapon.Gravity);
         var start = Position;
+        if (Weapon.Pierces)
+        {
+            return Drill(terrain);
+        }
 
         // Check the whole path in steps of at most one cell, so a fast shot cannot skip a thin wall.
         var steps = Math.Max(Math.Abs(Velocity.X), Math.Abs(Velocity.Y)) / Units.PerCell + 1;
@@ -187,6 +202,27 @@ public sealed class Projectile
             {
                 return true;
             }
+        }
+
+        return false;
+    }
+
+    /// <summary>Flies on through everything but rock.</summary>
+    private bool Drill(Terrain terrain)
+    {
+        _path.Clear();
+        var start = Position;
+        var steps = Math.Max(Math.Abs(Velocity.X), Math.Abs(Velocity.Y)) / Units.PerCell + 1;
+        for (var step = 1; step <= steps; step++)
+        {
+            Position = new Vector(start.X + Velocity.X * step / steps, start.Y + Velocity.Y * step / steps);
+            if (terrain[Units.ToCell(Position.X), Units.ToCell(Position.Y)] == Cell.Rock)
+            {
+                return true;
+            }
+
+            LastOpenPosition = Position;
+            _path.Add(Position);
         }
 
         return false;
@@ -246,6 +282,7 @@ public sealed class Projectile
         checksum.Add(_ticksSinceGround);
         checksum.Add(_hasLeftOwner ? 1 : 0);
         checksum.Add(_heading);
+        checksum.Add(_passed.Count);
     }
 
     private int BlastDamageAt(Vector place) => ShareAt(Weapon.BlastDamage, place);

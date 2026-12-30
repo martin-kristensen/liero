@@ -35,6 +35,7 @@ public sealed class ProjectileView
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
+    private readonly PackedScene _slug = GD.Load<PackedScene>("res://slug.tscn");
     private readonly PackedScene _explosives = GD.Load<PackedScene>("res://explosives.tscn");
     private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
     private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
@@ -53,6 +54,7 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.MiniRockets ? _miniRocket
         : projectile.Weapon == Weapon.Grenade ? _grenade
         : projectile.Weapon == Weapon.Explosives ? _explosives
+        : projectile.Weapon == Weapon.GaussGun ? _slug
         : projectile.Weapon == Weapon.Mine ? _mine
         : projectile.Weapon == Weapon.FloatingMine ? _floatingMine
         : projectile.Weapon == Weapon.ClusterLauncher ? _clusterShell

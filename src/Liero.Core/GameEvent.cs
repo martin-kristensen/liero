@@ -16,6 +16,9 @@ public enum GameEventKind
 
     /// <summary>Explosives count down.</summary>
     Beeped,
+
+    /// <summary>A shot that flies on made a piece of tunnel.</summary>
+    Drilled,
     Dug,
 
     /// <summary>A shot left a blob of dirt.</summary>

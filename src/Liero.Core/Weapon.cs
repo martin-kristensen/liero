@@ -230,6 +230,25 @@ public sealed record Weapon
         KnockBack = 1400,
     };
 
+    /// <summary>
+    /// A heavy slug that flies through all dirt and everyone in its way, until it hits rock. Two hits kill. The kick
+    /// throws its owner backwards.
+    /// </summary>
+    public static readonly Weapon GaussGun = new()
+    {
+        Name = "Gauss gun",
+        FireDelay = 60,
+        Speed = 6000,
+        Gravity = 0,
+        Pierces = true,
+        BlastRadius = 6,
+        HitDamage = 55,
+        MagazineSize = 4,
+        Cooldown = 180,
+        KnockBack = 2200,
+        Kick = 1600,
+    };
+
     /// <summary>Empties its small magazine in one second. Each bullet hurts less than one from the light machine gun.</summary>
     public static readonly Weapon Uzi = new()
     {
@@ -482,7 +501,7 @@ public sealed record Weapon
         Grenade, PoisonGrenade, Explosives, Mine, FloatingMine, SpikeBalls,
 
         // Everything else
-        Flamethrower, RailGun, Zapper, DirtGun,
+        Flamethrower, RailGun, GaussGun, Zapper, DirtGun,
     ];
 
     /// <summary>The weapons in crates, unless the world is told otherwise.</summary>
@@ -588,6 +607,9 @@ public sealed record Weapon
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }
+
+    /// <summary>Whether its shots go on through dirt, worms and crates. Only rock stops them.</summary>
+    public bool Pierces { get; init; }
 
     /// <summary>Whether it lies where it lands, and beeps until its time is up.</summary>
     public bool LiesStill { get; init; }

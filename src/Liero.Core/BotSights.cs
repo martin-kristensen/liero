@@ -27,7 +27,7 @@ internal static class BotSights
     /// <summary>A shot that takes this long to arrive only hits half the time.</summary>
     private const int LongFlight = 90;
 
-    /// <summary>A beam goes through much more, but it would be unfair to be shot through a thick wall.</summary>
+    /// <summary>Some shots go through much more, but it would be unfair to be shot through a thick wall.</summary>
     private const int MostDirt = 8;
 
     /// <summary>Stay this far from the small grenades of a cluster.</summary>
@@ -118,9 +118,26 @@ internal static class BotSights
             weapon.Fuse + weapon.FuseSpread / 2,
             angle);
         Worm[] worms = [worm, target];
+        var dirt = 0;
         for (var tick = 1; tick <= MaxFlight; tick++)
         {
-            if (shot.Step(terrain, worms, [], Ignored))
+            var hasHitGround = shot.Step(terrain, worms, [], Ignored);
+            if (weapon.Pierces)
+            {
+                dirt += shot.Path.Count(point => terrain.IsSolid(Units.ToCell(point.X), Units.ToCell(point.Y)));
+                if (dirt > MostDirt)
+                {
+                    return 0;
+                }
+
+                if (shot.Path.Any(target.Contains))
+                {
+                    return target.GuessDamageToTake(weapon.HitDamage * worm.DamagePercent / 100)
+                        * LongFlight / (LongFlight + tick);
+                }
+            }
+
+            if (hasHitGround)
             {
                 Ignored.Clear();
                 var hurtsItself = worm.GuessDamageToTake(DamageOf(shot, worm, CloudMargin) * worm.DamagePercent / 100);

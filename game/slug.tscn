@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="slug_material"]
+shading_mode = 0
+albedo_color = Color(0.9, 0.97, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.65, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="trail_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.6, 1, 0.45)
+
+[sub_resource type="CylinderMesh" id="slug_flying"]
+material = SubResource("slug_material")
+top_radius = 0.05
+bottom_radius = 0.09
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="glow_flying"]
+material = SubResource("glow_material")
+top_radius = 0.08
+bottom_radius = 0.05
+height = 0.36
+
+[sub_resource type="CylinderMesh" id="trail_flying"]
+material = SubResource("trail_material")
+top_radius = 0.05
+bottom_radius = 0
+height = 1.1
+
+[node name="Slug" type="Node3D"]
+
+[node name="Slug" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("slug_flying")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+position = Vector3(-0.3, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("glow_flying")
+
+[node name="Trail" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("trail_flying")

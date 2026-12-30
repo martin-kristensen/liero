@@ -438,3 +438,10 @@ save("mini_launch", mix(
 
 # The clock on the explosives. Short, since the last beeps follow each other closely.
 save("beep", fade(sweep(0.06, 1250, 1250, square), 2))
+
+# The Gauss gun: a deep electric thump as the coils let go of the slug, and a hum that dies out.
+coils = [a * (0.5 + 0.5 * b) for a, b in zip(sweep(0.6, 420, 60, square), sweep(0.6, 70, 30), strict=True)]
+save("shot_gauss", mix(
+    (1.3, crunch(fade(sweep(0.4, 150, 30), 4), 2)),
+    (0.6, fade(thin(noise(0.1, 9000, 2500), 700), 7)),
+    (0.45, fade(soften(coils, 1800), 4))))

@@ -30,7 +30,7 @@ internal sealed class BotFriends(World world)
     private static bool IsInDanger(Worm worm, Worm? enemy, Worm friend)
     {
         // Not beyond the enemy, which stops most shots.
-        var length = Math.Min(Reach, enemy == null ? Reach : enemy.Center.DistanceTo(worm.Center));
+        var length = Math.Min(Reach, enemy == null || worm.Weapon is { Pierces: true } ? Reach : enemy.Center.DistanceTo(worm.Center));
         var shot = worm.ShotVelocity(spread: 0, length);
         var end = new Vector(worm.Center.X + shot.X, worm.Center.Y + shot.Y);
         if (friend.Center.DistanceToPath(worm.Center, end) <= Margin)

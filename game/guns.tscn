@@ -899,6 +899,69 @@ height = 0.02
 material = SubResource("red_material")
 size = Vector3(0.12, 0.1, 0.12)
 
+[sub_resource type="StandardMaterial3D" id="copper_material"]
+albedo_color = Color(0.85, 0.45, 0.22, 1)
+metallic = 0.3
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="barrel_gaussgun"]
+material = SubResource("dark_material")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="coil1_gaussgun"]
+material = SubResource("copper_material")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="coil2_gaussgun"]
+material = SubResource("copper_material")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="coil3_gaussgun"]
+material = SubResource("copper_material")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="coil4_gaussgun"]
+material = SubResource("copper_material")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.07
+
+[sub_resource type="BoxMesh" id="muzzle_gaussgun"]
+material = SubResource("metal_material")
+size = Vector3(0.07, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="body_gaussgun"]
+material = SubResource("metal_material")
+size = Vector3(0.32, 0.24, 0.18)
+
+[sub_resource type="BoxMesh" id="cell_gaussgun"]
+material = SubResource("zap_material")
+size = Vector3(0.18, 0.07, 0.04)
+
+[sub_resource type="BoxMesh" id="backcell_gaussgun"]
+material = SubResource("zap_material")
+size = Vector3(0.18, 0.07, 0.04)
+
+[sub_resource type="BoxMesh" id="stock_gaussgun"]
+material = SubResource("dark_material")
+size = Vector3(0.16, 0.16, 0.12)
+
+[sub_resource type="BoxMesh" id="grip_gaussgun"]
+material = SubResource("dark_material")
+size = Vector3(0.09, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="rail_gaussgun"]
+material = SubResource("copper_material")
+size = Vector3(0.22, 0.05, 0.08)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1911,3 +1974,61 @@ mesh = SubResource("clock_explosives")
 position = Vector3(0.42, 0, -0.13)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("face_explosives")
+
+[node name="GaussGun" type="Node3D" parent="."]
+position = Vector3(0.1, 0, 0)
+visible = false
+
+[node name="Barrel" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.5, 0.04, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("barrel_gaussgun")
+
+[node name="Coil1" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.33, 0.04, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("coil1_gaussgun")
+
+[node name="Coil2" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.45, 0.04, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("coil2_gaussgun")
+
+[node name="Coil3" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.57, 0.04, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("coil3_gaussgun")
+
+[node name="Coil4" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.69, 0.04, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("coil4_gaussgun")
+
+[node name="Muzzle" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.8, 0.04, 0)
+mesh = SubResource("muzzle_gaussgun")
+
+[node name="Body" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.1, 0.03, 0)
+mesh = SubResource("body_gaussgun")
+
+[node name="Cell" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.1, 0.05, 0.08)
+mesh = SubResource("cell_gaussgun")
+
+[node name="BackCell" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.1, 0.05, -0.08)
+mesh = SubResource("backcell_gaussgun")
+
+[node name="Stock" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(-0.13, 0, 0)
+mesh = SubResource("stock_gaussgun")
+
+[node name="Grip" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.06, -0.16, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("grip_gaussgun")
+
+[node name="Rail" type="MeshInstance3D" parent="GaussGun"]
+position = Vector3(0.12, 0.175, 0)
+mesh = SubResource("rail_gaussgun")

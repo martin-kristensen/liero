@@ -426,24 +426,12 @@ public sealed class World
         owner.Stats.AddShot(weapon);
         var path = Beam.Trace(Terrain, owner, weapon.BeamDepth);
 
-        // Find all the ground first, since each hole also removes a bit of what comes next.
-        var removed = 0;
-        foreach (var point in path.Where(IsInGround).ToList())
-        {
-            removed += Terrain.Blast(Units.ToCell(point.X), Units.ToCell(point.Y), weapon.BlastRadius);
-        }
-
+        var removed = DigAlong(path, weapon.BlastRadius);
         owner.Stats.DirtRemoved += removed;
 
         _events.Add(new GameEvent(GameEventKind.ShotFired, owner.Center, weapon, Amount: removed, BeamEnd: path[^1]));
 
-        foreach (var mine in _projectiles.Where(projectile => projectile.Weapon.TriggerRadius > 0))
-        {
-            if (path.Any(point => point.DistanceTo(mine.Position) <= ReachToMines))
-            {
-                mine.SetOff();
-            }
-        }
+        SetOffMinesAt(path);
 
         foreach (var worm in _targets[owner].Where(worm => worm != owner && worm.IsAlive && path.Any(worm.Contains)))
         {
@@ -454,6 +442,52 @@ public sealed class World
         HurtCrates(crate => path.Any(crate.Contains) ? weapon.HitDamage : 0, owner, shot.DamagePercent);
 
         EndRoundIfWon(owner);
+    }
+
+    /// <summary>Makes a tunnel, and hurts everything the shot went through in this tick.</summary>
+    private void Drill(Projectile projectile)
+    {
+        var (owner, weapon, shot) = (projectile.Owner, projectile.Weapon, projectile.Shot);
+        var removed = DigAlong(projectile.Path, weapon.BlastRadius);
+        owner.Stats.DirtRemoved += removed;
+        if (removed > 0)
+        {
+            _events.Add(new GameEvent(GameEventKind.Drilled, projectile.Position, weapon, Amount: removed));
+        }
+
+        SetOffMinesAt(projectile.Path);
+        foreach (var worm in _targets[owner].Where(worm => worm.IsAlive && projectile.GoesThrough(worm)))
+        {
+            Hurt(worm, weapon.HitDamage, weapon, shot, owner, projectile.Velocity);
+            Push(worm, projectile.Velocity.WithLength(weapon.KnockBack), owner);
+        }
+
+        HurtCrates(crate => projectile.GoesThrough(crate) ? weapon.HitDamage : 0, owner, shot.DamagePercent);
+        EndRoundIfWon(owner);
+    }
+
+    /// <summary>Returns the number of cells removed.</summary>
+    private int DigAlong(IReadOnlyList<Vector> path, int radius)
+    {
+        // Find all the ground first, since each hole also removes a bit of what comes next.
+        var removed = 0;
+        foreach (var point in path.Where(IsInGround).ToList())
+        {
+            removed += Terrain.Blast(Units.ToCell(point.X), Units.ToCell(point.Y), radius);
+        }
+
+        return removed;
+    }
+
+    private void SetOffMinesAt(IReadOnlyList<Vector> path)
+    {
+        foreach (var mine in _projectiles.Where(projectile => projectile.Weapon.TriggerRadius > 0))
+        {
+            if (path.Any(point => point.DistanceTo(mine.Position) <= ReachToMines))
+            {
+                mine.SetOff();
+            }
+        }
     }
 
     private bool IsInGround(Vector position) =>
@@ -476,6 +510,11 @@ public sealed class World
             if (projectile.Weapon.ExplodesOnHit)
             {
                 SetOffFloatingMines(start, projectile.Position);
+            }
+
+            if (projectile.Weapon.Pierces)
+            {
+                Drill(projectile);
             }
 
             if (mustExplode)

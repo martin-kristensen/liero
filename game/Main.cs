@@ -254,6 +254,13 @@ public partial class Main : Node3D
         var gamepad = Controller.Gamepad((int)index);
         if (_match != null)
         {
+            var isPlaying = _match.Lobby.Seats.Any(seat =>
+                seat.Owner == _match.Lobby.You && GameSettings.AllPlayers[seat.Slot].Controller == gamepad);
+            if (!isConnected && isPlaying && _world.Winner == null)
+            {
+                _pauseMenu.AskAfterLostGamepad();
+            }
+
             return;
         }
 

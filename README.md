@@ -178,6 +178,7 @@ and more than one can share a computer. Everyone needs the same version of the g
 
 - Only button presses are sent. Each computer plays the whole match by itself, and once per second they check that they
   still agree. `src/Liero.Core/Network` puts the presses together, and `game/Network*.cs` has the connection and the lobby.
+- A pause is for everyone, and anyone can go on. When a gamepad is unplugged, the match pauses by itself.
 - The game uses UDP port 47810, and 47811 to find games. Windows asks about the firewall the first time someone hosts.
 - To try it on one computer, start the game twice. Join with the list or with the address 127.0.0.1.
 

@@ -27,6 +27,8 @@ public abstract class NetworkSide : IDisposable
 
     public ITurns? Turns { get; protected set; }
 
+    public PauseState Pause { get; private set; } = PauseState.Playing;
+
     public abstract bool IsHost { get; }
 
     /// <summary>What the match is waiting for, if it is.</summary>
@@ -41,6 +43,9 @@ public abstract class NetworkSide : IDisposable
 
     /// <summary>There is no connection any more. Tells why.</summary>
     public event Action<string>? Closed;
+
+    /// <summary>The match was paused or goes on, on all computers.</summary>
+    public event Action? PauseChanged;
 
     /// <summary>Something that the players should know, but that does not stop the match.</summary>
     public event Action<string>? News;
@@ -91,6 +96,9 @@ public abstract class NetworkSide : IDisposable
     /// <summary>Lets the computers find out if they do not agree any more.</summary>
     public abstract void Compare(WorldChecksum checksum);
 
+    /// <summary>Pauses the match for everyone, or goes on. Anyone can do both.</summary>
+    public abstract void Ask(PauseRequest request);
+
     /// <summary>Leaves the match, but not the lobby. Only the host can do that, since it does it for everyone.</summary>
     public abstract void EndMatch();
 
@@ -120,7 +128,20 @@ public abstract class NetworkSide : IDisposable
 
     protected void RaiseLobbyChanged() => LobbyChanged?.Invoke();
 
-    protected void RaiseMatchStarted() => MatchStarted?.Invoke();
+    protected void RaiseMatchStarted()
+    {
+        Pause = PauseState.Playing;
+        MatchStarted?.Invoke();
+    }
+
+    protected void ChangePause(PauseState pause)
+    {
+        if (Match != null && Pause != pause)
+        {
+            Pause = pause;
+            PauseChanged?.Invoke();
+        }
+    }
 
     protected void RaiseMatchEnded(string reason)
     {

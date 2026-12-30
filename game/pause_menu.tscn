@@ -50,6 +50,11 @@ theme_override_font_sizes/font_size = 48
 text = "Paused"
 horizontal_alignment = 1
 
+[node name="Reason" type="Label" parent="Center/MainPage"]
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
+
 [node name="Continue" type="Button" parent="Center/MainPage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
@@ -67,6 +72,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 theme_type_variation = &"BigButton"
 text = "Assign controllers"
+
+[node name="OwnControllers" type="VBoxContainer" parent="Center/MainPage"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
 
 [node name="SoundCard" type="PanelContainer" parent="Center/MainPage"]
 theme_override_styles/panel = SubResource("card")

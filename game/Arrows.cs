@@ -105,7 +105,9 @@ public partial class Arrows : Control
                     point with { X = area.Position.X },
                     point with { X = area.End.X },
                 ];
-                return ways.Where(edge.HasPoint).MinBy(point.DistanceSquaredTo);
+
+                // A little more room, since a rectangle does not count its own right and bottom sides as inside.
+                return ways.Where(edge.Grow(1).HasPoint).MinBy(point.DistanceSquaredTo);
             }
         }
 

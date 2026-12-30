@@ -46,7 +46,8 @@ public partial class Network : Node
         return clean.Length > 0 ? clean : "Computer";
     }
 
-    public override void _EnterTree()
+    /// <summary>Already here, since the first scene can be made before this is in the tree.</summary>
+    public Network()
     {
         Instance = this;
         ProcessMode = ProcessModeEnum.Always;

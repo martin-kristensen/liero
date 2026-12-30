@@ -66,6 +66,8 @@ public sealed class NetworkGuest : NetworkSide
 
     public override void Compare(WorldChecksum checksum) => Send(_host!, MessageKind.Checksum, checksum);
 
+    public override void Ask(PauseRequest request) => Send(_host!, MessageKind.AskForPause, request);
+
     public override void EndMatch()
     {
     }
@@ -104,6 +106,12 @@ public sealed class NetworkGuest : NetworkSide
                     .Where(seat => match.Lobby.Seats[seat].Owner == match.Lobby.You);
                 Turns = new GuestTurns(own, match.Lobby.Seats.Length, match.Delay);
                 RaiseMatchStarted();
+                break;
+            case MessageKind.Pause when Message.Read<PauseState>(message) is { } pause:
+                ChangePause(pause);
+                break;
+            case MessageKind.News:
+                RaiseNews(Message.Read<string>(message) ?? "");
                 break;
             case MessageKind.End:
                 RaiseMatchEnded(Message.Read<string>(message) ?? "");

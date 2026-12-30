@@ -24,6 +24,9 @@ public sealed class NetworkHost : NetworkSide
     private int _nextNumber = HostTurns.Host + 1;
     private int _rounds;
 
+    /// <summary>The number of the computer that paused the match.</summary>
+    private int _pausedBy;
+
     private sealed class Guest(int number, ENetPacketPeer peer, string computer)
     {
         public int Number => number;
@@ -49,7 +52,7 @@ public sealed class NetworkHost : NetworkSide
         get
         {
             var late = (Turns as HostTurns)?.WaitingFor.ToHashSet() ?? [];
-            return string.Join(" and ", _guests.Values.Where(guest => late.Contains(guest.Number)).Select(guest => guest.Computer));
+            return string.Join(" and ", late.Select(NameOf));
         }
     }
 
@@ -117,6 +120,8 @@ public sealed class NetworkHost : NetworkSide
         RaiseMatchStarted();
     }
 
+    public override void Ask(PauseRequest request) => SetPause(HostTurns.Host, request);
+
     public override void EndMatch() => EndMatch("");
 
     public override void SendTurns()
@@ -175,8 +180,14 @@ public sealed class NetworkHost : NetworkSide
         if (Turns is HostTurns turns)
         {
             turns.Drop(guest.Number);
-            var hadWorms = Match!.Lobby.Seats.Any(seat => seat.Owner == guest.Number);
-            RaiseNews($"{guest.Computer} is gone.{(hadWorms ? " A bot takes over." : "")}");
+            var worms = Match!.Lobby.Seats.Count(seat => seat.Owner == guest.Number);
+            Tell($"{NameOf(guest.Number, guest.Computer)} left.{worms switch { 0 => "", 1 => " A bot takes over.", _ => " Bots take over." }}");
+
+            // People leave from the pause menu, and then the others want to go on.
+            if (_pausedBy == guest.Number)
+            {
+                SetPause(guest.Number, new PauseRequest(IsPaused: false, HasLostGamepad: false));
+            }
         }
 
         PeopleChanged();
@@ -210,7 +221,49 @@ public sealed class NetworkHost : NetworkSide
                 guest.Checksums[checksum.Tick] = checksum.Value;
                 Compare(guest, checksum.Tick);
                 break;
+            case MessageKind.AskForPause when Message.Read<PauseRequest>(message) is { } request:
+                SetPause(guest.Number, request);
+                break;
         }
+    }
+
+    /// <summary>The people on a computer in the match, since they know each other's names better than those of the computers.</summary>
+    private string NameOf(int number) => NameOf(number, "someone");
+
+    private string NameOf(int number, string otherwise)
+    {
+        var names = Match?.Lobby.Seats.Where(seat => seat.Owner == number).Select(seat => seat.Person.Name).ToList() ?? [];
+        return names.Count > 0 ? string.Join(" and ", names) : otherwise;
+    }
+
+    private void SetPause(int number, PauseRequest request)
+    {
+        if (Match == null || request.IsPaused == Pause.IsPaused)
+        {
+            return;
+        }
+
+        _pausedBy = number;
+        var name = NameOf(number);
+        var pause = !request.IsPaused
+            ? PauseState.Playing
+            : new PauseState(IsPaused: true, request.HasLostGamepad ? $"{name}'s gamepad was unplugged" : $"By {name}");
+        foreach (var guest in _guests.Values)
+        {
+            Send(guest.Peer, MessageKind.Pause, pause);
+        }
+
+        ChangePause(pause);
+    }
+
+    private void Tell(string news)
+    {
+        foreach (var guest in _guests.Values)
+        {
+            Send(guest.Peer, MessageKind.News, news);
+        }
+
+        RaiseNews(news);
     }
 
     protected override void OnTurns(ENetPacketPeer peer, byte[] packet)

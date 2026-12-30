@@ -29,14 +29,17 @@ public static class LocalPeople
         KeyBinds.Apply();
     }
 
-    /// <summary>Gives a player the next controller that nobody else here plays with.</summary>
+    /// <summary>Gives a player the next controller that nobody else here plays with, if there is one.</summary>
     public static void ChangeController(PlayerSettings player)
     {
         var free = Controller.AllConnected
             .Where(controller => Players.All(other => other == player || other.Controller != controller))
             .ToList();
-        Give(player, free[(free.IndexOf(player.Controller!) + 1) % free.Count]);
-        KeyBinds.Apply();
+        if (free.Count > 0)
+        {
+            Give(player, free[(free.IndexOf(player.Controller!) + 1) % free.Count]);
+            KeyBinds.Apply();
+        }
     }
 
     /// <summary>If someone who is not here has it in their settings, the two swap.</summary>

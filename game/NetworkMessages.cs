@@ -13,12 +13,15 @@ public enum MessageKind : byte
     People,
     SwitchTeam,
     Checksum,
+    AskForPause,
 
     // From the host to the guests.
     Refused,
     Lobby,
     Start,
     End,
+    Pause,
+    News,
 }
 
 /// <summary>The first thing a guest says.</summary>
@@ -81,6 +84,17 @@ public sealed record Lobby(int You, string Host, MatchRules Rules, string Map, S
 /// <param name="Delay">Ticks from when a button is pressed until it counts.</param>
 /// <param name="Map">See <see cref="Core.Network.TerrainPacker"/>.</param>
 public sealed record MatchStart(int Round, uint Seed, int Delay, byte[] Map, Lobby Lobby);
+
+/// <summary>Someone wants to stop the match for a while, or go on.</summary>
+/// <param name="HasLostGamepad">Whether it is because a gamepad was unplugged.</param>
+public sealed record PauseRequest(bool IsPaused, bool HasLostGamepad);
+
+/// <summary>Whether the match is paused for everyone.</summary>
+/// <param name="Reason">Who did it, or why.</param>
+public sealed record PauseState(bool IsPaused, string Reason)
+{
+    public static readonly PauseState Playing = new(IsPaused: false, "");
+}
 
 public sealed record WorldChecksum(int Round, int Tick, uint Value);
 

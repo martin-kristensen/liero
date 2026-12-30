@@ -24,6 +24,10 @@ public partial class WormModel : Node3D
     private const int BlinkEveryTicks = 200;
     private const int BlinkTicks = 8;
 
+    // The green glow of poison slowly comes and goes.
+    private const float PoisonPulse = 0.12f;
+    private static readonly Color PoisonColor = new(0.1f, 0.75f, 0f);
+
     private const string DarkGroup = "dark";
     private const float Darkness = 0.45f;
 
@@ -39,6 +43,7 @@ public partial class WormModel : Node3D
     private float _wigglePhase;
     private float _stretch;
     private float _stretchSpeed;
+    private Color _color;
     private float _hurtGlow;
     private float _previousFall;
     private int _previousHealth;
@@ -61,6 +66,12 @@ public partial class WormModel : Node3D
     }
 
     public void SetColor(Color color)
+    {
+        _color = color;
+        ShowColor(color);
+    }
+
+    private void ShowColor(Color color)
     {
         _skin.AlbedoColor = color;
         _darkSkin.AlbedoColor = color.Darkened(Darkness);
@@ -87,7 +98,7 @@ public partial class WormModel : Node3D
         Turn(worm, run);
         Wiggle(run);
         Stretch(worm.Velocity.Y / FallSpeed);
-        GlowWhenHurt(worm.Health);
+        Glow(worm);
 
         _head.Rotation = new Vector3(0, 0, Mathf.DegToRad(worm.Aim / 10f) * 0.4f);
         _eyes.Scale = new Vector3(1, _ticks % BlinkEveryTicks < BlinkTicks ? 0.1f : 1, 1);
@@ -130,10 +141,21 @@ public partial class WormModel : Node3D
         Scale = new Vector3(thickness, _stretch, thickness);
     }
 
-    private void GlowWhenHurt(int health)
+    private void Glow(Worm worm)
     {
-        _hurtGlow = health < _previousHealth ? 1 : _hurtGlow * 0.85f;
-        _previousHealth = health;
-        _skin.Emission = _darkSkin.Emission = new Color(_hurtGlow, _hurtGlow * 0.6f, _hurtGlow * 0.6f);
+        // Poison takes one health at a time, and then the green glow is enough.
+        var lost = _previousHealth - worm.Health;
+        _hurtGlow = lost > (worm.IsPoisoned ? 1 : 0) ? 1 : _hurtGlow * 0.85f;
+        _previousHealth = worm.Health;
+
+        var glow = new Color(_hurtGlow, _hurtGlow * 0.6f, _hurtGlow * 0.6f);
+
+        // In between, the worm has its own color, so the players can still tell the worms apart.
+        var poison = worm.IsPoisoned ? 0.5f + 0.5f * Mathf.Sin(_ticks * PoisonPulse) : 0;
+        glow += PoisonColor * poison;
+
+        // Bright colors would hide the glow, so the worm also gets darker.
+        ShowColor(_color.Darkened(0.5f * poison));
+        _skin.Emission = _darkSkin.Emission = glow;
     }
 }

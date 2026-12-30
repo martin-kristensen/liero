@@ -298,6 +298,37 @@ public sealed record Weapon
         Cooldown = 240,
     };
 
+    /// <summary>Small hits that keep hurting for a while. Another hit makes the poison last longer, not hurt more.</summary>
+    public static readonly Weapon PoisonDarts = new()
+    {
+        Name = "Poison darts",
+        FireDelay = 40,
+        Speed = 6000,
+        Gravity = 5,
+        BlastRadius = 0,
+        HitDamage = 10,
+        PoisonTime = 480,
+        MagazineSize = 6,
+        Cooldown = 120,
+    };
+
+    /// <summary>Hardly explodes, but leaves a cloud of poison. Its owner is not safe either.</summary>
+    public static readonly Weapon PoisonGrenade = new()
+    {
+        Name = "Poison grenade",
+        FireDelay = 1,
+        Speed = Grenade.Speed,
+        Gravity = Grenade.Gravity,
+        Bounce = Grenade.Bounce,
+        Fuse = Grenade.Fuse,
+        BlastRadius = 8,
+        BlastDamage = 10,
+        CloudRadius = 36,
+        CloudTime = 360,
+        MagazineSize = 1,
+        Cooldown = 240,
+    };
+
     /// <summary>What a worm digs with. Every worm always has it, so it is not in <see cref="All"/>.</summary>
     public static readonly Weapon Shovel = new()
     {
@@ -319,13 +350,13 @@ public sealed record Weapon
         MachineGun, Uzi, HeavyMachineGun, RicochetRifle,
 
         // Single shots
-        Magnum, SniperRifle, Shotgun, HeavyShotgun,
+        Magnum, SniperRifle, Shotgun, HeavyShotgun, PoisonDarts,
 
         // Launchers
         Bazooka, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
-        Grenade, Mine, SpikeBalls,
+        Grenade, PoisonGrenade, Mine, SpikeBalls,
 
         // Everything else
         Flamethrower, RailGun, Zapper, DirtGun,
@@ -368,6 +399,15 @@ public sealed record Weapon
 
     /// <summary>Ticks a worm burns after the last hit, or 0 if it does not set worms on fire.</summary>
     public int BurnTime { get; init; }
+
+    /// <summary>Ticks a worm is poisoned after the last hit, or 0 if it is not poison.</summary>
+    public int PoisonTime { get; init; }
+
+    /// <summary>How far the cloud it leaves reaches from its middle, in cells, or 0 if it leaves none.</summary>
+    public int CloudRadius { get; init; }
+
+    /// <summary>Ticks until the cloud is gone.</summary>
+    public int CloudTime { get; init; }
 
     /// <summary>How many projectiles one shot sends out. Each strays on its own.</summary>
     public int Pellets { get; init; } = 1;

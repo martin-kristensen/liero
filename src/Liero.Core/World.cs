@@ -23,8 +23,12 @@ public sealed class World
     /// <summary>How close to a mine a beam must pass to set it off.</summary>
     private const int BeamReachToMines = 3 * Units.PerCell;
 
-    /// <summary>What a worm on fire loses each time the fire hurts.</summary>
-    private const int BurnDamage = 1;
+    /// <summary>What a worm that burns or is poisoned loses each time that hurts.</summary>
+    private const int LastingDamage = 1;
+
+    // Eight health per second.
+    internal const int CloudDamage = 2;
+    internal const int CloudDelay = TicksPerSecond / 4;
 
     private static readonly Vector Up = new(0, -1);
 
@@ -34,6 +38,7 @@ public sealed class World
     private readonly List<Worm> _worms = [];
     private readonly List<Projectile> _projectiles = [];
     private readonly List<Crate> _crates = [];
+    private readonly List<Cloud> _clouds = [];
     private readonly List<Flag> _flags = [];
     private readonly List<GameEvent> _events = [];
     private readonly SeededRandom _random;
@@ -48,6 +53,7 @@ public sealed class World
     private readonly CrateClock _powerUpCrateClock;
     private int _nextProjectileId = 1;
     private int _nextCrateId = 1;
+    private int _nextCloudId = 1;
 
     public World(
         uint seed,
@@ -197,6 +203,8 @@ public sealed class World
 
     public IReadOnlyList<Crate> Crates => _crates;
 
+    public IReadOnlyList<Cloud> Clouds => _clouds;
+
     /// <summary>One for each worm, in the same order, but only in capture the flag.</summary>
     public IReadOnlyList<Flag> Flags => _flags;
 
@@ -249,7 +257,8 @@ public sealed class World
 
         MoveProjectiles();
         HurtFallenWorms();
-        BurnWorms();
+        HurtBurningAndPoisonedWorms();
+        StepClouds();
         MoveCrates();
         DropCrates();
         MoveFlags();
@@ -274,6 +283,7 @@ public sealed class World
         {
             worm.AddTo(ref checksum);
             checksum.Add(worm.Burn == null ? -1 : _worms.IndexOf(worm.Burn.Attacker));
+            checksum.Add(worm.Poison == null ? -1 : _worms.IndexOf(worm.Poison.Attacker));
         }
 
         foreach (var projectile in _projectiles)
@@ -286,6 +296,12 @@ public sealed class World
         foreach (var crate in _crates)
         {
             crate.AddTo(ref checksum);
+        }
+
+        foreach (var cloud in _clouds)
+        {
+            cloud.AddTo(ref checksum);
+            checksum.Add(_worms.IndexOf(cloud.Owner));
         }
 
         foreach (var flag in _flags)
@@ -405,25 +421,51 @@ public sealed class World
         }
     }
 
-    private void BurnWorms()
+    private void HurtBurningAndPoisonedWorms()
     {
         foreach (var worm in _worms)
         {
-            if (worm.Burn is not { } burn)
-            {
-                continue;
-            }
+            worm.Burn = KeepHurting(worm, worm.Burn, GameEventKind.WormHurt);
+            worm.Poison = KeepHurting(worm, worm.Poison, GameEventKind.PoisonHurt);
+        }
+    }
 
-            var hurts = burn.Step();
-            if (burn.TicksLeft == 0)
-            {
-                worm.Burn = null;
-            }
+    /// <summary>Returns null when it is over.</summary>
+    private LastingHurt? KeepHurting(Worm worm, LastingHurt? hurt, GameEventKind kind)
+    {
+        if (hurt == null)
+        {
+            return null;
+        }
 
-            if (hurts)
+        if (hurt.Step())
+        {
+            Hurt(worm, LastingDamage, hurt.Weapon, hurt.Shot, hurt.Attacker, Up, kind);
+            EndRoundIfWon(hurt.Attacker);
+        }
+
+        return worm.IsAlive && hurt.TicksLeft > 0 ? hurt : null;
+    }
+
+    internal void AddCloud(Vector position, Worm owner, Weapon weapon, Shot shot) =>
+        _clouds.Add(new Cloud(_nextCloudId++, position, owner, weapon, shot, Terrain));
+
+    private void StepClouds()
+    {
+        _clouds.RemoveAll(cloud => !cloud.Step());
+        if (_clouds.Count == 0 || Tick % CloudDelay != 0)
+        {
+            return;
+        }
+
+        _clouds.ForEach(cloud => cloud.Spread(Terrain));
+        foreach (var worm in _worms.Where(worm => worm.IsAlive))
+        {
+            // Two clouds in the same place do not hurt more than one.
+            if (_clouds.Find(cloud => cloud.Touches(worm)) is { } cloud)
             {
-                Hurt(worm, BurnDamage, burn.Weapon, burn.Shot, burn.Attacker, Up);
-                EndRoundIfWon(burn.Attacker);
+                Hurt(worm, CloudDamage, cloud.Weapon, cloud.Shot, cloud.Owner, Up, GameEventKind.PoisonHurt);
+                EndRoundIfWon(cloud.Owner);
             }
         }
     }
@@ -468,10 +510,25 @@ public sealed class World
             }
 
             Hurt(worm, damage, projectile.Weapon, projectile.Shot, projectile.Owner, worm.Center - projectile.Position);
-            if (projectile.Weapon.BurnTime > 0 && worm.IsAlive && projectile.Hit(worm))
+            if (!worm.IsAlive || !projectile.Hit(worm))
             {
-                worm.Burn = new Burn(projectile.Owner, projectile.Weapon, projectile.Shot);
+                continue;
             }
+
+            if (projectile.Weapon.BurnTime > 0)
+            {
+                worm.Burn = LastingHurt.Burn(projectile.Owner, projectile.Weapon, projectile.Shot);
+            }
+
+            if (projectile.Weapon.PoisonTime > 0)
+            {
+                worm.Poison = LastingHurt.Poison(projectile.Owner, projectile.Weapon, projectile.Shot);
+            }
+        }
+
+        if (projectile.Weapon.CloudRadius > 0)
+        {
+            AddCloud(projectile.LastOpenPosition, projectile.Owner, projectile.Weapon, projectile.Shot);
         }
 
         HurtCrates(projectile.DamageTo, projectile.Owner, projectile.Shot.DamagePercent);
@@ -512,7 +569,14 @@ public sealed class World
     }
 
     /// <param name="shot">The shot that did it, or null for the shovel.</param>
-    private void Hurt(Worm worm, int damage, Weapon? weapon, Shot? shot, Worm attacker, Vector direction)
+    private void Hurt(
+        Worm worm,
+        int damage,
+        Weapon? weapon,
+        Shot? shot,
+        Worm attacker,
+        Vector direction,
+        GameEventKind kind = GameEventKind.WormHurt)
     {
         // Not a fall, which has no weapon.
         if (weapon != null)
@@ -534,14 +598,14 @@ public sealed class World
         var shielded = worm.TakeDamage(damage);
         if (shielded > 0)
         {
-            var kind = worm.Shield > 0 ? GameEventKind.ShieldHit : GameEventKind.ShieldBroken;
-            _events.Add(new GameEvent(kind, worm.Center, weapon, worm, shielded, HitDirection: direction));
+            var shieldKind = worm.Shield > 0 ? GameEventKind.ShieldHit : GameEventKind.ShieldBroken;
+            _events.Add(new GameEvent(shieldKind, worm.Center, weapon, worm, shielded, HitDirection: direction));
         }
 
         if (damage > shielded)
         {
             _events.Add(new GameEvent(
-                GameEventKind.WormHurt, worm.Center, weapon, worm, damage - shielded, HitDirection: direction));
+                kind, worm.Center, weapon, worm, damage - shielded, HitDirection: direction));
         }
 
         if (!worm.IsAlive)
@@ -664,7 +728,7 @@ public sealed class World
     /// <summary>A worm leaves a crate alone when it has no use for it, so it is not wasted.</summary>
     internal static bool IsUseful(Crate crate, Worm worm) => crate.Kind switch
     {
-        CrateKind.Health => worm.Health < worm.MaxHealth,
+        CrateKind.Health => worm.Health < worm.MaxHealth || worm.IsPoisoned,
         CrateKind.PowerUp => PowerUp.All.Any(worm.CanUse),
         _ => true,
     };
@@ -693,6 +757,7 @@ public sealed class World
         else
         {
             var healed = worm.Heal(_healthPerCrate);
+            worm.Poison = null;
             _events.Add(new GameEvent(GameEventKind.HealthPickedUp, worm.Center, Worm: worm, Amount: healed));
         }
     }

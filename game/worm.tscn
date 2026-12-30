@@ -77,6 +77,17 @@ shader = ExtResource("shield_shader")
 [sub_resource type="QuadMesh" id="shield_mesh"]
 size = Vector2(1.7, 1.7)
 
+[sub_resource type="SphereMesh" id="bubble_mesh"]
+material = SubResource("fire_material")
+radius = 0.09
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="bubble_fade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.5, 1, 0.2, 0.9, 0.35, 0.9, 0.1, 0.8, 0.2, 0.7, 0.05, 0)
+
 [node name="Worm" type="Node3D"]
 script = ExtResource("1")
 
@@ -149,3 +160,21 @@ initial_velocity_max = 1.4
 scale_amount_min = 0.5
 scale_amount_max = 1.2
 color_ramp = SubResource("fire_fade")
+
+[node name="Bubbles" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.6, 0.2)
+emitting = false
+cast_shadow = 0
+amount = 10
+lifetime = 1.0
+mesh = SubResource("bubble_mesh")
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.35, 0.1)
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+scale_amount_min = 0.4
+scale_amount_max = 1.2
+color_ramp = SubResource("bubble_fade")

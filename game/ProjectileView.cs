@@ -22,7 +22,8 @@ public sealed class ProjectileView
     private static readonly Vector3 SpikeBallHeight = new(0, 0.1f, 0);
 
     /// <summary>These roll on the ground. Other shots point the way they fly.</summary>
-    private static readonly Weapon[] Rolling = [Weapon.Grenade, Weapon.ClusterGrenade, Weapon.SpikeBalls];
+    private static readonly Weapon[] Rolling =
+        [Weapon.Grenade, Weapon.PoisonGrenade, Weapon.ClusterGrenade, Weapon.SpikeBalls];
 
     // Loaded together with the game, so the first shot does not make it stutter.
     private readonly PackedScene _rocket = GD.Load<PackedScene>("res://rocket.tscn");
@@ -36,6 +37,8 @@ public sealed class ProjectileView
     private readonly PackedScene _spikeBall = GD.Load<PackedScene>("res://spike_ball.tscn");
     private readonly PackedScene _flame = GD.Load<PackedScene>("res://flame.tscn");
     private readonly PackedScene _homingRocket = GD.Load<PackedScene>("res://homing_rocket.tscn");
+    private readonly PackedScene _dart = GD.Load<PackedScene>("res://dart.tscn");
+    private readonly PackedScene _poisonGrenade = GD.Load<PackedScene>("res://poison_grenade.tscn");
     private readonly PackedScene _dirtBall = GD.Load<PackedScene>("res://dirt_ball.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
@@ -50,6 +53,8 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.SpikeBalls ? _spikeBall
         : projectile.Weapon == Weapon.Flamethrower ? _flame
         : projectile.Weapon == Weapon.HomingRocket ? _homingRocket
+        : projectile.Weapon == Weapon.PoisonDarts ? _dart
+        : projectile.Weapon == Weapon.PoisonGrenade ? _poisonGrenade
         : _bullet;
 
     public static void Place(Projectile projectile, Node3D node)

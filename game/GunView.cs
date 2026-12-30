@@ -30,10 +30,12 @@ public partial class GunView : Node3D
         [Weapon.SpikeBalls] = "SpikeBalls",
         [Weapon.Flamethrower] = "Flamethrower",
         [Weapon.HomingRocket] = "HomingRocket",
+        [Weapon.PoisonDarts] = "PoisonDarts",
+        [Weapon.PoisonGrenade] = "PoisonGrenade",
     };
 
     /// <summary>These leave the worm's hands, so they are only there when the next one is ready.</summary>
-    private static readonly HashSet<Weapon> Thrown = [Weapon.Grenade, Weapon.Mine, Weapon.SpikeBalls];
+    private static readonly HashSet<Weapon> Thrown = [Weapon.Grenade, Weapon.PoisonGrenade, Weapon.Mine, Weapon.SpikeBalls];
 
     private float _kick;
     private int _previousCooldown;

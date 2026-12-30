@@ -20,6 +20,7 @@ public partial class Effects : Node3D
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
     private static readonly Color SparkColor = new(1, 0.7f, 0.25f);
+    private static readonly Color PoisonColor = new(0.45f, 0.9f, 0.2f);
     private static readonly Color ShieldColor = new(0.3f, 0.6f, 1);
     private static readonly Color ZapColor = new(0.4f, 0.9f, 1);
 
@@ -45,6 +46,10 @@ public partial class Effects : Node3D
                 AddBeam(gameEvent.Position, end);
                 AddDebris(end, DirtColor, gameEvent.Amount / 6);
                 _shake = Mathf.Max(_shake, 0.6f);
+                break;
+
+            case GameEventKind.Exploded when gameEvent.Weapon == Weapon.PoisonGrenade:
+                AddDebris(gameEvent.Position, PoisonColor, 25);
                 break;
 
             case GameEventKind.Exploded:
@@ -75,6 +80,10 @@ public partial class Effects : Node3D
             case GameEventKind.DirtAdded:
             case GameEventKind.Dug:
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
+                break;
+
+            case GameEventKind.PoisonHurt:
+                AddDebris(gameEvent.Position, PoisonColor, gameEvent.Amount);
                 break;
 
             case GameEventKind.ShieldHit:

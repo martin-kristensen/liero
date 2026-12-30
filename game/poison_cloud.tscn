@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://CloudView.cs" id="1"]
+[ext_resource type="Shader" path="res://poison_cloud.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+
+[node name="PoisonCloud" type="MeshInstance3D"]
+material_override = SubResource("material")
+cast_shadow = 0
+script = ExtResource("1")

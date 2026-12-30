@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="needle_material"]
+albedo_color = Color(0.8, 0.83, 0.88, 1)
+metallic = 0.4
+
+[sub_resource type="StandardMaterial3D" id="poison_material"]
+albedo_color = Color(0.45, 1, 0.25, 1)
+emission_enabled = true
+emission = Color(0.3, 0.9, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="needle_mesh"]
+material = SubResource("needle_material")
+top_radius = 0.0
+bottom_radius = 0.035
+height = 0.26
+
+[sub_resource type="BoxMesh" id="body_mesh"]
+material = SubResource("poison_material")
+size = Vector3(0.16, 0.08, 0.08)
+
+[sub_resource type="BoxMesh" id="tail_mesh"]
+material = SubResource("needle_material")
+size = Vector3(0.06, 0.18, 0.03)
+
+[node name="Dart" type="Node3D"]
+
+[node name="Needle" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+cast_shadow = 0
+mesh = SubResource("needle_mesh")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("body_mesh")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1, 0, 0)
+cast_shadow = 0
+mesh = SubResource("tail_mesh")

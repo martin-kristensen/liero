@@ -27,6 +27,9 @@ public enum GameEventKind
     CrateDestroyed,
     WormHurt,
 
+    /// <summary>A worm lost health to poison. There is no wound, so there is no blood.</summary>
+    PoisonHurt,
+
     /// <summary>A shield took damage, and there is some of it left.</summary>
     ShieldHit,
 

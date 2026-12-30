@@ -133,6 +133,10 @@ The uzi empties its 20 shots in one second, but each hurts less than one from th
 has a long line to aim with instead of a dot, and hits exactly there: three hits kill a healthy worm. So do three hits
 from the .44 Magnum, which fires faster but takes four seconds to reload its eight shots. The dirt gun does no damage.
 It fills the air with dirt where it hits, for walls, bridges and closing tunnels.
+Poison darts do little damage when they hit, but the poison takes three health per second for eight seconds. Another hit
+starts the time over, it does not hurt more. A poisoned worm glows green, and a health crate cures it. The poison
+grenade hardly explodes, but leaves a cloud for six seconds. It takes eight health per second from every worm in it,
+also the one who threw it. Walls stop the cloud.
 Weapons only cool down while the worm holds them, so switching to another one does not hide the wait. Pressing
 fire during the wait only gives a click, and holding it keeps clicking.
 Reload early to be ready for the next fight. It takes the whole cooldown, even if only one shot is used.

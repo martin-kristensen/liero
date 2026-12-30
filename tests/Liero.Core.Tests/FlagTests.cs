@@ -251,7 +251,7 @@ public class FlagTests
 
         // Burning to death by its own fire.
         worm.TakeDamage(worm.Health - 1);
-        worm.Burn = new Burn(worm, Weapon.Flamethrower, new Shot(Weapon.Flamethrower, damagePercent: 100));
+        worm.Burn = LastingHurt.Burn(worm, Weapon.Flamethrower, new Shot(Weapon.Flamethrower, damagePercent: 100));
         Wait(world, 60);
 
         Assert.Equal(1, worm.Stats.Deaths);

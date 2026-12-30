@@ -36,6 +36,7 @@ public sealed class Bot
     private readonly SeededRandom _random;
     private readonly BotLegs _legs;
     private readonly BotBrake _brake;
+    private readonly BotClouds _clouds;
     private readonly Queue<(Vector Position, Vector Velocity)> _seen = [];
     private readonly Dictionary<Weapon, int> _values = [];
     private readonly Dictionary<Weapon, int> _taste = [];
@@ -60,6 +61,7 @@ public sealed class Bot
         _random = new SeededRandom(seed);
         _legs = new BotLegs(world.Terrain, _random);
         _brake = new BotBrake(world);
+        _clouds = new BotClouds(world);
     }
 
     /// <summary>In a gun game, health does not matter, but killing itself does, unless the enemy dies too.</summary>
@@ -73,7 +75,7 @@ public sealed class Bot
     {
         var worm = _world.Worms[_player];
         _tick++;
-        _previous = worm.IsAlive && _world.Winner == null ? _brake.Brake(worm, Play(worm), _previous) : PlayerInput.None;
+        _previous = worm.IsAlive && _world.Winner == null ? _brake.Brake(worm, _clouds.StayOut(worm, Play(worm)), _previous) : PlayerInput.None;
         if (worm.MustReleaseFire)
         {
             _previous &= ~PlayerInput.Fire;
@@ -93,12 +95,17 @@ public sealed class Bot
             _shot = null;
             _values.Clear();
             var tool = ChooseWeapon(worm);
-            var alone = FindGoal(worm, null) ?? BotPlan.FindFlagGoal(_world, worm);
+            var alone = _clouds.FindWayOut(worm) ?? FindGoal(worm, null) ?? BotPlan.FindFlagGoal(_world, worm);
             return tool | (alone is { } place ? _legs.GoTo(worm, place, _previous) : _legs.Stop(worm, _previous));
         }
 
         Watch(worm, enemy);
         var switching = ChooseWeapon(worm);
+
+        if (_clouds.FindWayOut(worm) is { } wayOut)
+        {
+            return switching | _legs.GoTo(worm, wayOut, _previous) | (_shot is { } last ? ShootIfAimed(worm, last) : PlayerInput.None);
+        }
 
         var flagGoal = BotPlan.FindFlagGoal(_world, worm);
         var isInAHurry = flagGoal != null && BotPlan.IsInAHurry(worm, enemy);
@@ -138,6 +145,12 @@ public sealed class Bot
             | (isAimed && _wantsToShoot ? PlayerInput.Fire : PlayerInput.None);
     }
 
+    /// <summary>Without turning towards the enemy.</summary>
+    private PlayerInput ShootIfAimed(Worm worm, BotShot shot) =>
+        _wantsToShoot && worm.FacesRight == shot.FacesRight && Math.Abs(worm.Aim - shot.Aim) < 15
+            ? PlayerInput.Fire
+            : PlayerInput.None;
+
     /// <summary>Remembers where the enemy was a moment ago, and finds out how to hit it with the weapon it holds.</summary>
     private void Watch(Worm worm, Worm enemy)
     {
@@ -171,7 +184,7 @@ public sealed class Bot
 
         if (turn == 0 && worm.HeldWeapon is { } held)
         {
-            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, held.Weapon), held.Weapon, HealthToKill(enemy));
+            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, enemy, held.Weapon), held.Weapon, HealthToKill(enemy));
             _values[held.Weapon] = ValueOf(held, _shot) * TasteFor(held.Weapon) / 100;
         }
 
@@ -179,7 +192,7 @@ public sealed class Bot
         {
             _weaponToTry = (_weaponToTry + 1) % worm.Weapons.Count;
             var other = worm.Weapons[_weaponToTry];
-            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, other.Weapon), other.Weapon, HealthToKill(enemy));
+            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, enemy, other.Weapon), other.Weapon, HealthToKill(enemy));
             _values[other.Weapon] = ValueOf(other, shot) * TasteFor(other.Weapon) / 100;
         }
     }
@@ -198,7 +211,7 @@ public sealed class Bot
     private int RandomError() => _random.Next(-_level.AimError * 1000, _level.AimError * 1000 + 1);
 
     /// <summary>A worm where it thinks that the enemy will be when the shot gets there.</summary>
-    private Worm Imagine(Worm worm, Weapon weapon)
+    private Worm Imagine(Worm worm, Worm enemy, Weapon weapon)
     {
         var (position, velocity) = _seen.Peek();
         var distance = worm.Position.DistanceTo(position);
@@ -215,7 +228,7 @@ public sealed class Bot
         return new Worm(
             new Vector(place.X + _error.X / 100 * share, place.Y + _error.Y / 100 * share),
             [],
-            damageTakenPercent: worm.DamageTakenPercent);
+            damageTakenPercent: enemy.DamageTakenPercent);
     }
 
     /// <summary>How much damage this weapon could do in the next moments.</summary>
@@ -240,7 +253,8 @@ public sealed class Bot
             ammo = weapon.MagazineSize;
         }
 
-        return shots * best.Value;
+        // Poison lasts the whole fight, no matter how many shots hit.
+        return shots * best.Value + (weapon.PoisonTime > 0 ? FightTime / LastingHurt.PoisonDelay : 0);
     }
 
     private PlayerInput ChooseWeapon(Worm worm)

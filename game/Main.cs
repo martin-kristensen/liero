@@ -24,6 +24,7 @@ public partial class Main : Node3D
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
+    private ItemNodes<Cloud> _clouds = null!;
     private TerrainView _terrainView = null!;
     private WinSplash _winSplash = null!;
     private Effects _effects = null!;
@@ -73,6 +74,12 @@ public partial class Main : Node3D
                 _ => CrateScene,
             },
             (crate, node) => ShowCrate(crate, (CrateView)node));
+        var cloudScene = GD.Load<PackedScene>("res://poison_cloud.tscn");
+        _clouds = new ItemNodes<Cloud>(
+            this,
+            cloud => cloud.Id,
+            _ => cloudScene,
+            (cloud, node) => ((CloudView)node).ShowCloud(cloud));
 
         foreach (var weapon in Weapon.All)
         {
@@ -131,6 +138,7 @@ public partial class Main : Node3D
 
         _projectiles.Clear();
         _crates.Clear();
+        _clouds.Clear();
         _splatter.Clear();
         AddFlags();
         _winSplash.Close();
@@ -276,6 +284,7 @@ public partial class Main : Node3D
         _terrainView.ShowTerrain(_world.Terrain);
         _projectiles.Show(_world.Projectiles);
         _crates.Show(_world.Crates);
+        _clouds.Show(_world.Clouds);
         _arrows.ShowWorld(_world);
         for (var i = 0; i < _flagViews.Count; i++)
         {

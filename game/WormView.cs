@@ -33,6 +33,7 @@ public partial class WormView : Node3D
     private Node3D _rope = null!;
     private Node3D _hook = null!;
     private CpuParticles3D _fire = null!;
+    private CpuParticles3D _bubbles = null!;
     private ShieldView _shield = null!;
     private Rope? _shownRope;
     private bool _facesRight = true;
@@ -50,6 +51,7 @@ public partial class WormView : Node3D
         _rope = GetNode<Node3D>("Rope");
         _hook = GetNode<Node3D>("Hook");
         _fire = GetNode<CpuParticles3D>("Fire");
+        _bubbles = GetNode<CpuParticles3D>("Bubbles");
         _shield = GetNode<ShieldView>("Shield");
     }
 
@@ -67,6 +69,7 @@ public partial class WormView : Node3D
         var cameBack = worm.IsAlive && !Visible;
         Visible = worm.IsAlive;
         _fire.Emitting = worm.IsBurning;
+        _bubbles.Emitting = worm.IsPoisoned;
         if (!worm.IsAlive)
         {
             return;
@@ -156,7 +159,8 @@ public partial class WormView : Node3D
     /// <summary>When it came back without a weapon it had found.</summary>
     public void ShowLost(Weapon weapon) => ShowText($"Lost the {weapon.Name}");
 
-    public void ShowHealing(int amount) => ShowText($"+{amount} health");
+    /// <summary>A poisoned worm can take a health crate just to get cured.</summary>
+    public void ShowHealing(int amount) => ShowText(amount > 0 ? $"+{amount} health" : "Cured!");
 
     /// <summary>Shows a text above the worm for a moment, then fades it away.</summary>
     private void ShowText(string text)

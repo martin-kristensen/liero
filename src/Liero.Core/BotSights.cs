@@ -36,6 +36,12 @@ internal static class BotSights
     /// <summary>The small grenades of a cluster often hit a worm this close to where they are thrown.</summary>
     private const int ClusterReach = 30 * Units.PerCell;
 
+    /// <summary>What a worm loses in a cloud before it gets out, more or less.</summary>
+    private const int CloudValue = 16;
+
+    /// <summary>Stay this far outside of its own clouds.</summary>
+    private const int CloudMargin = 15 * Units.PerCell;
+
     private static readonly List<GameEvent> Ignored = [];
 
     /// <param name="target">A worm where the bot thinks that the other worm will be.</param>
@@ -111,8 +117,8 @@ internal static class BotSights
             if (shot.Step(terrain, worms, [], Ignored))
             {
                 Ignored.Clear();
-                var hurtsItself = worm.GuessDamageToTake(shot.DamageTo(worm) * worm.DamagePercent / 100);
-                var damage = target.GuessDamageToTake(shot.DamageTo(target) * worm.DamagePercent / 100);
+                var hurtsItself = worm.GuessDamageToTake(DamageOf(shot, worm, CloudMargin) * worm.DamagePercent / 100);
+                var damage = target.GuessDamageToTake(DamageOf(shot, target, margin: 0) * worm.DamagePercent / 100);
                 var isDangerous = hurtsItself >= worm.Toughness || hurtsItself > damage / 2
                     || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
                 if (weapon.Cluster is { } cluster)
@@ -142,6 +148,14 @@ internal static class BotSights
         var isMineNearby = weapon.TriggerRadius > 0
             && shot.Position.DistanceTo(target.Center) <= weapon.TriggerRadius * Units.PerCell;
         return isMineNearby ? weapon.BlastDamage / 4 : 0;
+    }
+
+    /// <summary>With the cloud it leaves, if any.</summary>
+    private static int DamageOf(Projectile shot, Worm worm, int margin)
+    {
+        var reach = shot.Weapon.CloudRadius * Units.PerCell + margin;
+        var isInCloud = shot.Weapon.CloudRadius > 0 && shot.Position.DistanceTo(worm.Center) < reach;
+        return shot.DamageTo(worm) + (isInCloud ? CloudValue : 0);
     }
 
     /// <summary>How many pellets of a shot hit, in percent. A wide spray misses more when the target is far away.</summary>

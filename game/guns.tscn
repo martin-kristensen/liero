@@ -569,6 +569,52 @@ height = 0.07
 material = SubResource("dark_material")
 size = Vector3(0.09, 0.18, 0.08)
 
+[sub_resource type="StandardMaterial3D" id="poison_material"]
+albedo_color = Color(0.45, 0.95, 0.25, 1)
+emission_enabled = true
+emission = Color(0.15, 0.4, 0.05, 1)
+
+[sub_resource type="CylinderMesh" id="tube_poisondarts"]
+material = SubResource("wood_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="ring_poisondarts"]
+material = SubResource("brass_material")
+top_radius = 0.062
+bottom_radius = 0.062
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="bottle_poisondarts"]
+material = SubResource("poison_material")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.2
+
+[sub_resource type="BoxMesh" id="cap_poisondarts"]
+material = SubResource("metal_material")
+size = Vector3(0.1, 0.05, 0.1)
+
+[sub_resource type="BoxMesh" id="grip_poisondarts"]
+material = SubResource("dark_material")
+size = Vector3(0.1, 0.24, 0.09)
+
+[sub_resource type="SphereMesh" id="shell_poisongrenade"]
+material = SubResource("poison_material")
+radius = 0.16
+height = 0.32
+
+[sub_resource type="CylinderMesh" id="band_poisongrenade"]
+material = SubResource("dark_material")
+top_radius = 0.165
+bottom_radius = 0.165
+height = 0.06
+
+[sub_resource type="BoxMesh" id="cap_poisongrenade"]
+material = SubResource("metal_material")
+size = Vector3(0.12, 0.1, 0.12)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -1223,3 +1269,49 @@ mesh = SubResource("lens_homingrocket")
 position = Vector3(0.18, -0.13, 0)
 rotation_degrees = Vector3(0, 0, -12)
 mesh = SubResource("grip_homingrocket")
+
+[node name="PoisonDarts" type="Node3D" parent="."]
+visible = false
+
+[node name="Tube" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(0.35, 0.05, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("tube_poisondarts")
+
+[node name="Front" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(0.73, 0.05, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring_poisondarts")
+
+[node name="Back" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(-0.03, 0.05, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring_poisondarts")
+
+[node name="Bottle" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(0.3, 0.2, 0)
+mesh = SubResource("bottle_poisondarts")
+
+[node name="Cap" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(0.3, 0.32, 0)
+mesh = SubResource("cap_poisondarts")
+
+[node name="Grip" type="MeshInstance3D" parent="PoisonDarts"]
+position = Vector3(0.1, -0.1, 0)
+rotation_degrees = Vector3(0, 0, -15)
+mesh = SubResource("grip_poisondarts")
+
+[node name="PoisonGrenade" type="Node3D" parent="."]
+visible = false
+
+[node name="Shell" type="MeshInstance3D" parent="PoisonGrenade"]
+position = Vector3(0.38, 0, 0)
+mesh = SubResource("shell_poisongrenade")
+
+[node name="Band" type="MeshInstance3D" parent="PoisonGrenade"]
+position = Vector3(0.38, 0, 0)
+mesh = SubResource("band_poisongrenade")
+
+[node name="Cap" type="MeshInstance3D" parent="PoisonGrenade"]
+position = Vector3(0.38, 0.18, 0)
+mesh = SubResource("cap_poisongrenade")

@@ -70,7 +70,7 @@ public partial class Sounds : Node
             : GetNode<AudioStreamPlayer>(sound);
 
         // Machine guns hurt many times a second, so let each grunt finish before the next one.
-        if (gameEvent.Kind == GameEventKind.WormHurt && speaker.Playing)
+        if (sound == "Hurt" && speaker.Playing)
         {
             return;
         }
@@ -97,9 +97,12 @@ public partial class Sounds : Node
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.SpikeBalls => "SpikesThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Flamethrower => "ShotFlame",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.HomingRocket => "HomingLaunch",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.PoisonDarts => "ShotDart",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.PoisonGrenade => "GrenadeThrow",
         GameEventKind.ShotFired => "ShotLight",
         GameEventKind.TriedToFire => "EmptyClick",
         GameEventKind.Reloading => "Reload",
+        GameEventKind.Exploded when gameEvent.Weapon == Weapon.PoisonGrenade => "PoisonCloud",
         GameEventKind.Exploded when gameEvent.Weapon is { BlastDamage: > 0 } => "Explosion",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Zapper => "ZapHit",
 
@@ -131,6 +134,10 @@ public partial class Sounds : Node
         GameEventKind.CrateHit => "CrateHit",
         GameEventKind.CrateDestroyed => "CrateBreak",
         GameEventKind.WormHurt => "Hurt",
+        GameEventKind.PoisonHurt when gameEvent.Weapon == Weapon.PoisonGrenade => "Hurt",
+
+        // It goes on for a long time, and the green glow is enough.
+        GameEventKind.PoisonHurt => null,
         GameEventKind.ShieldHit => "ShieldHit",
         GameEventKind.ShieldBroken => "ShieldBreak",
         GameEventKind.ShieldRefilling => "ShieldCharge",

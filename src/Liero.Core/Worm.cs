@@ -127,6 +127,8 @@ public sealed class Worm(
 
     public bool IsBurning => Burn != null;
 
+    public bool IsPoisoned => Poison != null;
+
     /// <summary>How much the landing in this tick hurts, in worlds where falling does.</summary>
     internal int FallDamage => DamageFrom(_landingSpeed);
 
@@ -153,7 +155,9 @@ public sealed class Worm(
     internal bool MustReleaseFire { get; private set; }
 
     /// <summary>The fire it is in, if any.</summary>
-    internal Burn? Burn { get; set; }
+    internal LastingHurt? Burn { get; set; }
+
+    internal LastingHurt? Poison { get; set; }
 
     /// <summary>The rope the worm has thrown, if any.</summary>
     public Rope? Rope { get; private set; }
@@ -360,6 +364,7 @@ public sealed class Worm(
             RespawnCountdown = RespawnDelay;
             Rope = null;
             Burn = null;
+            Poison = null;
         }
 
         return shielded;
@@ -483,6 +488,7 @@ public sealed class Worm(
         }
 
         checksum.Add(Burn?.TicksLeft ?? 0);
+        checksum.Add(Poison?.TicksLeft ?? 0);
         checksum.Add(RespawnCountdown);
         checksum.Add(Kills);
         checksum.Add(FlagsCaptured);

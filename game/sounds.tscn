@@ -57,6 +57,8 @@
 [ext_resource type="AudioStream" path="res://sounds/spikes_throw.wav" id="spikes_throw"]
 [ext_resource type="AudioStream" path="res://sounds/spike_land.wav" id="spike_land"]
 [ext_resource type="AudioStream" path="res://sounds/land_hard.wav" id="land_hard"]
+[ext_resource type="AudioStream" path="res://sounds/shot_dart.wav" id="shot_dart"]
+[ext_resource type="AudioStream" path="res://sounds/poison_cloud.wav" id="poison_cloud"]
 [ext_resource type="AudioStream" path="res://sounds/shield_hit.wav" id="shield_hit"]
 [ext_resource type="AudioStream" path="res://sounds/shield_break.wav" id="shield_break"]
 [ext_resource type="AudioStream" path="res://sounds/shield_charge.wav" id="shield_charge"]
@@ -317,6 +319,16 @@ max_polyphony = 2
 [node name="ShieldCharge" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("shield_charge")
 volume_db = -18.0
+max_polyphony = 2
+
+[node name="ShotDart" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shot_dart")
+volume_db = -12.0
+max_polyphony = 2
+
+[node name="PoisonCloud" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("poison_cloud")
+volume_db = -12.0
 max_polyphony = 2
 
 [node name="LandHard" type="AudioStreamPlayer" parent="."]

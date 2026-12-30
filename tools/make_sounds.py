@@ -401,3 +401,15 @@ save("shield_charge", [
     (0.7 * low + 0.3 * high) * math.sin(math.pi * i / len(hum))
     for i, (low, high) in enumerate(zip(hum, sweep(0.7, 440, 1320), strict=True))
 ])
+
+# A blowgun: a short puff of air with a small thump.
+save("shot_dart", mix(
+    (0.9, fade(thin(noise(0.14, 4500, 900), 500), 6)),
+    (0.6, fade(sweep(0.07, 420, 160), 6))))
+
+# A poison grenade: a dull pop, then gas that hisses out.
+gas = soften(thin(noise(1.4, 5200, 2200), 900), 4200)
+save("poison_cloud", mix(
+    (0.8, fade(sweep(0.16, 210, 60), 5)),
+    (0.5, fade(noise(0.1, 2500, 500), 6)),
+    (0.8, later(0.05, fade(gas, 3)))))

@@ -283,8 +283,10 @@ public sealed class NetworkHost : NetworkSide
 
     private void Welcome(ENetPacketPeer peer, Hello? hello)
     {
-        var problem = hello?.People == null || hello.Rules != RulesCheck.Value
-            ? "That computer has another version of the game. Everyone needs the same one."
+        var problem = hello?.People == null || hello.Version != GameVersion.Current
+            ? $"That computer has version {GameVersion.Current} of the game. Everyone needs the same one."
+            : hello.Rules != RulesCheck.Value
+            ? "That computer has the same version of the game, but not the same rules. Copy the game from one to the other."
             : Match != null ? "They are playing right now. Try again when they are done." : null;
         if (problem != null)
         {

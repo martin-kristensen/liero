@@ -42,6 +42,8 @@ public partial class Menu : Control
         _keyPage = GetNode<KeyPage>("KeyPage");
         GetNode<PlayerPage>("PlayerPage").VoiceTried += GetNode<Sounds>("Sounds").TryVoice;
 
+        GetNode<Label>("%Version").Text = $"Version {GameVersion.Current}";
+
         var start = GetNode<Button>("%Start");
         start.Pressed += StartGame;
         start.GrabFocus();

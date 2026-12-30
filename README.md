@@ -184,9 +184,13 @@ and more than one can share a computer. Everyone needs the same version of the g
 
 ## Share it
 
-`pwsh tools/package.ps1` makes `build/MayhemBelow-windows.zip`. It runs on any 64-bit Windows computer, without Godot or
+`pwsh tools/package.ps1` makes a zip in `build/` with the version in its name, such as `MayhemBelow-0.1.0-windows.zip`. It runs on any 64-bit Windows computer, without Godot or
 .NET: unpack it and start `MayhemBelow.exe`. The first time, Windows may warn that it does not know the game; choose More
 info > Run anyway. To make the zip you need Godot's export templates (Editor > Manage Export Templates in Godot).
+
+The version is only written in one place: Project > Project Settings > Application > Config in Godot. The main menu shows
+it, and only computers with the same version can play together. Before a release, raise the last number for small fixes,
+the middle one for new things to play with, and commit it. The first number becomes 1 when the game is finished.
 
 ## How it fits together
 

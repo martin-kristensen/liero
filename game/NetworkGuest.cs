@@ -84,7 +84,7 @@ public sealed class NetworkGuest : NetworkSide
     }
 
     protected override void OnConnected(ENetPacketPeer peer) =>
-        Send(peer, MessageKind.Hello, new Hello(RulesCheck.Value, Network.ComputerName, LocalPeople.Create()));
+        Send(peer, MessageKind.Hello, new Hello(GameVersion.Current, RulesCheck.Value, Network.ComputerName, LocalPeople.Create()));
 
     protected override void OnDisconnected(ENetPacketPeer peer) => Close("The connection to the host is gone.");
 

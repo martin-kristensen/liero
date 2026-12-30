@@ -25,8 +25,9 @@ public enum MessageKind : byte
 }
 
 /// <summary>The first thing a guest says.</summary>
-/// <param name="Rules">See <see cref="Core.Network.RulesCheck"/>.</param>
-public sealed record Hello(uint Rules, string Computer, Person[] People);
+/// <param name="Version">See <see cref="GameVersion"/>.</param>
+/// <param name="Rules">Finds differences in the rules between two games with the same version. See <see cref="Core.Network.RulesCheck"/>.</param>
+public sealed record Hello(string Version, uint Rules, string Computer, Person[] People);
 
 /// <summary>What someone has chosen for their worm.</summary>
 public sealed record Person(

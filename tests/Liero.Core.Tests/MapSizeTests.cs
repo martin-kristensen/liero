@@ -3,9 +3,11 @@ namespace Liero.Core.Tests;
 public class MapSizeTests
 {
     [Theory]
+    [InlineData("Extra small", 280, 175)]
     [InlineData("Small", 400, 250)]
     [InlineData("Medium", 560, 350)]
     [InlineData("Large", 800, 500)]
+    [InlineData("Massive", 1120, 700)]
     public void The_map_has_the_chosen_size_with_rock_all_around(string choice, int width, int height)
     {
         var terrain = new World(seed: 1, playerCount: 2, map: MapSettings.Default with { Size = Find(choice) }).Terrain;
@@ -21,11 +23,15 @@ public class MapSizeTests
         var small = OpenShare(MapSize.Small);
         Assert.InRange(OpenShare(MapSize.Medium), small * 0.8, small * 1.25);
         Assert.InRange(OpenShare(MapSize.Large), small * 0.8, small * 1.25);
+        Assert.InRange(OpenShare(MapSize.ExtraSmall), small * 0.8, small * 1.25);
+        Assert.InRange(OpenShare(MapSize.Massive), small * 0.8, small * 1.25);
     }
 
     [Theory]
+    [InlineData("Extra small")]
     [InlineData("Medium")]
     [InlineData("Large")]
+    [InlineData("Massive")]
     public void The_same_seed_and_inputs_give_the_same_game(string choice)
     {
         var first = new World(seed: 9, playerCount: 2, map: MapSettings.Default with { Size = Find(choice) });

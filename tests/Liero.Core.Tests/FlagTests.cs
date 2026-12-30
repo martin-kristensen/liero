@@ -22,6 +22,19 @@ public class FlagTests
     }
 
     [Fact]
+    public void Even_the_smallest_map_has_room_for_both_platforms()
+    {
+        for (uint seed = 1; seed <= 30; seed++)
+        {
+            var map = new MapSettings(MapSize.ExtraSmall, MapSettings.LeastDirt, MapSettings.MostRock);
+            var world = new World(seed, playerCount: 2, map: map, mode: GameMode.CaptureTheFlag);
+
+            Assert.True(world.Flags[1].Home.X - world.Flags[0].Home.X > world.Terrain.Width * Units.PerCell / 2);
+            Assert.All(world.Flags, flag => Assert.True(world.Terrain.HasRoom(flag.Home, Flag.PlatformWidth, Flag.Height)));
+        }
+    }
+
+    [Fact]
     public void Flags_are_not_in_the_same_place_each_time()
     {
         var places = Enumerable.Range(1, 10).Select(seed => CreateWorld((uint)seed * 2_654_435_761).Flags[0].Home).ToList();

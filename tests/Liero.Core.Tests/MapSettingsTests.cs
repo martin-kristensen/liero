@@ -28,9 +28,10 @@ public class MapSettingsTests
     [MemberData(nameof(Extremes))]
     public void Worms_can_always_dig_to_each_other(int dirt, int rock)
     {
+        foreach (var size in new[] { MapSize.ExtraSmall, MapSize.Small })
         for (var seed = 1u; seed <= 10; seed++)
         {
-            var world = new World(seed, playerCount: 2, map: new MapSettings(MapSize.Small, dirt, rock));
+            var world = new World(seed, playerCount: 2, map: new MapSettings(size, dirt, rock));
 
             Assert.True(CanReach(world.Terrain, world.Worms[0].Position, world.Worms[1].Position), $"Seed {seed}");
         }
@@ -40,13 +41,14 @@ public class MapSettingsTests
     [MemberData(nameof(Extremes))]
     public void Crates_find_a_place(int dirt, int rock)
     {
+        foreach (var size in new[] { MapSize.ExtraSmall, MapSize.Small })
         for (var seed = 1u; seed <= 10; seed++)
         {
             var world = new World(
                 seed,
                 playerCount: 2,
                 healthCrates: new CrateDrops(Max: 1, Seconds: 5),
-                map: new MapSettings(MapSize.Small, dirt, rock));
+                map: new MapSettings(size, dirt, rock));
             for (var tick = 0; tick < 10 * World.TicksPerSecond && world.Crates.Count == 0; tick++)
             {
                 world.Step(PlayerInput.None, PlayerInput.None);

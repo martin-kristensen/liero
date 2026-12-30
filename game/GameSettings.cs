@@ -105,7 +105,7 @@ public static class GameSettings
         file.SetValue(GameSection, "mode", (int)Mode);
         file.SetValue(GameSection, "flags_to_win", FlagsToWin);
         file.SetValue(GameSection, "kills_to_win", KillsToWin);
-        file.SetValue(GameSection, "map_size", MapSize.All.IndexOf(Map.Size));
+        file.SetValue(GameSection, "map_size", Map.Size.Name);
         file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
         file.SetValue(GameSection, "map_rock", Map.RockPercent);
         file.SetValue(GameSection, "plays_own_map", PlaysOwnMap);
@@ -159,7 +159,7 @@ public static class GameSettings
         FlagsToWin = Math.Clamp(file.GetValue(GameSection, "flags_to_win", FlagsToWin).AsInt32(), 1, MostFlagsToWin);
         KillsToWin = Math.Clamp(file.GetValue(GameSection, "kills_to_win", KillsToWin).AsInt32(), 1, MostKillsToWin);
         Map = new MapSettings(
-            MapSize.All[LoadIndex(file, GameSection, "map_size", MapSize.All.IndexOf(Map.Size), MapSize.All.Length)],
+            LoadMapSize(file),
             Math.Clamp(
                 file.GetValue(GameSection, "map_dirt", Map.DirtPercent).AsInt32(),
                 MapSettings.LeastDirt,
@@ -222,6 +222,17 @@ public static class GameSettings
 
     private static int LoadIndex(ConfigFile file, string section, string key, int current, int count) =>
         Math.Clamp(file.GetValue(section, key, current).AsInt32(), 0, count - 1);
+
+    private static MapSize LoadMapSize(ConfigFile file)
+    {
+        var value = file.GetValue(GameSection, "map_size", Map.Size.Name);
+
+        // It used to be saved as a number, when there were only three sizes.
+        ImmutableArray<MapSize> numbered = [MapSize.Small, MapSize.Medium, MapSize.Large];
+        return value.VariantType == Variant.Type.Int
+            ? numbered[Math.Clamp(value.AsInt32(), 0, numbered.Length - 1)]
+            : MapSize.All.FirstOrDefault(size => size.Name == value.AsString()) ?? Map.Size;
+    }
 
     private static string SectionOf(int player) => $"player{player + 1}";
 }

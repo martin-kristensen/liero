@@ -135,13 +135,19 @@ public partial class MapEditor : Control
 
     private void AddMapButtons()
     {
-        SettingRows.AddChoices(GetNode("%MapSize"), MapSize.All, size => size.Name, size =>
+        var sizes = GetNode<OptionButton>("%MapSize");
+        foreach (var size in MapSize.All)
         {
-            if (size != CurrentSize)
+            sizes.AddItem(size.Name);
+        }
+
+        sizes.ItemSelected += index =>
+        {
+            if (MapSize.All[(int)index] is var size && size != CurrentSize)
             {
                 _builder.Resize(size);
             }
-        });
+        };
         ShowMapSize();
 
         GetNode<Button>("%AllDirt").Pressed += () => _builder.Replace(CreateDirt(CurrentSize));
@@ -195,7 +201,7 @@ public partial class MapEditor : Control
     }
 
     private void ShowMapSize() =>
-        GetNode("%MapSize").GetChild<Button>(MapSize.All.IndexOf(CurrentSize)).ButtonPressed = true;
+        GetNode<OptionButton>("%MapSize").Select(MapSize.All.IndexOf(CurrentSize));
 
     /// <summary>Saves the map, and then does something else if that went well.</summary>
     private void Save(Action? andThen = null)

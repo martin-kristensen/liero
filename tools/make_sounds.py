@@ -450,3 +450,19 @@ save("shot_gauss", mix(
 wobble = sweep(0.4, 28, 16)
 spring = [a * (0.55 + 0.45 * b) for a, b in zip(sweep(0.4, 190, 520), wobble, strict=True)]
 save("boing", mix((1.0, fade(spring, 4)), (0.35, fade(sweep(0.4, 380, 1040), 6))))
+
+# Napalm: a dull pop, and then a big "whoosh" as everything catches fire.
+whoosh = soften(thin(noise(1.1, 900, 3200), 80), 2200)
+save("napalm_burst", mix(
+    (0.9, fade(sweep(0.25, 160, 45), 5)),
+    (1.0, [a * math.sin(math.pi * (i / len(whoosh)) ** 0.45) for i, a in enumerate(whoosh)])))
+
+# The fire on the ground: a low rumble with small cracks at odd times. It is played over and over while something burns.
+rumble = soften(noise(2.0, 500, 500), 350)
+cracks = [0.0] * len(rumble)
+for number in range(34):
+    start = (number * 7919 % 1900) / 1000 * RATE
+    for i, a in enumerate(fade(thin(noise(0.012 + number % 4 * 0.006, 7000, 3000), 1200), 6)):
+        cracks[int(start) + i] += a * (0.4 + number % 3 * 0.3)
+edges = [min(1, i / 400, (len(rumble) - i) / 400) for i in range(len(rumble))]
+save("fire_crackle", [(0.7 * a + 0.8 * b) * c for a, b, c in zip(rumble, cracks, edges, strict=True)])

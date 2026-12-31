@@ -36,8 +36,14 @@ internal static class BotSights
     /// <summary>Stay this far from the small grenades of a cluster.</summary>
     private const int ClusterDistance = 45 * Units.PerCell;
 
+    /// <summary>Fire spreads, so stay further away from where it starts.</summary>
+    private const int FireDistance = 65 * Units.PerCell;
+
     /// <summary>The small grenades of a cluster often hit a worm this close to where they are thrown.</summary>
     private const int ClusterReach = 30 * Units.PerCell;
+
+    /// <summary>What a worm loses when it runs through fire on the ground, more or less.</summary>
+    private const int FireValue = 30;
 
     /// <summary>What a worm loses in a cloud before it gets out, more or less.</summary>
     private const int CloudValue = 32;
@@ -165,11 +171,13 @@ internal static class BotSights
                 var hurtsItself = worm.GuessDamageToTake(DamageOf(shot, worm, CloudMargin) * worm.DamagePercent / 100);
                 var damage = target.GuessDamageToTake(DamageOf(shot, target, margin: 0) * worm.DamagePercent / 100);
                 var isDangerous = hurtsItself >= worm.Toughness || hurtsItself > damage / 2
-                    || (weapon.Cluster != null && shot.Position.DistanceTo(worm.Center) < ClusterDistance);
+                    || (weapon.Cluster is { } parts
+                        && shot.Position.DistanceTo(worm.Center) < (parts.IsGroundFire ? FireDistance : ClusterDistance));
                 if (weapon.Cluster is { } cluster)
                 {
-                    damage += shot.Position.DistanceTo(target.Center) < ClusterReach ? cluster.BlastDamage / 2 : 0;
-                    hurtsItself += shot.Position.DistanceTo(worm.Center) < ClusterReach ? cluster.BlastDamage : 0;
+                    var fire = cluster.IsGroundFire ? FireValue : 0;
+                    damage += shot.Position.DistanceTo(target.Center) < ClusterReach ? cluster.BlastDamage / 2 + fire : 0;
+                    hurtsItself += shot.Position.DistanceTo(worm.Center) < ClusterReach ? cluster.BlastDamage + fire : 0;
                 }
 
                 var isWorthIt = healthToKill is { } health && (hurtsItself < worm.Toughness || damage >= health);

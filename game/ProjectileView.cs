@@ -22,6 +22,13 @@ public sealed class ProjectileView
     private const float SmallestFlame = 0.75f;
     private const float LargestFlame = 1.9f;
 
+    // Fire on the ground flickers, and gets smaller during its last second.
+    private const float FlickerSpeed = 0.3f;
+    private const float FlickerSize = 0.25f;
+    private const float DyingTicks = 60;
+    private const float FlameHeight = 1.7f;
+    private const float FlameRadius = 0.26f;
+
     /// <summary>The speed up or down that stretches the legs of a grasshopper all the way.</summary>
     private const float FullStretchSpeed = 1500;
 
@@ -30,7 +37,7 @@ public sealed class ProjectileView
 
     /// <summary>These roll on the ground. Other shots point the way they fly.</summary>
     private static readonly Weapon[] Rolling =
-        [Weapon.Grenade, Weapon.PoisonGrenade, Weapon.ClusterGrenade, Weapon.SpikeBalls];
+        [Weapon.Grenade, Weapon.PoisonGrenade, Weapon.Napalm, Weapon.ClusterGrenade, Weapon.SpikeBalls];
 
     // Loaded together with the game, so the first shot does not make it stutter.
     private readonly PackedScene _rocket = GD.Load<PackedScene>("res://rocket.tscn");
@@ -39,6 +46,7 @@ public sealed class ProjectileView
     private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
     private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
     private readonly PackedScene _grasshopper = GD.Load<PackedScene>("res://grasshopper.tscn");
+    private readonly PackedScene _napalm = GD.Load<PackedScene>("res://napalm.tscn");
     private readonly PackedScene _slug = GD.Load<PackedScene>("res://slug.tscn");
     private readonly PackedScene _explosives = GD.Load<PackedScene>("res://explosives.tscn");
     private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
@@ -68,7 +76,8 @@ public sealed class ProjectileView
         : projectile.Weapon == Weapon.RicochetRifle ? _ricochetBullet
         : projectile.Weapon == Weapon.Zapper ? _zap
         : projectile.Weapon == Weapon.SpikeBalls ? _spikeBall
-        : projectile.Weapon == Weapon.Flamethrower ? _flame
+        : projectile.Weapon == Weapon.Flamethrower || projectile.Weapon.IsGroundFire ? _flame
+        : projectile.Weapon == Weapon.Napalm ? _napalm
         : projectile.Weapon == Weapon.HomingRocket ? _homingRocket
         : projectile.Weapon == Weapon.PoisonDarts ? _dart
         : projectile.Weapon == Weapon.PoisonGrenade ? _poisonGrenade
@@ -97,6 +106,16 @@ public sealed class ProjectileView
                 node.Position += new Vector3(0, bob * BobHeight, 0);
             }
 
+            return;
+        }
+
+        if (projectile.Weapon.IsGroundFire)
+        {
+            // Not all at the same time.
+            var flicker = 1 + FlickerSize * Mathf.Sin(Engine.GetPhysicsFrames() * FlickerSpeed + projectile.Id * 2);
+            var size = Mathf.Clamp(projectile.TicksLeft!.Value / DyingTicks, 0.1f, 1);
+            node.Scale = new Vector3(size, size * flicker * FlameHeight, size);
+            node.Position += new Vector3(0, FlameRadius * node.Scale.Y / 2, 0);
             return;
         }
 

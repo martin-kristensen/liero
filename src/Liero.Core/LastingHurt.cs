@@ -18,6 +18,9 @@ internal sealed record LastingHurt(Worm Attacker, Weapon Weapon, Shot Shot, int 
 
     public int TicksLeft { get; private set; } = Time;
 
+    /// <summary>Starts the time over, but does not put off the next time it hurts.</summary>
+    public void Renew() => TicksLeft += (Time - TicksLeft) / Delay * Delay;
+
     /// <summary>Lasts for one tick. Returns true if it hurts now.</summary>
     public bool Step() => --TicksLeft % Delay == 0;
 }

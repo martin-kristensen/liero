@@ -55,6 +55,11 @@ public partial class Effects : Node3D
                 AddDebris(gameEvent.Position, PoisonColor, 25);
                 break;
 
+            case GameEventKind.Exploded when gameEvent.Weapon == Weapon.Napalm:
+                AddDebris(gameEvent.Position, SparkColor, 30);
+                AddFlash(gameEvent.Position, gameEvent.Weapon.BlastRadius * WorldSpace.CellSize * 1.5f);
+                break;
+
             case GameEventKind.Exploded:
                 // Hitting rock removes nothing, so then no dirt flies.
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 6);

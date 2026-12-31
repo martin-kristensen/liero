@@ -58,6 +58,16 @@ public partial class Sounds : Node
         _voices[(player, "Hurt")].Play();
     }
 
+    /// <summary>Crackles for as long as something burns on the ground.</summary>
+    public void SetFire(bool burns)
+    {
+        var crackle = GetNode<AudioStreamPlayer>("FireCrackle");
+        if (burns != crackle.Playing)
+        {
+            crackle.Playing = burns;
+        }
+    }
+
     /// <param name="player">The player whose worm it happened to, or null when it is not about a worm.</param>
     public void Play(GameEvent gameEvent, int? player)
     {
@@ -92,6 +102,7 @@ public partial class Sounds : Node
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Winchester => "ShotWinchester",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Mine => "MineDrop",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Explosives => "MineDrop",
+        GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Napalm => "GrenadeThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.Grasshopper => "GrenadeThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.FloatingMine => "GrenadeThrow",
         GameEventKind.ShotFired when gameEvent.Weapon == Weapon.ClusterLauncher => "ClusterLaunch",
@@ -114,6 +125,7 @@ public partial class Sounds : Node
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.PoisonGrenade => "PoisonCloud",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.MiniRockets => "SmallExplosion",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Grasshopper => "SmallExplosion",
+        GameEventKind.Exploded when gameEvent.Weapon == Weapon.Napalm => "NapalmBurst",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Explosives => "BigExplosion",
         GameEventKind.Exploded when gameEvent.Weapon is { BlastDamage: > 0 } => "Explosion",
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Zapper => "ZapHit",

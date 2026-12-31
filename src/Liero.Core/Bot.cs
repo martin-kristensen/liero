@@ -37,6 +37,7 @@ public sealed class Bot
     private readonly BotLegs _legs;
     private readonly BotBrake _brake;
     private readonly BotClouds _clouds;
+    private readonly BotFire _fire;
     private readonly BotMines _mines;
     private readonly BotExplosives _explosives;
     private readonly BotFriends _friends;
@@ -67,6 +68,7 @@ public sealed class Bot
         _legs = new BotLegs(world.Terrain, _random);
         _brake = new BotBrake(world);
         _clouds = new BotClouds(world);
+        _fire = new BotFire(world);
         _mines = new BotMines(world, player);
         _explosives = new BotExplosives(world, player);
         _friends = new BotFriends(world);
@@ -96,7 +98,7 @@ public sealed class Bot
 
     private PlayerInput PlaySafely(Worm worm)
     {
-        var input = _mines.Avoid(worm, _clouds.StayOut(worm, Play(worm)), _previous);
+        var input = _mines.Avoid(worm, _fire.StayOut(worm, _clouds.StayOut(worm, Play(worm))), _previous);
         return _brake.Brake(worm, input, _previous);
     }
 
@@ -122,14 +124,14 @@ public sealed class Bot
             _shot = null;
             _values.Clear();
             var tool = ChooseWeapon(worm);
-            var alone = _clouds.FindWayOut(worm) ?? FindGoal(worm, null) ?? BotPlan.FindFlagGoal(_world, worm);
+            var alone = _fire.FindWayOut(worm) ?? _clouds.FindWayOut(worm) ?? FindGoal(worm, null) ?? BotPlan.FindFlagGoal(_world, worm);
             return tool | (alone is { } place ? _legs.GoTo(worm, place, _previous) : _legs.Stop(worm, _previous));
         }
 
         Watch(worm, enemy);
         var switching = ChooseWeapon(worm);
 
-        if ((_explosives.FindWayOut(worm) ?? _clouds.FindWayOut(worm)) is { } wayOut)
+        if ((_explosives.FindWayOut(worm) ?? _fire.FindWayOut(worm) ?? _clouds.FindWayOut(worm)) is { } wayOut)
         {
             return switching | _legs.GoTo(worm, wayOut, _previous) | (_shot is { } last ? ShootIfAimed(worm, last) : PlayerInput.None);
         }

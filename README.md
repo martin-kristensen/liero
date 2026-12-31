@@ -136,6 +136,8 @@ another while you hold fire, eight in less than a second. About seven direct hit
 The heavy shotgun kills a healthy worm with one well-aimed shot, but takes two seconds to reload. Grenades bounce, fly past
 worms and explode after two seconds. A mine sticks where it lands, arms itself after a second (it beeps and starts
 to blink) and explodes when any worm comes near, also the one who placed it. Shoot it to set it off from a distance.
+Napalm bursts where it lands and covers the ground with fire for five seconds. The fire flows down slopes and burns
+everyone, also you. You keep burning for a while after you leave it. Dirt puts it out.
 The grasshopper explodes where it lands and hops on in the same direction, five times in all. A wall turns it around.
 Explosives fall straight down and beep faster and faster for three seconds,
 and then make the biggest blast of all. They hurt you too, so drop them and run.

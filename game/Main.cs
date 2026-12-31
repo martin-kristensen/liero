@@ -289,6 +289,7 @@ public partial class Main : Node3D
         }
 
         ShowWorld();
+        _sounds.SetFire(_world.Winner == null && _world.Projectiles.Any(flame => flame.Weapon.IsGroundFire));
 
         foreach (var gameEvent in _world.Events)
         {

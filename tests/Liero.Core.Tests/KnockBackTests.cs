@@ -26,7 +26,10 @@ public class KnockBackTests
     [Fact]
     public void Some_weapons_do_not_push_at_all()
     {
-        Weapon[] without = [Weapon.PoisonDarts, Weapon.PoisonGrenade, Weapon.DirtGun, Weapon.Flamethrower, Weapon.SpikeBalls];
+        Weapon[] without =
+        [
+            Weapon.PoisonDarts, Weapon.PoisonGrenade, Weapon.Napalm, Weapon.DirtGun, Weapon.Flamethrower, Weapon.SpikeBalls,
+        ];
         Assert.Equal(without.ToHashSet(), Weapon.All.Where(weapon => weapon.KnockBack == 0).ToHashSet());
         Assert.Equal(0, PushWith(Weapon.PoisonDarts));
     }

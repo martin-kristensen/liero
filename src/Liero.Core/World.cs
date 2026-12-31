@@ -23,6 +23,15 @@ public sealed class World
 
     private const int CratePlacesToTry = 1000;
 
+    /// <summary>Ticks between two steps of fire that flows down a slope.</summary>
+    private const int FlowDelay = 3;
+
+    /// <summary>Flames do not flow closer together than this.</summary>
+    private const int FlameSize = 3 * Units.PerCell;
+
+    /// <summary>Ticks between two times that a worm in the flames gets hurt by them, besides being on fire.</summary>
+    private const int FlameDelay = 6;
+
     /// <summary>How close to a mine a beam or a shot must pass to set it off.</summary>
     private const int ReachToMines = 3 * Units.PerCell;
 
@@ -302,6 +311,8 @@ public sealed class World
         }
 
         MoveProjectiles();
+        SpreadFire();
+        SetFireToWorms();
         HurtFallenWorms();
         HurtBurningAndPoisonedWorms();
         StepClouds();
@@ -538,6 +549,59 @@ public sealed class World
             else if (projectile.HasFadedAway)
             {
                 _projectiles.RemoveAt(i);
+            }
+        }
+    }
+
+    /// <summary>Fire on the ground flows down slopes like a liquid, so it fills the bottom and does not end in one place.</summary>
+    private void SpreadFire()
+    {
+        if (Tick % FlowDelay != 0)
+        {
+            return;
+        }
+
+        var flames = _projectiles.Where(projectile => projectile.Weapon.IsGroundFire).ToList();
+        foreach (var flame in flames)
+        {
+            var neighbour = flames.Find(other => other != flame && other.Position.DistanceTo(flame.Position) < FlameSize);
+            if (flame.NextStepDown(Terrain) is { } next
+                && flames.All(other => other == flame || other.Position.DistanceTo(next) >= FlameSize))
+            {
+                flame.MoveTo(next);
+            }
+            else if (neighbour != null && flame.NextStepAwayFrom(neighbour, Terrain) is { } beside)
+            {
+                flame.MoveTo(beside);
+            }
+        }
+    }
+
+    private void SetFireToWorms()
+    {
+        foreach (var worm in _worms.Where(worm => worm.IsAlive))
+        {
+            // Many flames in the same place do not hurt more than one.
+            var flame = _projectiles.Find(projectile =>
+                projectile.Weapon.IsGroundFire && projectile.Burns(worm.Position) && CanHurt(projectile.Owner, worm));
+            if (flame == null)
+            {
+                continue;
+            }
+
+            if (worm.Burn?.Shot == flame.Shot)
+            {
+                worm.Burn.Renew();
+            }
+            else
+            {
+                worm.Burn = LastingHurt.Burn(flame.Owner, flame.Weapon, flame.Shot);
+            }
+
+            if (Tick % FlameDelay == 0)
+            {
+                Hurt(worm, LastingDamage, flame.Weapon, flame.Shot, flame.Owner, Up);
+                EndRoundIfWon(flame.Owner);
             }
         }
     }

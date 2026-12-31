@@ -145,6 +145,37 @@ public sealed record Weapon
         KnockBack = 1000,
     };
 
+    /// <summary>The fire from a napalm canister. It cannot be carried, so it is not in <see cref="All"/>.</summary>
+    public static readonly Weapon NapalmFlame = new()
+    {
+        Name = "Napalm flame",
+        FireDelay = 1,
+        Speed = 1100,
+        Gravity = 45,
+        Drag = 2,
+        Fuse = 270,
+        FuseSpread = 60,
+        FadesAway = true,
+        IsGroundFire = true,
+        BlastRadius = 0,
+        BurnTime = 240,
+    };
+
+    /// <summary>A canister that bursts where it lands and covers the ground with fire for five seconds.</summary>
+    public static readonly Weapon Napalm = new()
+    {
+        Name = "Napalm",
+        FireDelay = 1,
+        Speed = Grenade.Speed,
+        Gravity = Grenade.Gravity,
+        Cluster = NapalmFlame,
+        ClusterSize = 15,
+        BlastRadius = 8,
+        BlastDamage = 15,
+        MagazineSize = 1,
+        Cooldown = 240,
+    };
+
     /// <summary>Falls straight down and explodes after three seconds. The biggest blast of all, also for its owner.</summary>
     public static readonly Weapon Explosives = new()
     {
@@ -514,7 +545,7 @@ public sealed record Weapon
         Bazooka, MiniRockets, HomingRocket, ClusterLauncher,
 
         // Thrown by hand
-        Grenade, PoisonGrenade, Grasshopper, Explosives, Mine, FloatingMine, SpikeBalls,
+        Grenade, PoisonGrenade, Napalm, Grasshopper, Explosives, Mine, FloatingMine, SpikeBalls,
 
         // Everything else
         Flamethrower, RailGun, GaussGun, Zapper, DirtGun,
@@ -623,6 +654,9 @@ public sealed record Weapon
 
     /// <summary>How close a worm must come to set it off, in cells, or 0 if it does not wait for worms.</summary>
     public int TriggerRadius { get; init; }
+
+    /// <summary>Whether it lies on the ground and sets fire to every worm that touches it, without going out.</summary>
+    public bool IsGroundFire { get; init; }
 
     /// <summary>How many times it explodes. It hops on after each time but the last. 0 if it does not hop.</summary>
     public int Hops { get; init; }

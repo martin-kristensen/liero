@@ -19,6 +19,7 @@ public partial class GunView : Node3D
         [Weapon.HeavyShotgun] = "HeavyShotgun",
         [Weapon.Grenade] = "Grenade",
         [Weapon.Explosives] = "Explosives",
+        [Weapon.Napalm] = "Napalm",
         [Weapon.Grasshopper] = "Grasshopper",
         [Weapon.GaussGun] = "GaussGun",
         [Weapon.Mine] = "Mine",
@@ -45,8 +46,8 @@ public partial class GunView : Node3D
     /// <summary>These leave the worm's hands, so they are only there when the next one is ready.</summary>
     private static readonly HashSet<Weapon> Thrown =
         [
-            Weapon.Grenade, Weapon.PoisonGrenade, Weapon.Grasshopper, Weapon.Explosives, Weapon.Mine,
-            Weapon.FloatingMine, Weapon.SpikeBalls,
+            Weapon.Grenade, Weapon.PoisonGrenade, Weapon.Napalm, Weapon.Grasshopper, Weapon.Explosives,
+            Weapon.Mine, Weapon.FloatingMine, Weapon.SpikeBalls,
         ];
 
     private float _kick;

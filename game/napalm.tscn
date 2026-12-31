@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+albedo_color = Color(0.88, 0.17, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="brass_material"]
+albedo_color = Color(1, 0.8, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="metal_material"]
+albedo_color = Color(0.6, 0.63, 0.68, 1)
+
+[sub_resource type="CylinderMesh" id="can_thrown"]
+material = SubResource("red_material")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="band_thrown"]
+material = SubResource("brass_material")
+top_radius = 0.135
+bottom_radius = 0.135
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="top_thrown"]
+material = SubResource("red_material")
+top_radius = 0.06
+bottom_radius = 0.13
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="bottom_thrown"]
+material = SubResource("metal_material")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="cap_thrown"]
+material = SubResource("metal_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.06
+
+[sub_resource type="BoxMesh" id="lever_thrown"]
+material = SubResource("metal_material")
+size = Vector3(0.13, 0.03, 0.05)
+
+[node name="Napalm" type="Node3D"]
+
+[node name="Can" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("can_thrown")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("band_thrown")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("top_thrown")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.16, 0)
+mesh = SubResource("bottom_thrown")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.23, 0)
+mesh = SubResource("cap_thrown")
+
+[node name="Lever" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.25, 0)
+mesh = SubResource("lever_thrown")

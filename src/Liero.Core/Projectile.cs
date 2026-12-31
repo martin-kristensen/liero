@@ -22,6 +22,7 @@ public sealed class Projectile
     private Worm? _hitWorm;
     private Crate? _hitCrate;
     private Worm? _hoppedOff;
+    private bool _isSmothered;
     private bool _hasHitWall;
     private bool _hasHitCeiling;
     private int _age;
@@ -95,13 +96,54 @@ public sealed class Projectile
     };
 
     /// <summary>Whether it must disappear without exploding.</summary>
-    internal bool HasFadedAway => Weapon.FadesAway && TicksLeft <= 0;
+    internal bool HasFadedAway => _isSmothered || (Weapon.FadesAway && TicksLeft <= 0);
 
     /// <summary>Makes it explode on its next step.</summary>
     internal void SetOff() => _isSetOff = true;
 
     /// <summary>Whether it goes on after this explosion.</summary>
     internal bool CanHopOn => _bounces + 1 < Weapon.Hops;
+
+    /// <summary>Whether a worm with its feet here gets burned by it.</summary>
+    internal bool Burns(Vector feet) =>
+        Math.Abs(Position.X - feet.X) <= Worm.Width / 2 + Units.PerCell
+        && Position.Y <= feet.Y + Units.PerCell
+        && Position.Y >= feet.Y - Worm.Height;
+
+    /// <summary>The next step down a slope, or null if it lies still or is in the air.</summary>
+    internal Vector? NextStepDown(Terrain terrain)
+    {
+        if (!LiesOnGround(terrain))
+        {
+            return null;
+        }
+
+        // Half of them try the left side first, so they spread out from a top.
+        var first = Id % 2 == 0 ? Units.PerCell : -Units.PerCell;
+        foreach (var side in (ReadOnlySpan<int>)[first, -first])
+        {
+            var beside = Position with { X = Position.X + side };
+            var below = beside with { Y = beside.Y + Units.PerCell };
+            if (!IsGround(terrain, beside) && !IsGround(terrain, below))
+            {
+                return below;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>One cell to the side, so flames do not lie in a pile. Null if there is a wall, or it is in the air.</summary>
+    internal Vector? NextStepAwayFrom(Projectile other, Terrain terrain)
+    {
+        var way = Position.X != other.Position.X ? Position.X - other.Position.X : Id - other.Id;
+        var beside = Position with { X = Position.X + Math.Sign(way) * Units.PerCell };
+        return LiesOnGround(terrain) && !IsGround(terrain, beside) ? beside : null;
+    }
+
+    internal void MoveTo(Vector position) => Position = LastOpenPosition = position;
+
+    private bool LiesOnGround(Terrain terrain) => IsGround(terrain, Position with { Y = Position.Y + Units.PerCell });
 
     /// <summary>Leaves the place where it has just exploded.</summary>
     internal void HopOn()
@@ -131,6 +173,17 @@ public sealed class Projectile
         if (_bounces > 0)
         {
             _ticksSinceGround++;
+        }
+
+        if (Weapon.IsGroundFire)
+        {
+            // The dirt gun puts out a fire.
+            _isSmothered = IsGround(terrain, Position);
+            if (_isSmothered || LiesOnGround(terrain))
+            {
+                Velocity = default;
+                return false;
+            }
         }
 
         if (_isStuck && TouchesGround(terrain))
@@ -205,6 +258,13 @@ public sealed class Projectile
                 // One that lies still never gets further than this, so look for worms that step on it.
                 _hitWorm = Weapon.ExplodesOnHit ? FindHitWorm(worms) : null;
                 return _hitWorm != null;
+            }
+
+            if (hitsGround && Weapon.IsGroundFire)
+            {
+                // It falls down along walls.
+                Velocity = new Vector(0, Math.Max(0, Velocity.Y));
+                return false;
             }
 
             if (hitsGround && (Weapon.TriggerRadius > 0 || Weapon.LiesStill))

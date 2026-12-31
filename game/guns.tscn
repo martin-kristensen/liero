@@ -1023,6 +1023,40 @@ size = Vector3(0.13, 0.05, 0.05)
 material = SubResource("hopperlegs_material")
 size = Vector3(0.193, 0.045, 0.045)
 
+[sub_resource type="CylinderMesh" id="can_napalm"]
+material = SubResource("red_material")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="band_napalm"]
+material = SubResource("brass_material")
+top_radius = 0.135
+bottom_radius = 0.135
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="top_napalm"]
+material = SubResource("red_material")
+top_radius = 0.06
+bottom_radius = 0.13
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="bottom_napalm"]
+material = SubResource("metal_material")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="cap_napalm"]
+material = SubResource("metal_material")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.06
+
+[sub_resource type="BoxMesh" id="lever_napalm"]
+material = SubResource("metal_material")
+size = Vector3(0.13, 0.03, 0.05)
+
 [node name="Guns" type="Node3D"]
 script = ExtResource("3")
 
@@ -2157,3 +2191,30 @@ mesh = SubResource("backfoot_grasshopper")
 position = Vector3(0.115, 0.09, -0.15)
 rotation_degrees = Vector3(0, 0, -68.7)
 mesh = SubResource("backfront_grasshopper")
+
+[node name="Napalm" type="Node3D" parent="."]
+visible = false
+
+[node name="Can" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.42, 0, 0)
+mesh = SubResource("can_napalm")
+
+[node name="Band" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.42, 0.02, 0)
+mesh = SubResource("band_napalm")
+
+[node name="Top" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.42, 0.18, 0)
+mesh = SubResource("top_napalm")
+
+[node name="Bottom" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.42, -0.16, 0)
+mesh = SubResource("bottom_napalm")
+
+[node name="Cap" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.42, 0.23, 0)
+mesh = SubResource("cap_napalm")
+
+[node name="Lever" type="MeshInstance3D" parent="Napalm"]
+position = Vector3(0.48, 0.25, 0)
+mesh = SubResource("lever_napalm")

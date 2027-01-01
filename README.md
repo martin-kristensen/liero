@@ -181,6 +181,10 @@ Project > Project Settings > Input Map.
 
 Run the tests with `dotnet test tests/Liero.Core.Tests`.
 
+`godot --path game --script ../tools/check_menus.gd` presses the arrows of a controller on every button in the menus, and
+tells about moves that make no sense. Run it after changing a menu page. The rules for moving around are in
+`game/MenuMoves.cs`.
+
 ## Network game
 
 Several computers on the same network can play one match. One of them chooses "Network game" and "Host", and the others

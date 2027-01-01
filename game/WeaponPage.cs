@@ -9,7 +9,7 @@ namespace Liero.Game;
 public partial class WeaponPage : Control
 {
     /// <summary>A little smaller than elsewhere, so all weapons fit on the page.</summary>
-    private const int PictureWidth = WeaponPicture.Width * 2 / 3;
+    private const int PictureWidth = Pictures.WeaponWidth * 2 / 3;
 
     private readonly List<CheckBox> _weapons = [];
 
@@ -29,14 +29,11 @@ public partial class WeaponPage : Control
 
     private void AddWeapon(Weapon weapon)
     {
-        var picture = new WeaponPicture(weapon);
-        AddChild(picture);
-
         var checkBox = new CheckBox
         {
             Name = weapon.Name.Replace(" ", ""),
             Text = weapon.Name,
-            Icon = picture.GetTexture(),
+            Icon = Pictures.Of(weapon),
             ButtonPressed = !GameSettings.WeaponsLeftOut.Contains(weapon),
         };
         checkBox.AddThemeConstantOverride("icon_max_width", PictureWidth);

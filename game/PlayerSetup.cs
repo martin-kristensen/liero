@@ -17,8 +17,7 @@ public partial class PlayerSetup : PanelContainer
     private readonly List<Button> _teamButtons = [];
 
     private readonly Texture2D _takenCross = GD.Load<Texture2D>("res://taken.svg");
-
-    private readonly List<CharacterPicture> _characterPictures = [];
+    private readonly Texture2D _chosenCheck = GD.Load<Texture2D>("res://chosen.svg");
 
     private Label _heading = null!;
     private LineEdit _name = null!;
@@ -47,7 +46,7 @@ public partial class PlayerSetup : PanelContainer
         AddColorButtons();
         AddVoiceButtons();
         ShowLooks();
-        VisibilityChanged += TakePictures;
+        VisibilityChanged += ShowPictures;
 
         var autoWeaponSwap = GetNode<CheckBox>("%AutoWeaponSwap");
         autoWeaponSwap.ButtonPressed = settings.AutoWeaponSwap;
@@ -73,7 +72,7 @@ public partial class PlayerSetup : PanelContainer
         var teammates = others.Where(other => hasTeams && other.TeamIndex == _settings.TeamIndex).ToList();
         _heading.Modulate = _settings.Color.Lightened(0.4f);
         ShowName();
-        TakePictures();
+        ShowPictures();
 
         Block(_characterButtons, [.. teammates.Select(other => other.CharacterIndex)]);
         _characterButtons[_settings.CharacterIndex].ButtonPressed = true;
@@ -83,6 +82,10 @@ public partial class PlayerSetup : PanelContainer
             _colorButtons,
             hasTeams ? [GameSettings.TeamColors[1 - _settings.TeamIndex]] : [.. others.Select(other => other.ColorIndex)]);
         _colorButtons[hasTeams ? GameSettings.TeamColors[_settings.TeamIndex] : _settings.ColorIndex].ButtonPressed = true;
+        foreach (var button in _colorButtons)
+        {
+            button.GetNode<Control>("Check").Visible = button.ButtonPressed;
+        }
 
         GetNode<Control>("%TeamRow").Visible = hasTeams;
         for (var team = 0; team < _teamButtons.Count; team++)
@@ -106,26 +109,31 @@ public partial class PlayerSetup : PanelContainer
     }
 
     /// <summary>It lies on top of the button, so there can be a picture under it.</summary>
-    private void AddCross(Button button)
+    private static void AddMark(Button button, string name, Texture2D picture)
     {
-        var cross = new TextureRect
+        var mark = new TextureRect
         {
-            Name = "Cross",
-            Texture = _takenCross,
+            Name = name,
+            Texture = picture,
             StretchMode = TextureRect.StretchModeEnum.KeepCentered,
             MouseFilter = MouseFilterEnum.Ignore,
             Visible = false,
         };
-        button.AddChild(cross);
-        cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        button.AddChild(mark);
+        mark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    /// <summary>Only for a player who is shown. All players at once is too much for the graphics card.</summary>
-    private void TakePictures()
+    /// <summary>Only for a player who is shown, since each color needs its own pictures.</summary>
+    private void ShowPictures()
     {
-        if (IsVisibleInTree())
+        if (!IsVisibleInTree())
         {
-            _characterPictures.ForEach(picture => picture.Take(_settings.Color));
+            return;
+        }
+
+        for (var i = 0; i < _characterButtons.Count; i++)
+        {
+            _characterButtons[i].Icon = Pictures.Of(Character.All[i], _settings.Color);
         }
     }
 
@@ -151,15 +159,10 @@ public partial class PlayerSetup : PanelContainer
         {
             var index = i;
             var character = Character.All[i];
-            var picture = new CharacterPicture(character);
-            AddChild(picture);
-            _characterPictures.Add(picture);
-
             var button = new Button
             {
                 Name = character.Name,
                 Text = character.Name,
-                Icon = picture.GetTexture(),
                 IconAlignment = HorizontalAlignment.Center,
                 VerticalIconAlignment = VerticalAlignment.Top,
                 SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -174,7 +177,7 @@ public partial class PlayerSetup : PanelContainer
                 _settings.CharacterIndex = index;
                 LooksChanged?.Invoke();
             };
-            AddCross(button);
+            AddMark(button, "Cross", _takenCross);
             _characterButtons.Add(button);
             GetNode("%Characters").AddChild(button);
         }
@@ -219,11 +222,11 @@ public partial class PlayerSetup : PanelContainer
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
-            button.AddThemeStyleboxOverride("normal", ColorBox(color, Colors.Transparent));
-            button.AddThemeStyleboxOverride("hover", ColorBox(color.Lightened(0.2f), Colors.Transparent));
-            button.AddThemeStyleboxOverride("pressed", ColorBox(color, Colors.White));
-            button.AddThemeStyleboxOverride("hover_pressed", ColorBox(color, Colors.White));
-            button.AddThemeStyleboxOverride("disabled", ColorBox(color.Darkened(0.5f), Colors.Transparent));
+            button.AddThemeStyleboxOverride("normal", ColorBox(color));
+            button.AddThemeStyleboxOverride("hover", ColorBox(color.Lightened(0.2f)));
+            button.AddThemeStyleboxOverride("pressed", ColorBox(color));
+            button.AddThemeStyleboxOverride("hover_pressed", ColorBox(color));
+            button.AddThemeStyleboxOverride("disabled", ColorBox(color.Darkened(0.5f)));
             button.Pressed += () =>
             {
                 if (GameSettings.HasTeams)
@@ -237,7 +240,8 @@ public partial class PlayerSetup : PanelContainer
 
                 LooksChanged?.Invoke();
             };
-            AddCross(button);
+            AddMark(button, "Cross", _takenCross);
+            AddMark(button, "Check", _chosenCheck);
 
             _colorButtons[i] = button;
             GetNode("%Colors").AddChild(button);
@@ -265,9 +269,10 @@ public partial class PlayerSetup : PanelContainer
         }
     }
 
-    private static StyleBoxFlat ColorBox(Color color, Color border)
+    /// <summary>It has a see-through border, where the frame goes that shows which button people are on.</summary>
+    private static StyleBoxFlat ColorBox(Color color)
     {
-        var box = new StyleBoxFlat { BgColor = color, BorderColor = border };
+        var box = new StyleBoxFlat { BgColor = color, BorderColor = Colors.Transparent };
         box.SetBorderWidthAll(4);
         box.SetCornerRadiusAll(8);
         return box;

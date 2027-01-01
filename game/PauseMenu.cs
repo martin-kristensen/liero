@@ -78,7 +78,7 @@ public partial class PauseMenu : Control
 
     public override void _Process(double delta)
     {
-        if (_controllerPage.IsTakingInput)
+        if (_controllerPage.IsTakingInput || MenuMoves.IsTakingInput)
         {
             return;
         }

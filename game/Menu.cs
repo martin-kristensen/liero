@@ -60,6 +60,7 @@ public partial class Menu : Control
     {
         if (!_keyPage.IsTakingInput
             && !_controllerPage.IsTakingInput
+            && !MenuMoves.IsTakingInput
             && (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel")))
         {
             GoBack();
@@ -97,7 +98,7 @@ public partial class Menu : Control
         page.Show();
         if (page != _networkPage)
         {
-            BackButtonOf(page).GrabFocus();
+            MenuMoves.FocusFirst(page, BackButtonOf(page));
         }
     }
 

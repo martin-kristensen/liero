@@ -22,6 +22,8 @@ config/icon="res://icon.svg"
 
 Music="*res://music.tscn"
 Network="*res://Network.cs"
+MenuMoves="*res://MenuMoves.cs"
+Pictures="*res://Pictures.cs"
 
 [display]
 

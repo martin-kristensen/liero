@@ -109,9 +109,7 @@ public partial class Main : Node3D
 
         foreach (var weapon in Weapon.All)
         {
-            var picture = new WeaponPicture(weapon);
-            AddChild(picture);
-            _weaponPictures.Add(weapon, picture.GetTexture());
+            _weaponPictures.Add(weapon, Pictures.Of(weapon));
         }
 
         for (var player = 0; player < Players.Length; player++)

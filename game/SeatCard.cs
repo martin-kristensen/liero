@@ -13,8 +13,6 @@ namespace Liero.Game;
 /// </summary>
 public partial class SeatCard : PanelContainer
 {
-    private readonly Dictionary<Character, CharacterPicture> _pictures = [];
-
     private Label _name = null!;
     private LineEdit _nameEdit = null!;
     private Label _where = null!;
@@ -65,7 +63,7 @@ public partial class SeatCard : PanelContainer
             _nameEdit.Text = _own.Name;
         }
 
-        TakePicture(player);
+        GetNode<TextureRect>("%Picture").Texture = Pictures.Of(player.Character, player.Color);
         var where = seat.Owner == HostTurns.Bot
             ? $"{BotLevel.All[player.BotLevelIndex].Name} bot"
             : seat.Owner == lobby.You ? "This computer" : seat.Computer;
@@ -83,20 +81,6 @@ public partial class SeatCard : PanelContainer
         _team.Text = GameSettings.TeamName(player.TeamIndex);
         var isAlone = lobby.Seats.Count(other => other.Team == seat.Team) == 1;
         _team.Disabled = isAlone || !(_own != null || lobby.You == HostTurns.Host);
-    }
-
-    /// <summary>The picture of a character is only made when someone has chosen it.</summary>
-    private void TakePicture(PlayerSettings player)
-    {
-        if (!_pictures.TryGetValue(player.Character, out var picture))
-        {
-            picture = new CharacterPicture(player.Character);
-            AddChild(picture);
-            _pictures.Add(player.Character, picture);
-        }
-
-        picture.Take(player.Color);
-        GetNode<TextureRect>("%Picture").Texture = picture.GetTexture();
     }
 
     private void SaveName(string text)

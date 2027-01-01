@@ -299,7 +299,7 @@ public partial class ControllerPage : Control
 
                 break;
             default:
-                if (button.FindValidFocusNeighbor(command == Command.Up ? Side.Top : Side.Bottom) is { } next)
+                if (MenuMoves.Find(button, command == Command.Up ? Side.Top : Side.Bottom) is { } next)
                 {
                     next.GrabFocus();
                 }

@@ -30,7 +30,38 @@ public static class MapGenerator
 
         terrain.RemoveLoosePieces();
         AddBorder(terrain);
+        if (settings.SandPercent > 0)
+        {
+            AddSand(terrain, settings.SandPercent, random);
+        }
+
         return terrain;
+    }
+
+    /// <summary>Turns some of the dirt into sand, and lets it fall to where it stays.</summary>
+    private static void AddSand(Terrain terrain, int percent, SeededRandom random)
+    {
+        var dirt = 0;
+        foreach (var cell in terrain.Cells)
+        {
+            dirt += cell == Cell.Dirt ? 1 : 0;
+        }
+
+        var sand = 0;
+        while (sand < dirt * percent / 100)
+        {
+            // Wide and low, like layers in the ground.
+            var (x, y) = (random.Next(0, terrain.Width), random.Next(0, terrain.Height));
+            for (var step = random.Next(2, 7); step > 0; step--)
+            {
+                sand += terrain.Replace(x, y, random.Next(6, 12), Cell.Dirt, Cell.Sand);
+                x += random.Next(5, 11);
+                y += random.Next(-2, 3);
+            }
+        }
+
+        terrain.RemoveLoosePieces();
+        Sand.Settle(terrain);
     }
 
     /// <summary>Returns the number of cells it removed.</summary>

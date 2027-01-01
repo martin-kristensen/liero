@@ -27,7 +27,7 @@ internal static class Beam
                 start.X + (int)((long)whole.X * i / MaxLength),
                 start.Y + (int)((long)whole.Y * i / MaxLength));
             var cell = terrain[Units.ToCell(point.X), Units.ToCell(point.Y)];
-            if (cell == Cell.Rock || (cell == Cell.Dirt && ++dirt > maxDirt))
+            if (cell == Cell.Rock || (cell is Cell.Dirt or Cell.Sand && ++dirt > maxDirt))
             {
                 break;
             }

@@ -53,6 +53,13 @@ public partial class MapPage : Control
             Map.RockPercent,
             percent => percent == 0 ? "None" : $"{percent} %",
             percent => Map = Map with { RockPercent = percent });
+        SettingRows.AddSlider(
+            ground,
+            "Sand",
+            (0, MapSettings.MostSand, Step: 5),
+            Map.SandPercent,
+            percent => percent == 0 ? "None" : $"{percent} %",
+            percent => Map = Map with { SandPercent = percent });
 
         var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
         showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;

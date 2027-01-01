@@ -881,5 +881,8 @@ public sealed class Worm(
     internal bool IsOnGround(Terrain terrain) =>
         Velocity.Y >= 0 && !HasRoom(Position with { Y = Position.Y + 1 }, terrain);
 
+    /// <summary>Sand that runs in under the worm pushes it up.</summary>
+    internal void RiseInSand(Terrain terrain) => Position = terrain.LiftBySand(Position, Width, Height);
+
     private static bool HasRoom(Vector feet, Terrain terrain) => terrain.HasRoom(feet, Width, Height);
 }

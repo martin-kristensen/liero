@@ -83,6 +83,15 @@ public sealed class Flag(Team team, Vector home)
         }
     }
 
+    /// <summary>Sand that runs in under a flag on the ground pushes it up.</summary>
+    internal void RiseInSand(Terrain terrain)
+    {
+        if (Carrier == null && !IsHome)
+        {
+            Position = terrain.LiftBySand(Position, FootSize, FootSize);
+        }
+    }
+
     private void Fall(Terrain terrain)
     {
         // Like a crate, one cell per tick at most, so it cannot skip past the ground.

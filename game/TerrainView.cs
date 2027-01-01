@@ -11,7 +11,7 @@ public partial class TerrainView : Node3D
     private const float Depth = 1.5f;
     private const float MaxBladeHeight = 0.14f;
 
-    private readonly StandardMaterial3D _material = new()
+    public static readonly StandardMaterial3D Material = new()
     {
         VertexColorUseAsAlbedo = true,
         VertexColorIsSrgb = true,
@@ -20,6 +20,9 @@ public partial class TerrainView : Node3D
 
     /// <summary>What cells looked like before they changed, with the newest change on top.</summary>
     private readonly Stack<Change> _changes = [];
+
+    /// <summary>Used again for each chunk, since sand can change many of them all the time.</summary>
+    private readonly MeshBuilder _mesh = new();
 
     private Terrain? _terrain;
     private int _tick;
@@ -36,7 +39,19 @@ public partial class TerrainView : Node3D
         _foliage = new Foliage(terrain, _colors);
         _changes.Clear();
         CreateChunks(terrain);
-        ShowChanges(tick: 0);
+        _tick = 0;
+        ShowChanges();
+    }
+
+    /// <summary>The world has moved on. What is different shows in the next picture, also when it moves many ticks until then.</summary>
+    public void MoveTo(int tick) => _tick = tick;
+
+    public override void _Process(double delta)
+    {
+        if (_terrain != null)
+        {
+            ShowChanges();
+        }
     }
 
     /// <summary>
@@ -46,6 +61,7 @@ public partial class TerrainView : Node3D
     public void JumpTo(Terrain terrain, int tick)
     {
         _terrain = terrain;
+        _tick = tick;
         while (_changes.TryPeek(out var change) && change.Tick > tick)
         {
             _changes.Pop();
@@ -53,13 +69,14 @@ public partial class TerrainView : Node3D
             _foliage.Restore(change.X, change.Y, change.HadPlant);
             _drawnRevisions[change.X / Terrain.ChunkSize, change.Y / Terrain.ChunkSize] = -1;
         }
+
+        ShowChanges();
     }
 
     /// <summary>Draws the parts of the map that are different since the last time.</summary>
-    public void ShowChanges(int tick)
+    private void ShowChanges()
     {
         var terrain = _terrain!;
-        _tick = tick;
         for (var chunkY = 0; chunkY < terrain.ChunksHigh; chunkY++)
         {
             for (var chunkX = 0; chunkX < terrain.ChunksWide; chunkX++)
@@ -114,7 +131,7 @@ public partial class TerrainView : Node3D
 
     private ArrayMesh? BuildMesh(Terrain terrain, int chunkX, int chunkY)
     {
-        var mesh = new MeshBuilder();
+        _mesh.Clear();
         var startX = chunkX * Terrain.ChunkSize;
         var startY = chunkY * Terrain.ChunkSize;
 
@@ -124,7 +141,7 @@ public partial class TerrainView : Node3D
             {
                 if (terrain.IsSolid(x, y))
                 {
-                    AddCell(mesh, terrain, x, y);
+                    AddCell(_mesh, terrain, x, y);
                 }
                 else if (_colors.HasGrassOnTop(x, y) || _colors.StainOn(x, y) != null || _foliage.HasPlant(x, y))
                 {
@@ -135,13 +152,13 @@ public partial class TerrainView : Node3D
             }
         }
 
-        return mesh.Build(_material);
+        return _mesh.Build(Material);
     }
 
     /// <summary>Adds the front of a cell, plus each side that faces open air.</summary>
     private void AddCell(MeshBuilder mesh, Terrain terrain, int x, int y)
     {
-        var color = _colors[x, y];
+        var color = _colors.ColorOf(terrain[x, y], x, y);
         var topLeft = new Vector3(x * Size, -y * Size, 0);
         var right = new Vector3(Size, 0, 0);
         var down = new Vector3(0, -Size, 0);
@@ -152,7 +169,7 @@ public partial class TerrainView : Node3D
         if (!terrain.IsSolid(x, y + 1)) mesh.AddQuad(topLeft + down, right, back, Vector3.Down, color);
         if (!terrain.IsSolid(x - 1, y)) mesh.AddQuad(topLeft + back, -back, down, Vector3.Left, color);
         if (!terrain.IsSolid(x + 1, y)) mesh.AddQuad(topLeft + right, back, down, Vector3.Right, color);
-        if (_colors.HasGrassOnTop(x, y)) AddBladeOfGrass(mesh, topLeft, color, TerrainColors.Random(x, y));
+        if (_colors.HasGrassOnTop(x, y) && !terrain.IsSolid(x, y - 1)) AddBladeOfGrass(mesh, topLeft, color, TerrainColors.Random(x, y));
         _foliage.AddTo(mesh, terrain, x, y, topLeft);
     }
 

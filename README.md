@@ -65,7 +65,7 @@ The main screen has six pages with settings:
   destroyed, whether you can see which weapon
   is in a crate, whether hits push worms (knock-back), whether teammates can hurt each other, and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
   save you.
-- Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
+- Map settings: play on random maps (with a size, and how much dirt, rock and sand they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: how many players, and their names, characters, colors, teams, voices, aim speeds, whether to switch to a weapon
   when taking it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
@@ -75,13 +75,18 @@ The main screen has six pages with settings:
 
 The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
-In the map editor you build your own maps: start with a map full of dirt or a random one, and paint with dirt or
-rock, or remove ground. The maps are saved in the folder `maps` in the user folder, as pictures with one pixel for
+In the map editor you build your own maps: start with a map full of dirt or a random one, and paint with dirt, rock
+or sand, or remove ground. The maps are saved in the folder `maps` in the user folder, as pictures with one pixel for
 each cell. "Try it" starts a game on the map, and then comes back to the editor.
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
 
-Dig where you aim, through dirt but not rock. Without a weapon, the fire button digs too.
+Sand can be walked on, dug and blown up like dirt, but it falls when there is nothing under it, and forms slopes. A
+tunnel through it slowly fills up again. Falling sand does not hurt: it lifts worms and crates if there is room above
+them, and otherwise you have to dig yourself out. A rope lets go when the sand it holds on to moves. Random maps have
+a little sand, which you can change in the map settings.
+
+Dig where you aim, through dirt and sand but not rock. Without a weapon, the fire button digs too.
 The shovel also hurts worms right in front of you: 5 health for each stab, about four times a second.
 
 Weapons are defined in `src/Liero.Core/Weapon.cs`. The menu decides which ones are in the game, and whether worms

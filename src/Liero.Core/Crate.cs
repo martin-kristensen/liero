@@ -56,6 +56,9 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
         }
     }
 
+    /// <summary>Sand that runs in under the crate pushes it up.</summary>
+    internal void RiseInSand(Terrain terrain) => Position = terrain.LiftBySand(Position, Size, Size);
+
     internal void TakeDamage(int damage) => Health = Math.Max(0, Health - damage);
 
     internal bool Contains(Vector point) =>

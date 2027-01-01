@@ -20,6 +20,7 @@ public partial class WorldView : Node3D
     private ItemNodes<Crate> _crates = null!;
     private ItemNodes<Cloud> _clouds = null!;
     private Splatter _splatter = null!;
+    private FallingSandView _fallingSand = null!;
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
@@ -60,6 +61,8 @@ public partial class WorldView : Node3D
     {
         _players = players;
         _splatter = new Splatter(Terrain);
+        _fallingSand = new FallingSandView();
+        AddChild(_fallingSand);
         MiniMap.Visible = GameSettings.ShowMiniMap;
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
@@ -165,7 +168,8 @@ public partial class WorldView : Node3D
     private void ShowWorld(World world)
     {
         _world = world;
-        Terrain.ShowChanges(world.Tick);
+        Terrain.MoveTo(world.Tick);
+        _fallingSand.ShowSand(world.Sand);
         _projectiles.Show(world.Projectiles);
         _crates.Show(world.Crates);
         _clouds.Show(world.Clouds);

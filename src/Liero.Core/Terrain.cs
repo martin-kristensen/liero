@@ -5,6 +5,12 @@ public enum Cell : byte
     Air,
     Dirt,
     Rock,
+
+    /// <summary>Solid like dirt until it loses its support. See <see cref="Core.Sand"/>.</summary>
+    Sand,
+
+    /// <summary>A grain of sand in the air. Nothing collides with it, and it is never in a saved map.</summary>
+    FallingSand,
 }
 
 /// <summary>The map: a grid of cells. Cell (0, 0) is the top left corner.</summary>
@@ -46,12 +52,29 @@ public sealed class Terrain
                 return;
             }
 
+            var wasOpen = !IsSolid(x, y);
             _cells[y * Width + x] = value;
-            MarkChanged(x, y);
+
+            // Grains in the air are not a part of the ground that is drawn.
+            if (!wasOpen || IsSolid(x, y))
+            {
+                MarkChanged(x, y);
+            }
+
+            if (value is Cell.Air or Cell.Sand)
+            {
+                SandMayFall?.Invoke(x, y);
+            }
         }
     }
 
-    public bool IsSolid(int x, int y) => this[x, y] != Cell.Air;
+    /// <summary>A cell has become open air, or sand.</summary>
+    internal event Action<int, int>? SandMayFall;
+
+    public bool IsSolid(int x, int y) => this[x, y] is not (Cell.Air or Cell.FallingSand);
+
+    /// <summary>Whether there is ground here that a shovel can remove.</summary>
+    public bool CanDig(int x, int y) => this[x, y] is Cell.Dirt or Cell.Sand;
 
     /// <summary>
     /// Whether a box of this size fits here without touching ground. The position is the middle of
@@ -78,11 +101,35 @@ public sealed class Terrain
         return true;
     }
 
+    /// <summary>
+    /// Returns where a box goes that stands on the ground with sand in its bottom row: one cell up, if there is room.
+    /// The sand below it then holds it.
+    /// </summary>
+    internal Vector LiftBySand(Vector position, int width, int height)
+    {
+        var left = Units.ToCell(position.X - width / 2);
+        var right = Units.ToCell(position.X + width / 2 - 1);
+        var bottom = Units.ToCell(position.Y - 1);
+        var sand = Enumerable.Range(left, right - left + 1)
+            .Where(x => this[x, bottom] is Cell.Sand or Cell.FallingSand && IsSolid(x, bottom + 1))
+            .ToList();
+        var lifted = position with { Y = position.Y - Units.PerCell };
+        if (sand.Count * 2 < right - left + 1
+            || HasRoom(position with { Y = position.Y + 1 }, width, height)
+            || !HasRoom(lifted, width, height))
+        {
+            return position;
+        }
+
+        sand.ForEach(x => this[x, bottom] = Cell.Sand);
+        return lifted;
+    }
+
     /// <summary>Goes up each time the look of the chunk may have changed.</summary>
     public int ChunkRevision(int chunkX, int chunkY) => _chunkRevisions[chunkY * ChunksWide + chunkX];
 
     /// <summary>
-    /// Removes the dirt in a circle, and small pieces it cuts loose. Rock survives. Returns the
+    /// Removes the dirt and sand in a circle, and small pieces it cuts loose. Rock survives. Returns the
     /// number of cells removed from the circle. Cells from the floor down are kept, if there is one.
     /// </summary>
     public int Blast(int centerX, int centerY, int radius, int floorY = int.MaxValue)
@@ -90,9 +137,8 @@ public sealed class Terrain
         var removed = 0;
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
-            if (y < floorY && this[x, y] == Cell.Dirt)
+            if (y < floorY && Remove(x, y))
             {
-                this[x, y] = Cell.Air;
                 removed++;
             }
         }
@@ -102,14 +148,14 @@ public sealed class Terrain
     }
 
     /// <summary>
-    /// Removes the dirt closest to some open cells, and small pieces it cuts loose. Returns the number of cells removed.
+    /// Removes the dirt and sand closest to some open cells, and small pieces it cuts loose. Returns the number of cells removed.
     /// </summary>
     internal int BlastAround(IReadOnlyCollection<(int X, int Y)> cells, int depth)
     {
         var removed = 0;
         foreach (var (x, y) in cells)
         {
-            removed += Replace(x, y, depth, Cell.Dirt, Cell.Air);
+            removed += Circle(x, y, depth).Count(cell => Remove(cell.X, cell.Y));
         }
 
         if (removed > 0)
@@ -123,7 +169,7 @@ public sealed class Terrain
     }
 
     /// <summary>
-    /// Removes small pieces of dirt that no longer touch any other ground. Only looks around the
+    /// Removes small pieces of dirt that no longer touch any other dirt or rock. Sand does not hold them. Only looks around the
     /// circle that was just dug, since nothing else can have come loose.
     /// </summary>
     internal void RemoveLoosePieces(int centerX, int centerY, int radius)
@@ -270,7 +316,7 @@ public sealed class Terrain
             foreach (var next in neighbours)
             {
                 var ground = this[next.X, next.Y];
-                if (ground == Cell.Air || !piece.Add(next))
+                if (ground is not (Cell.Dirt or Cell.Rock) || !piece.Add(next))
                 {
                     continue;
                 }
@@ -289,6 +335,17 @@ public sealed class Terrain
         {
             this[x, y] = Cell.Air;
         }
+    }
+
+    private bool Remove(int x, int y)
+    {
+        if (this[x, y] is not (Cell.Dirt or Cell.Sand or Cell.FallingSand))
+        {
+            return false;
+        }
+
+        this[x, y] = Cell.Air;
+        return true;
     }
 
     private bool Contains(int x, int y) => x >= 0 && x < Width && y >= 0 && y < Height;

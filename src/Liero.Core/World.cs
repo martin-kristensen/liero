@@ -210,6 +210,8 @@ public sealed class World
             _teams[team].Add(worm);
         }
 
+        Sand = new Sand(terrain);
+
         foreach (var worm in _worms)
         {
             _targets.Add(worm, [.. _worms.Where(other => CanHurt(worm, other))]);
@@ -252,6 +254,8 @@ public sealed class World
     public int Tick { get; private set; }
 
     public Terrain Terrain { get; }
+
+    public Sand Sand { get; }
 
     public IReadOnlyList<Worm> Worms => _worms;
 
@@ -320,6 +324,7 @@ public sealed class World
         HurtBurningAndPoisonedWorms();
         StepClouds();
         _worms.ForEach(worm => worm.TakePush());
+        MoveSand();
         MoveCrates();
         DropCrates();
         MoveFlags();
@@ -751,10 +756,31 @@ public sealed class World
             Units.ToCell(position.X),
             Units.ToCell(position.Y),
             projectile.Weapon.DirtRadius,
-            (x, y) => _worms.Any(w => w.IsAlive && Units.BoxCovers(w.Position, Worm.Width, Worm.Height, x, y))
-                || _crates.Any(crate => Units.BoxCovers(crate.Position, Crate.Size, Crate.Size, x, y))
-                || _flags.Any(flag => flag.Covers(x, y)));
+            IsTaken);
         _events.Add(new GameEvent(GameEventKind.DirtAdded, position, projectile.Weapon, Amount: added));
+    }
+
+    /// <summary>Whether a worm, a crate or a flag is in this cell, so there must not be any ground.</summary>
+    private bool IsTaken(int x, int y) =>
+        _worms.Any(worm => worm.IsAlive && Units.BoxCovers(worm.Position, Worm.Width, Worm.Height, x, y))
+        || _crates.Any(crate => Units.BoxCovers(crate.Position, Crate.Size, Crate.Size, x, y))
+        || _flags.Any(flag => flag.Covers(x, y));
+
+    private void MoveSand()
+    {
+        Sand.Step(Tick, IsTaken);
+        if (Sand.Falling.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var worm in _worms.Where(worm => worm.IsAlive))
+        {
+            worm.RiseInSand(Terrain);
+        }
+
+        _crates.ForEach(crate => crate.RiseInSand(Terrain));
+        _flags.ForEach(flag => flag.RiseInSand(Terrain));
     }
 
     private void Explode(Projectile projectile)

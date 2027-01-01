@@ -45,7 +45,7 @@ internal static class BotDigging
                     return null;
                 }
 
-                if (terrain[x, y] == Cell.Dirt)
+                if (terrain.CanDig(x, y))
                 {
                     ceiling ??= new Vector(center.X + side * Units.PerCell, y * Units.PerCell);
                 }

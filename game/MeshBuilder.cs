@@ -11,6 +11,15 @@ public sealed class MeshBuilder
     private readonly List<Color> _colors = [];
     private readonly List<int> _indices = [];
 
+    /// <summary>Starts over, and keeps the memory for the next mesh.</summary>
+    public void Clear()
+    {
+        _vertices.Clear();
+        _normals.Clear();
+        _colors.Clear();
+        _indices.Clear();
+    }
+
     /// <summary>
     /// Adds a rectangle, given its top left corner as seen from the front and its two edges.
     /// The normal is the direction it faces, which decides how the light hits it.

@@ -17,6 +17,8 @@ public sealed class TerrainColors
     private static readonly Color DryDirt = new(0.62f, 0.41f, 0.24f);
     private static readonly Color WetDirt = new(0.42f, 0.26f, 0.16f);
     private static readonly Color Pebble = new(0.66f, 0.55f, 0.42f);
+    private static readonly Color LightSand = new(0.93f, 0.79f, 0.5f);
+    private static readonly Color DarkSand = new(0.82f, 0.65f, 0.38f);
     private static readonly Color LightRock = new(0.6f, 0.62f, 0.67f);
     private static readonly Color DarkRock = new(0.38f, 0.4f, 0.46f);
     private static readonly Color Grass = new(0.3f, 0.52f, 0.2f);
@@ -57,8 +59,12 @@ public sealed class TerrainColors
         }
     }
 
-    public Color this[int x, int y] =>
-        _stains[x, y] is { } stain ? _colors[x, y].Lerp(stain, StainStrength) : _colors[x, y];
+    /// <summary>The color of a cell of this kind. Sand moves, so its color cannot be picked when the map starts.</summary>
+    public Color ColorOf(Cell kind, int x, int y)
+    {
+        var color = kind == Cell.Sand ? SandColor(x, y) : _colors[x, y];
+        return _stains[x, y] is { } stain ? color.Lerp(stain, StainStrength) : color;
+    }
 
     public bool HasGrassOnTop(int x, int y) => _hasGrassOnTop[x, y];
 
@@ -86,6 +92,13 @@ public sealed class TerrainColors
         var hash = unchecked((uint)(x * 73856093) ^ (uint)(y * 19349663));
         hash = unchecked((hash ^ (hash >> 13)) * 1274126177);
         return (hash >> 24) / 255f;
+    }
+
+    public static Color SandColor(int x, int y)
+    {
+        // Like ripples in the sand.
+        var darkness = Mathf.Clamp(0.5f + Patches.GetNoise2D(x * 1.5f, y * 5), 0, 1);
+        return LightSand.Lerp(DarkSand, darkness).Darkened(Random(x, y) * 0.12f);
     }
 
     private static int GrassDepth(int x) => 1 + (int)(Random(x, 0) * (MaxGrassDepth - 0.01f));

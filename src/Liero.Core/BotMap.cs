@@ -42,7 +42,7 @@ internal sealed class BotMap
         // Nothing in the game changes rock, so once is enough.
         for (var square = 0; square < _isRock.Length; square++)
         {
-            _isRock[square] = HasInTheWay(MiddleOf(square), Cell.Rock);
+            _isRock[square] = HasInTheWay(MiddleOf(square), (x, y) => terrain[x, y] == Cell.Rock);
         }
     }
 
@@ -121,8 +121,8 @@ internal sealed class BotMap
         return way;
     }
 
-    /// <summary>Whether there is dirt where a worm with its middle here would be.</summary>
-    public bool NeedsDigging(Vector center) => HasInTheWay(center, Cell.Dirt);
+    /// <summary>Whether there is dirt or sand where a worm with its middle here would be.</summary>
+    public bool NeedsDigging(Vector center) => HasInTheWay(center, _terrain.CanDig);
 
     private int CostOfStep((int X, int Y) direction, int to)
     {
@@ -151,7 +151,7 @@ internal sealed class BotMap
         {
             for (var x = left; x < left + SquareSize; x += 2)
             {
-                if (_terrain[x, y] == Cell.Dirt)
+                if (_terrain.CanDig(x, y))
                 {
                     return true;
                 }
@@ -161,7 +161,7 @@ internal sealed class BotMap
         return false;
     }
 
-    private bool HasInTheWay(Vector center, Cell ground)
+    private static bool HasInTheWay(Vector center, Func<int, int, bool> isInTheWay)
     {
         var left = Units.ToCell(center.X - Worm.Width / 2);
         var top = Units.ToCell(center.Y - Worm.Height / 2);
@@ -169,7 +169,7 @@ internal sealed class BotMap
         {
             for (var x = left; x < left + Worm.Width / Units.PerCell; x++)
             {
-                if (_terrain[x, y] == ground)
+                if (isInTheWay(x, y))
                 {
                     return true;
                 }

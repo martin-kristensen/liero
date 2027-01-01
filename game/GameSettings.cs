@@ -320,6 +320,7 @@ public static class GameSettings
         file.SetValue(GameSection, "map_size", Map.Size.Name);
         file.SetValue(GameSection, "map_dirt", Map.DirtPercent);
         file.SetValue(GameSection, "map_rock", Map.RockPercent);
+        file.SetValue(GameSection, "map_sand", Map.SandPercent);
         file.SetValue(GameSection, "plays_own_map", PlaysOwnMap);
         file.SetValue(GameSection, "own_map", OwnMap);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
@@ -387,7 +388,8 @@ public static class GameSettings
                 file.GetValue(GameSection, "map_dirt", Map.DirtPercent).AsInt32(),
                 MapSettings.LeastDirt,
                 MapSettings.MostDirt),
-            Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock));
+            Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock),
+            Math.Clamp(file.GetValue(GameSection, "map_sand", Map.SandPercent).AsInt32(), 0, MapSettings.MostSand));
         PlaysOwnMap = file.GetValue(GameSection, "plays_own_map", PlaysOwnMap).AsBool();
         OwnMap = file.GetValue(GameSection, "own_map", OwnMap).AsString();
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();

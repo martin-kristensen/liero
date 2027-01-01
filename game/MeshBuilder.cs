@@ -49,7 +49,7 @@ public sealed class MeshBuilder
         AddQuad(topLeft + right, back, down, Vector3.Right, color);
     }
 
-    public ArrayMesh? Build(Material material)
+    public ArrayMesh? Build(Material? material)
     {
         if (_vertices.Count == 0)
         {

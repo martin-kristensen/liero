@@ -268,8 +268,13 @@ buttons and panels are made the same way, by `tools/make_buttons.py`.
 `worm_model.tscn` holds the worm's body and `guns.tscn` its guns, built from simple shapes. The menu shows the same
 models. The other characters, such as `snail_model.tscn`, are made the same way. To add one, copy a model, change its
 shapes and add it to the list in `game/Character.cs`. Parts without a material get the player's color, and a darker one
-if they are in the group "dark". `game/WormModel.cs` makes the body wiggle,
-stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
+if they are in the group "dark".
+
+The models are smooth, but `game/CubeBody.cs` rebuilds the bodies from small cubes when the game loads them, so they fit
+the blocky map. Small parts like eyes, teeth and whiskers must be in the group "detail". They stay smooth, because they
+are smaller than the cubes.
+
+`game/WormModel.cs` makes the body wiggle, stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.
 
 `game/ProjectileView.cs` picks the model for everything that is fired.

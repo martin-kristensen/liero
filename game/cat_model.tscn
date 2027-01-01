@@ -418,29 +418,29 @@ mesh = SubResource("skin_mesh")
 position = Vector3(0.19, -0.075, -0.045)
 mesh = SubResource("leftCheek_mesh")
 
-[node name="LeftEar" type="MeshInstance3D" parent="Head"]
+[node name="LeftEar" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(-0, 0.23, -0.145)
 rotation_degrees = Vector3(-16, 0, 4)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftEar_mesh")
 
-[node name="LeftInner" type="MeshInstance3D" parent="Head"]
+[node name="LeftInner" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.03, 0.22, -0.145)
 rotation_degrees = Vector3(-16, 0, 4)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftInner_mesh")
 
-[node name="LeftWhisker1" type="MeshInstance3D" parent="Head"]
+[node name="LeftWhisker1" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.052, -0.17)
 rotation_degrees = Vector3(104, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
 
-[node name="LeftWhisker2" type="MeshInstance3D" parent="Head"]
+[node name="LeftWhisker2" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.07, -0.17)
 rotation_degrees = Vector3(88, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
 
-[node name="LeftWhisker3" type="MeshInstance3D" parent="Head"]
+[node name="LeftWhisker3" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.088, -0.17)
 rotation_degrees = Vector3(72, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
@@ -449,34 +449,34 @@ mesh = SubResource("leftWhisker1_mesh")
 position = Vector3(0.19, -0.075, 0.045)
 mesh = SubResource("leftCheek_mesh")
 
-[node name="RightEar" type="MeshInstance3D" parent="Head"]
+[node name="RightEar" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(-0, 0.23, 0.145)
 rotation_degrees = Vector3(16, 0, 4)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftEar_mesh")
 
-[node name="RightInner" type="MeshInstance3D" parent="Head"]
+[node name="RightInner" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.03, 0.22, 0.145)
 rotation_degrees = Vector3(16, 0, 4)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftInner_mesh")
 
-[node name="RightWhisker1" type="MeshInstance3D" parent="Head"]
+[node name="RightWhisker1" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.052, 0.17)
 rotation_degrees = Vector3(76, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
 
-[node name="RightWhisker2" type="MeshInstance3D" parent="Head"]
+[node name="RightWhisker2" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.07, 0.17)
 rotation_degrees = Vector3(92, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
 
-[node name="RightWhisker3" type="MeshInstance3D" parent="Head"]
+[node name="RightWhisker3" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, -0.088, 0.17)
 rotation_degrees = Vector3(108, 0, 0)
 mesh = SubResource("leftWhisker1_mesh")
 
-[node name="Nose" type="MeshInstance3D" parent="Head"]
+[node name="Nose" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.25, -0.035, 0)
 scale = Vector3(0.8, 0.8, 1.3)
 mesh = SubResource("nose_mesh")
@@ -496,17 +496,17 @@ position = Vector3(0.075, 0.18, 0.055)
 rotation_degrees = Vector3(0, 0, -28)
 mesh = SubResource("mark1_mesh")
 
-[node name="LeftFang" type="MeshInstance3D" parent="Head"]
+[node name="LeftFang" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.225, -0.14, -0.035)
 rotation_degrees = Vector3(180, 0, 0)
 mesh = SubResource("leftFang_mesh")
 
-[node name="RightFang" type="MeshInstance3D" parent="Head"]
+[node name="RightFang" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.225, -0.14, 0.035)
 rotation_degrees = Vector3(180, 0, 0)
 mesh = SubResource("leftFang_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.12, 0.045, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

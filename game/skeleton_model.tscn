@@ -136,7 +136,7 @@ position = Vector3(0.05, 0.04, -0.1)
 scale = Vector3(1.5, 0.5, 0.85)
 mesh = SubResource("leftFoot_mesh")
 
-[node name="LeftLeg" type="MeshInstance3D" parent="Feet"]
+[node name="LeftLeg" type="MeshInstance3D" parent="Feet" groups=["detail"]]
 position = Vector3(0, 0.12, -0.1)
 mesh = SubResource("leftLeg_mesh")
 
@@ -145,7 +145,7 @@ position = Vector3(0.05, 0.04, 0.1)
 scale = Vector3(1.5, 0.5, 0.85)
 mesh = SubResource("leftFoot_mesh")
 
-[node name="RightLeg" type="MeshInstance3D" parent="Feet"]
+[node name="RightLeg" type="MeshInstance3D" parent="Feet" groups=["detail"]]
 position = Vector3(0, 0.12, 0.1)
 mesh = SubResource("leftLeg_mesh")
 
@@ -168,23 +168,23 @@ mesh = SubResource("leftShort_mesh")
 [node name="Chest" type="Node3D" parent="."]
 position = Vector3(-0.01, 0.45, 0)
 
-[node name="Spine" type="MeshInstance3D" parent="Chest"]
+[node name="Spine" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(-0.06, 0, 0)
 mesh = SubResource("spine_mesh")
 
-[node name="Rib1" type="MeshInstance3D" parent="Chest"]
+[node name="Rib1" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(0, 0.075, 0)
 rotation_degrees = Vector3(0, 0, -8)
 scale = Vector3(0.8, 1, 1.05)
 mesh = SubResource("rib1_mesh")
 
-[node name="Rib2" type="MeshInstance3D" parent="Chest"]
+[node name="Rib2" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(0, -0.005, 0)
 rotation_degrees = Vector3(0, 0, -8)
 scale = Vector3(0.8, 1, 1.05)
 mesh = SubResource("rib2_mesh")
 
-[node name="Rib3" type="MeshInstance3D" parent="Chest"]
+[node name="Rib3" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(0, -0.08, 0)
 rotation_degrees = Vector3(0, 0, -8)
 scale = Vector3(0.8, 1, 1.05)
@@ -195,29 +195,29 @@ position = Vector3(0.135, -0.005, 0)
 rotation_degrees = Vector3(0, 0, 4)
 mesh = SubResource("breast_mesh")
 
-[node name="LeftShoulder" type="MeshInstance3D" parent="Chest"]
+[node name="LeftShoulder" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(-0.02, 0.1, -0.2)
 mesh = SubResource("leftShoulder_mesh")
 
-[node name="LeftArm" type="MeshInstance3D" parent="Chest"]
+[node name="LeftArm" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(-0.01, -0, -0.225)
 rotation_degrees = Vector3(8, 0, 0)
 mesh = SubResource("leftArm_mesh")
 
-[node name="LeftHand" type="MeshInstance3D" parent="Chest"]
+[node name="LeftHand" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(0, -0.12, -0.24)
 mesh = SubResource("leftShoulder_mesh")
 
-[node name="RightShoulder" type="MeshInstance3D" parent="Chest"]
+[node name="RightShoulder" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(-0.02, 0.1, 0.2)
 mesh = SubResource("leftShoulder_mesh")
 
-[node name="RightArm" type="MeshInstance3D" parent="Chest"]
+[node name="RightArm" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(-0.01, -0, 0.225)
 rotation_degrees = Vector3(-8, 0, 0)
 mesh = SubResource("leftArm_mesh")
 
-[node name="RightHand" type="MeshInstance3D" parent="Chest"]
+[node name="RightHand" type="MeshInstance3D" parent="Chest" groups=["detail"]]
 position = Vector3(0, -0.12, 0.24)
 mesh = SubResource("leftShoulder_mesh")
 
@@ -245,27 +245,27 @@ mesh = SubResource("skull_mesh")
 position = Vector3(0.09, -0.155, 0)
 mesh = SubResource("jaw_mesh")
 
-[node name="Mouth" type="MeshInstance3D" parent="Head"]
+[node name="Mouth" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.186, -0.15, 0)
 mesh = SubResource("mouth_mesh")
 
-[node name="Tooth1" type="MeshInstance3D" parent="Head"]
+[node name="Tooth1" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.192, -0.15, -0.066)
 mesh = SubResource("tooth1_mesh")
 
-[node name="Tooth2" type="MeshInstance3D" parent="Head"]
+[node name="Tooth2" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.192, -0.15, -0.033)
 mesh = SubResource("tooth1_mesh")
 
-[node name="Tooth3" type="MeshInstance3D" parent="Head"]
+[node name="Tooth3" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.192, -0.15, 0)
 mesh = SubResource("tooth1_mesh")
 
-[node name="Tooth4" type="MeshInstance3D" parent="Head"]
+[node name="Tooth4" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.192, -0.15, 0.033)
 mesh = SubResource("tooth1_mesh")
 
-[node name="Tooth5" type="MeshInstance3D" parent="Head"]
+[node name="Tooth5" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.192, -0.15, 0.066)
 mesh = SubResource("tooth1_mesh")
 
@@ -277,7 +277,7 @@ mesh = SubResource("leftSocket_mesh")
 position = Vector3(0.145, 0, 0.085)
 mesh = SubResource("leftSocket_mesh")
 
-[node name="Nose" type="MeshInstance3D" parent="Head"]
+[node name="Nose" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.21, -0.075, 0)
 rotation_degrees = Vector3(0, 90, 0)
 mesh = SubResource("nose_mesh")
@@ -296,17 +296,17 @@ mesh = SubResource("edge_mesh")
 position = Vector3(-0.24, 0.01, 0)
 mesh = SubResource("knot_mesh")
 
-[node name="Ribbon1" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Ribbon1" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.31, -0.03, 0.04)
 rotation_degrees = Vector3(0, 0, 25)
 mesh = SubResource("ribbon1_mesh")
 
-[node name="Ribbon2" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Ribbon2" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.31, -0.05, -0.04)
 rotation_degrees = Vector3(0, 0, 55)
 mesh = SubResource("ribbon1_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.2, 0, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

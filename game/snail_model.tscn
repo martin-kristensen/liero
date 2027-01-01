@@ -88,32 +88,32 @@ position = Vector3(0, 0, 0)
 scale = Vector3(1, 1, 0.75)
 mesh = SubResource("shell_mesh")
 
-[node name="LeftRing1" type="MeshInstance3D" parent="House"]
+[node name="LeftRing1" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0, 0, -0.165)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing1_mesh")
 
-[node name="LeftRing2" type="MeshInstance3D" parent="House"]
+[node name="LeftRing2" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0.01, -0.005, -0.215)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing2_mesh")
 
-[node name="LeftRing3" type="MeshInstance3D" parent="House"]
+[node name="LeftRing3" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0.015, -0.01, -0.235)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing3_mesh")
 
-[node name="RightRing1" type="MeshInstance3D" parent="House"]
+[node name="RightRing1" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0, 0, 0.165)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing1_mesh")
 
-[node name="RightRing2" type="MeshInstance3D" parent="House"]
+[node name="RightRing2" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0.01, -0.005, 0.215)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing2_mesh")
 
-[node name="RightRing3" type="MeshInstance3D" parent="House"]
+[node name="RightRing3" type="MeshInstance3D" parent="House" groups=["detail"]]
 position = Vector3(0.015, -0.01, 0.235)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leftRing3_mesh")
@@ -130,17 +130,17 @@ position = Vector3(0.23, 0.62, 0)
 position = Vector3(0, 0, 0)
 mesh = SubResource("skin_mesh")
 
-[node name="LeftStalk" type="MeshInstance3D" parent="Head"]
+[node name="LeftStalk" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.03, 0.17, -0.1)
 rotation_degrees = Vector3(-12, 0, -6)
 mesh = SubResource("leftStalk_mesh")
 
-[node name="RightStalk" type="MeshInstance3D" parent="Head"]
+[node name="RightStalk" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.03, 0.17, 0.1)
 rotation_degrees = Vector3(12, 0, -6)
 mesh = SubResource("leftStalk_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.04, 0.29, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]
@@ -179,7 +179,7 @@ position = Vector3(0.077, 0.05225, 0.1116)
 rotation_degrees = Vector3(-24, 0, -14)
 mesh = SubResource("leftBrow_mesh")
 
-[node name="Mouth" type="Node3D" parent="Head"]
+[node name="Mouth" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0, 0, 0)
 
 [node name="Part1" type="MeshInstance3D" parent="Head/Mouth"]

@@ -130,13 +130,13 @@ position = Vector3(0.05, -0.02, 0)
 scale = Vector3(1, 0.92, 0.95)
 mesh = SubResource("face_mesh")
 
-[node name="Beak" type="MeshInstance3D" parent="Head"]
+[node name="Beak" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.27, -0.05, 0)
 rotation_degrees = Vector3(0, 0, -112)
 scale = Vector3(0.75, 1, 1)
 mesh = SubResource("beak_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.12, 0.06, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

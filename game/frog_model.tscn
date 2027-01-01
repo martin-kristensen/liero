@@ -157,23 +157,23 @@ position = Vector3(0.025, -0.035, 0)
 scale = Vector3(1.05, 0.7, 1.14)
 mesh = SubResource("chin_mesh")
 
-[node name="LeftBump" type="MeshInstance3D" parent="Head"]
+[node name="LeftBump" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.02, 0.19, -0.155)
 mesh = SubResource("leftBump_mesh")
 
-[node name="LeftNostril" type="MeshInstance3D" parent="Head"]
+[node name="LeftNostril" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.265, 0.05, -0.04)
 mesh = SubResource("leftNostril_mesh")
 
-[node name="RightBump" type="MeshInstance3D" parent="Head"]
+[node name="RightBump" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.02, 0.19, 0.155)
 mesh = SubResource("leftBump_mesh")
 
-[node name="RightNostril" type="MeshInstance3D" parent="Head"]
+[node name="RightNostril" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.265, 0.05, 0.04)
 mesh = SubResource("leftNostril_mesh")
 
-[node name="Mouth" type="Node3D" parent="Head"]
+[node name="Mouth" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0, 0, 0)
 
 [node name="Part1" type="MeshInstance3D" parent="Head/Mouth"]
@@ -276,7 +276,7 @@ mesh = SubResource("part1_mesh")
 position = Vector3(0.144, -0.075, 0.25)
 mesh = SubResource("part1_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.06, 0.215, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

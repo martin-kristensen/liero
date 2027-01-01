@@ -85,7 +85,7 @@ position = Vector3(0.04, 0.73, 0)
 position = Vector3(0, 0, 0)
 mesh = SubResource("skin_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.15, 0.06, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]
@@ -124,7 +124,7 @@ position = Vector3(0.089, 0.06325, 0.10695)
 rotation_degrees = Vector3(-24, 0, -14)
 mesh = SubResource("leftBrow_mesh")
 
-[node name="Mouth" type="Node3D" parent="Head"]
+[node name="Mouth" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0, 0, 0)
 
 [node name="Part1" type="MeshInstance3D" parent="Head/Mouth"]

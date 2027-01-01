@@ -29,11 +29,11 @@ public partial class WormModel : Node3D
     private const float PoisonPulse = 0.12f;
     private static readonly Color PoisonColor = new(0.1f, 0.75f, 0f);
 
-    private const string DarkGroup = "dark";
+    public const string DarkGroup = "dark";
     private const float Darkness = 0.45f;
 
-    private readonly StandardMaterial3D _skin = new() { Roughness = 0.55f, EmissionEnabled = true };
-    private readonly StandardMaterial3D _darkSkin = new() { Roughness = 0.55f, EmissionEnabled = true };
+    private readonly StandardMaterial3D _skin = CreateSkin();
+    private readonly StandardMaterial3D _darkSkin = CreateSkin();
 
     private Node3D[] _segments = null!;
     private Vector3[] _restingPlaces = null!;
@@ -60,7 +60,7 @@ public partial class WormModel : Node3D
         _restingPlaces = _segments.Select(segment => segment.Position).ToArray();
         foreach (var part in FindChildren("*", nameof(MeshInstance3D)).Cast<MeshInstance3D>())
         {
-            if (part.Mesh.SurfaceGetMaterial(0) == null)
+            if (part.Mesh != null && part.Mesh.SurfaceGetMaterial(0) == null)
             {
                 part.MaterialOverride = part.IsInGroup(DarkGroup) ? _darkSkin : _skin;
             }
@@ -68,6 +68,10 @@ public partial class WormModel : Node3D
 
         Reset();
     }
+
+    /// <summary>The cubes of the body have slightly different shades.</summary>
+    private static StandardMaterial3D CreateSkin() =>
+        new() { Roughness = 0.7f, EmissionEnabled = true, VertexColorUseAsAlbedo = true };
 
     public void SetColor(Color color)
     {

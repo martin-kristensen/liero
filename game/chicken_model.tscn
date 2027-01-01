@@ -185,38 +185,38 @@ position = Vector3(0.1, 0.77, 0)
 position = Vector3(0, 0, 0)
 mesh = SubResource("skin_mesh")
 
-[node name="Comb1" type="MeshInstance3D" parent="Head"]
+[node name="Comb1" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.07, 0.19, 0)
 scale = Vector3(1, 1.15, 0.5)
 mesh = SubResource("comb1_mesh")
 
-[node name="Comb2" type="MeshInstance3D" parent="Head"]
+[node name="Comb2" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(-0.01, 0.215, 0)
 scale = Vector3(1, 1.15, 0.5)
 mesh = SubResource("comb2_mesh")
 
-[node name="Comb3" type="MeshInstance3D" parent="Head"]
+[node name="Comb3" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(-0.095, 0.175, 0)
 scale = Vector3(1, 1.15, 0.5)
 mesh = SubResource("comb3_mesh")
 
-[node name="Beak" type="MeshInstance3D" parent="Head"]
+[node name="Beak" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.23, -0.02, 0)
 rotation_degrees = Vector3(0, 0, -102)
 scale = Vector3(0.8, 1, 1)
 mesh = SubResource("beak_mesh")
 
-[node name="LeftWattle" type="MeshInstance3D" parent="Head"]
+[node name="LeftWattle" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.17, -0.13, -0.03)
 scale = Vector3(0.8, 1.4, 0.8)
 mesh = SubResource("leftWattle_mesh")
 
-[node name="RightWattle" type="MeshInstance3D" parent="Head"]
+[node name="RightWattle" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.17, -0.13, 0.03)
 scale = Vector3(0.8, 1.4, 0.8)
 mesh = SubResource("leftWattle_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.09, 0.06, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

@@ -134,142 +134,142 @@ position = Vector3(0.11, -0.02, 0)
 scale = Vector3(1, 1.12, 0.85)
 mesh = SubResource("belly_mesh")
 
-[node name="Spike1" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike1" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.075, 0.329, 0.069)
 rotation_degrees = Vector3(12.7, 0, 31)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike2" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike2" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(0.011, 0.317, -0.13)
 rotation_degrees = Vector3(-23.9, 0, 17.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike3" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike3" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.169, 0.293, -0.03)
 rotation_degrees = Vector3(-6.3, 0, 45.9)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike4" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike4" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.053, 0.269, 0.196)
 rotation_degrees = Vector3(38.1, 0, 27.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike5" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike5" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.099, 0.257, -0.191)
 rotation_degrees = Vector3(-38.8, 0, 34.7)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike6" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike6" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.22, 0.233, 0.091)
 rotation_degrees = Vector3(22.8, 0, 54.8)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike7" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike7" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.228, 0.197, -0.132)
 rotation_degrees = Vector3(-35.9, 0, 56.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike8" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike8" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.16, 0.173, 0.227)
 rotation_degrees = Vector3(54.8, 0, 44.4)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike9" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike9" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.037, 0.161, -0.282)
 rotation_degrees = Vector3(-62.1, 0, 25)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike10" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike10" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.294, 0.137, 0.012)
 rotation_degrees = Vector3(5.5, 0, 72.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike11" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike11" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.014, 0.114, 0.303)
 rotation_degrees = Vector3(70.9, 0, 21.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike12" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike12" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.197, 0.102, -0.236)
 rotation_degrees = Vector3(-68.2, 0, 50.6)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike13" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike13" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.257, 0.078, 0.179)
 rotation_degrees = Vector3(68.1, 0, 62.4)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike14" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike14" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.304, 0.042, -0.097)
 rotation_degrees = Vector3(-68.2, 0, 75.9)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike15" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike15" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.124, 0.018, 0.296)
 rotation_degrees = Vector3(86.8, 0, 38.6)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike16" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike16" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.109, 0.006, -0.302)
 rotation_degrees = Vector3(-89, 0, 36.2)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike17" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike17" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.31, -0.018, 0.082)
 rotation_degrees = Vector3(101.5, 0, 78.8)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike18" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike18" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.251, -0.054, -0.194)
 rotation_degrees = Vector3(-104.4, 0, 61.1)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike19" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike19" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.212, -0.078, 0.23)
 rotation_degrees = Vector3(107.4, 0, 53.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike20" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike20" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(0.002, -0.09, -0.31)
 rotation_degrees = Vector3(-105, 0, 19)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike21" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike21" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.302, -0.114, -0.028)
 rotation_degrees = Vector3(-165.1, 0, 75.3)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike22" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike22" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.053, -0.137, 0.29)
 rotation_degrees = Vector3(113.7, 0, 27.5)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike23" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike23" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.154, -0.149, -0.245)
 rotation_degrees = Vector3(-119.4, 0, 43.4)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike24" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike24" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.247, -0.173, 0.127)
 rotation_degrees = Vector3(141.7, 0, 60.4)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike25" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike25" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.231, -0.209, -0.11)
 rotation_degrees = Vector3(-150.5, 0, 57.1)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike26" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike26" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.12, -0.233, 0.205)
 rotation_degrees = Vector3(136.5, 0, 38)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike27" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike27" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.048, -0.245, -0.222)
 rotation_degrees = Vector3(-135.6, 0, 26.8)
 mesh = SubResource("spike1_mesh")
 
-[node name="Spike28" type="MeshInstance3D" parent="Body" groups=["dark"]]
+[node name="Spike28" type="MeshInstance3D" parent="Body" groups=["detail", "dark"]]
 position = Vector3(-0.201, -0.269, 0.025)
 rotation_degrees = Vector3(174.3, 0, 51.4)
 mesh = SubResource("spike1_mesh")
@@ -290,121 +290,121 @@ position = Vector3(0.2, -0.055, 0)
 scale = Vector3(1.4, 0.8, 0.95)
 mesh = SubResource("snout_mesh")
 
-[node name="Nose" type="MeshInstance3D" parent="Head"]
+[node name="Nose" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.345, -0.03, 0)
 mesh = SubResource("nose_mesh")
 
-[node name="Spike1" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike1" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(0.026, 0.279, 0)
 rotation_degrees = Vector3(0, 0, 8.3)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike2" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike2" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.101, 0.267, 0.065)
 rotation_degrees = Vector3(14.4, 0, 32.4)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike3" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike3" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.019, 0.256, -0.122)
 rotation_degrees = Vector3(-26.9, 0, 17.3)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike4" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike4" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.188, 0.232, -0.028)
 rotation_degrees = Vector3(-7.3, 0, 49.1)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike5" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike5" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.079, 0.209, 0.182)
 rotation_degrees = Vector3(43.2, 0, 28.4)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike6" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike6" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.122, 0.197, -0.177)
 rotation_degrees = Vector3(-44.2, 0, 36.3)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike7" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike7" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.232, 0.173, 0.083)
 rotation_degrees = Vector3(27.8, 0, 58.9)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike8" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike8" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.238, 0.138, -0.12)
 rotation_degrees = Vector3(-44.3, 0, 60.3)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike9" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike9" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.174, 0.115, 0.205)
 rotation_degrees = Vector3(64.1, 0, 46.3)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike10" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike10" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.063, 0.103, -0.253)
 rotation_degrees = Vector3(-70.8, 0, 25.4)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike11" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike11" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.292, 0.08, 0.011)
 rotation_degrees = Vector3(9.5, 0, 79.6)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike12" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike12" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.042, 0.056, 0.267)
 rotation_degrees = Vector3(81.2, 0, 21.6)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike13" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike13" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.202, 0.044, -0.206)
 rotation_degrees = Vector3(-81.9, 0, 52)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike14" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike14" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.252, 0.021, 0.154)
 rotation_degrees = Vector3(87.8, 0, 64)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike15" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike15" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.286, -0.014, -0.082)
 rotation_degrees = Vector3(-109.8, 0, 76.1)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike16" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike16" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.132, -0.038, 0.244)
 rotation_degrees = Vector3(102.2, 0, 38.2)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike17" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike17" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.119, -0.05, -0.247)
 rotation_degrees = Vector3(-104.7, 0, 35.7)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="Spike18" type="MeshInstance3D" parent="Head" groups=["dark"]]
+[node name="Spike18" type="MeshInstance3D" parent="Head" groups=["detail", "dark"]]
 position = Vector3(-0.277, -0.073, 0.065)
 rotation_degrees = Vector3(143.5, 0, 72.2)
 mesh = SubResource("spike1_9_mesh")
 
-[node name="LeftEar" type="MeshInstance3D" parent="Head"]
+[node name="LeftEar" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.02, 0.15, -0.175)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftEar_mesh")
 
-[node name="LeftInner" type="MeshInstance3D" parent="Head"]
+[node name="LeftInner" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.045, 0.15, -0.18)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftInner_mesh")
 
-[node name="RightEar" type="MeshInstance3D" parent="Head"]
+[node name="RightEar" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.02, 0.15, 0.175)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftEar_mesh")
 
-[node name="RightInner" type="MeshInstance3D" parent="Head"]
+[node name="RightInner" type="MeshInstance3D" parent="Head" groups=["detail"]]
 position = Vector3(0.045, 0.15, 0.18)
 scale = Vector3(0.6, 1, 1)
 mesh = SubResource("leftInner_mesh")
 
-[node name="Mouth" type="Node3D" parent="Head"]
+[node name="Mouth" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0, 0, 0)
 
 [node name="Part1" type="MeshInstance3D" parent="Head/Mouth"]
@@ -515,7 +515,7 @@ mesh = SubResource("leftFang_mesh")
 position = Vector3(0.333, -0.073, 0.038)
 mesh = SubResource("leftFang_mesh")
 
-[node name="Eyes" type="Node3D" parent="Head"]
+[node name="Eyes" type="Node3D" parent="Head" groups=["detail"]]
 position = Vector3(0.13, 0.065, 0)
 
 [node name="LeftEye" type="MeshInstance3D" parent="Head/Eyes"]

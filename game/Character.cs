@@ -22,5 +22,5 @@ public sealed record Character(string Name, string ModelFile)
         new("Cat", "cat_model.tscn"),
     ];
 
-    public WormModel CreateModel() => GD.Load<PackedScene>($"res://{ModelFile}").Instantiate<WormModel>();
+    public WormModel CreateModel() => CubeBody.CreateModel(ModelFile);
 }

@@ -43,7 +43,7 @@ public partial class MenuCave : Node3D
         _camera = GetNode<Camera3D>("Camera3D");
         var cave = GetNode<Node3D>("Cave");
         cave.Position = new Vector3(-Width / 2, GroundY, 0) * WorldSpace.CellSize;
-        cave.GetNode<TerrainView>("TerrainView").ShowTerrain(CreateTerrain());
+        cave.GetNode<TerrainView>("TerrainView").Start(CreateTerrain());
         cave.GetNode<BackWall>("BackWall").Build(Width, Height);
 
         for (var i = 0; i < _worms.Length; i++)

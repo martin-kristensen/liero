@@ -42,6 +42,10 @@ public partial class GamePage : Control
         allPowerUps.ButtonPressed = GameSettings.StartWithAllPowerUps;
         allPowerUps.Toggled += isOn => GameSettings.StartWithAllPowerUps = isOn;
 
+        var instantReplay = GetNode<CheckBox>("%InstantReplay");
+        instantReplay.ButtonPressed = GameSettings.InstantReplay;
+        instantReplay.Toggled += isOn => GameSettings.InstantReplay = isOn;
+
         var teams = GetNode<CheckBox>("%Teams");
         teams.ButtonPressed = GameSettings.WantsTeams;
         teams.Toggled += isOn =>

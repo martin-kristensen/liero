@@ -40,7 +40,8 @@ Push left and right in time with a swing to build up speed, and let go on the wa
 while letting go to add a jump. Hold the climb button and press up or down to climb.
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
-The first to 10 kills wins. Then you see what everyone did, and can start a new round on a new map (also
+The first to 10 kills wins. The last 10 seconds are shown again until someone presses fire or jump (a setting turns
+this off). Then you see what everyone did, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.
 
 In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills another player
@@ -223,6 +224,9 @@ the .NET version that Godot packs with the game.
 Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.Core/Worm.cs`.
 
 ## Sounds and effects
+
+`src/Liero.Core/Recording.cs` remembers which buttons were pressed, and can play the whole round again from that, since
+the same buttons always give the same round. `game/InstantReplay.cs` uses it to show the end again.
 
 Each worm counts what it does during the round in `src/Liero.Core/WormStats.cs`, and `game/WinSplash.cs` shows it
 when the round is over.

@@ -83,6 +83,10 @@ public sealed class Foliage
         Kinds[(int)(Random(x, y, 3) * (Kinds.Length - 0.01f))](new Plant(mesh, root, x, y));
     }
 
+    public bool HasPlant(int x, int y) => _hasPlant[x, y];
+
+    public void Restore(int x, int y, bool hasPlant) => _hasPlant[x, y] = hasPlant;
+
     /// <summary>For a cell that is destroyed.</summary>
     public void Remove(int x, int y) => _hasPlant[x, y] = false;
 

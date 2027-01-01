@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Liero.Core;
 
@@ -17,22 +18,48 @@ public partial class TerrainView : Node3D
         Roughness = 1,
     };
 
+    /// <summary>What cells looked like before they changed, with the newest change on top.</summary>
+    private readonly Stack<Change> _changes = [];
+
     private Terrain? _terrain;
+    private int _tick;
     private TerrainColors _colors = null!;
     private Foliage _foliage = null!;
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
     private int[,] _drawnRevisions = new int[0, 0];
 
-    public void ShowTerrain(Terrain terrain)
+    /// <summary>For a new map.</summary>
+    public void Start(Terrain terrain)
     {
-        if (_terrain != terrain)
-        {
-            _terrain = terrain;
-            _colors = new TerrainColors(terrain);
-            _foliage = new Foliage(terrain, _colors);
-            CreateChunks(terrain);
-        }
+        _terrain = terrain;
+        _colors = new TerrainColors(terrain);
+        _foliage = new Foliage(terrain, _colors);
+        _changes.Clear();
+        CreateChunks(terrain);
+        ShowChanges(tick: 0);
+    }
 
+    /// <summary>
+    /// Goes back to an earlier tick of the same round. The grass, plants and blood that were lost since then come back.
+    /// </summary>
+    /// <param name="terrain">The same map as it was then.</param>
+    public void Rewind(Terrain terrain, int tick)
+    {
+        _terrain = terrain;
+        while (_changes.TryPeek(out var change) && change.Tick > tick)
+        {
+            _changes.Pop();
+            _colors.Restore(change.X, change.Y, change.Stain, change.HadGrass);
+            _foliage.Restore(change.X, change.Y, change.HadPlant);
+            _drawnRevisions[change.X / Terrain.ChunkSize, change.Y / Terrain.ChunkSize] = -1;
+        }
+    }
+
+    /// <summary>Draws the parts of the map that are different since the last time.</summary>
+    public void ShowChanges(int tick)
+    {
+        var terrain = _terrain!;
+        _tick = tick;
         for (var chunkY = 0; chunkY < terrain.ChunksHigh; chunkY++)
         {
             for (var chunkX = 0; chunkX < terrain.ChunksWide; chunkX++)
@@ -55,9 +82,13 @@ public partial class TerrainView : Node3D
             return;
         }
 
+        Remember(x, y);
         _colors.Stain(x, y, color);
         _drawnRevisions[x / Terrain.ChunkSize, y / Terrain.ChunkSize] = -1;
     }
+
+    private void Remember(int x, int y) => _changes.Push(new Change(
+        _tick, x, y, _colors.StainOn(x, y), _colors.HasGrassOnTop(x, y), _foliage.HasPlant(x, y)));
 
     /// <summary>Starts over with empty chunks, for the first map or a new one.</summary>
     private void CreateChunks(Terrain terrain)
@@ -95,8 +126,9 @@ public partial class TerrainView : Node3D
                 {
                     AddCell(mesh, terrain, x, y);
                 }
-                else
+                else if (_colors.HasGrassOnTop(x, y) || _colors.StainOn(x, y) != null || _foliage.HasPlant(x, y))
                 {
+                    Remember(x, y);
                     _colors.Clear(x, y);
                     _foliage.Remove(x, y);
                 }
@@ -130,4 +162,6 @@ public partial class TerrainView : Node3D
         var width = new Vector3(Size * 0.6f, 0, 0);
         mesh.AddQuad(ground + up, width, -up, Vector3.Back, color.Lightened(0.15f));
     }
+
+    private readonly record struct Change(int Tick, int X, int Y, Color? Stain, bool HadGrass, bool HadPlant);
 }

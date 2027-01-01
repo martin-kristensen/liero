@@ -62,6 +62,8 @@ public sealed class TerrainColors
 
     public bool HasGrassOnTop(int x, int y) => _hasGrassOnTop[x, y];
 
+    public Color? StainOn(int x, int y) => _stains[x, y];
+
     public void Stain(int x, int y, Color color) => _stains[x, y] = color.Darkened(0.1f + Random(x, y) * 0.25f);
 
     /// <summary>For a cell that is destroyed, so new dirt from a dirt gun is clean and bare.</summary>
@@ -69,6 +71,13 @@ public sealed class TerrainColors
     {
         _stains[x, y] = null;
         _hasGrassOnTop[x, y] = false;
+    }
+
+    /// <summary>Takes back what <see cref="Stain"/> or <see cref="Clear"/> did.</summary>
+    public void Restore(int x, int y, Color? stain, bool hasGrassOnTop)
+    {
+        _stains[x, y] = stain;
+        _hasGrassOnTop[x, y] = hasGrassOnTop;
     }
 
     /// <summary>A number from 0 to 1 that looks random, but is always the same for the same cell.</summary>

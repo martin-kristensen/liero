@@ -9,8 +9,6 @@ namespace Liero.Game;
 /// <summary>Shown when a round is over: the winner, and what all players did during the round.</summary>
 public partial class WinSplash : Control
 {
-    /// <summary>Time to see the last kill before the splash covers it.</summary>
-    private const float Wait = 1.2f;
     private const float FadeIn = 0.4f;
 
     /// <summary>The players are still pressing buttons when it opens, so its own buttons wait a little.</summary>
@@ -88,7 +86,7 @@ public partial class WinSplash : Control
             ? $"{GameSettings.TeamName(players[winner].TeamIndex)} wins!"
             : $"{players[winner].Name} wins!";
         title.Modulate = color.Lightened(0.4f);
-        var time = TimeSpan.FromSeconds(world.Tick / (double)Engine.PhysicsTicksPerSecond);
+        var time = TimeSpan.FromSeconds(world.Tick / (double)World.TicksPerSecond);
         GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
 
         ShowWinners([.. world.Worms.Zip(players).Where(pair => pair.First.Team == world.Winner!.Team)]);
@@ -96,9 +94,8 @@ public partial class WinSplash : Control
 
         SetLocked(true);
         Modulate = Colors.Transparent;
+        Start(color);
         _opening = CreateTween();
-        _opening.TweenInterval(Wait);
-        _opening.TweenCallback(Callable.From(() => Start(color)));
         _opening.TweenProperty(this, "modulate", Colors.White, FadeIn);
         _opening.TweenInterval(ButtonsLocked);
         _opening.TweenCallback(Callable.From(() => SetLocked(false)));

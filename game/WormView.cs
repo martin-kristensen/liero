@@ -151,8 +151,14 @@ public partial class WormView : Node3D
     /// <summary>In a gun game, when it killed itself. The worm is gone, so the text waits until it comes back.</summary>
     public void ShowBroughtBack(Weapon weapon) => _broughtBack = weapon;
 
-    /// <summary>For a new round.</summary>
-    public void Reset() => _broughtBack = null;
+    /// <summary>For a new round or a replay.</summary>
+    public void Reset()
+    {
+        _broughtBack = null;
+        _hasBeenShown = false;
+        _textFade?.Kill();
+        SetTextOpacity(0);
+    }
 
     /// <summary>When it came back without a weapon it had found.</summary>
     public void ShowLost(Weapon weapon) => ShowText($"Lost the {weapon.Name}");

@@ -138,6 +138,16 @@ public partial class Effects : Node3D
         }
     }
 
+    /// <summary>Removes what still flies around.</summary>
+    public void Clear()
+    {
+        _shake = 0;
+        foreach (var child in GetChildren())
+        {
+            child.QueueFree();
+        }
+    }
+
     public override void _Process(double delta)
     {
         _shake = Mathf.Max(0, _shake - (float)delta / ShakeSeconds);

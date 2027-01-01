@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Main.cs" id="1"]
+[ext_resource type="Script" path="res://WorldView.cs" id="world_view"]
+[ext_resource type="Script" path="res://InstantReplay.cs" id="instant_replay"]
 [ext_resource type="Script" path="res://TerrainView.cs" id="2"]
 [ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
@@ -31,10 +33,23 @@ ambient_light_energy = 0.5
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
+
+[node name="WorldView" type="Node3D" parent="." node_paths=PackedStringArray("Terrain", "BackWall", "Camera", "Lighting", "Effects", "Sounds", "Arrows", "MiniMap", "PanelFader", "Panels")]
+script = ExtResource("world_view")
 WormScene = ExtResource("3")
 CrateScene = ExtResource("6")
 HealthCrateScene = ExtResource("13")
 PowerUpCrateScene = ExtResource("power_up_crate")
+Terrain = NodePath("../TerrainView")
+BackWall = NodePath("../BackWall")
+Camera = NodePath("../Camera3D")
+Lighting = NodePath("../Lighting")
+Effects = NodePath("../Effects")
+Sounds = NodePath("../Sounds")
+Arrows = NodePath("../Hud/Arrows")
+MiniMap = NodePath("../Hud/MiniMap")
+PanelFader = NodePath("../Hud/PanelFader")
+Panels = [NodePath("../Hud/Panel1"), NodePath("../Hud/Panel2"), NodePath("../Hud/Panel3"), NodePath("../Hud/Panel4")]
 
 [node name="TerrainView" type="Node3D" parent="."]
 script = ExtResource("2")
@@ -147,6 +162,44 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 26
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+horizontal_alignment = 1
+
+[node name="InstantReplay" type="Control" parent="Hud"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("instant_replay")
+
+[node name="Title" type="Label" parent="Hud/InstantReplay"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 172.0
+grow_horizontal = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "Replay"
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Hud/InstantReplay"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Press fire or jump to go on"
 horizontal_alignment = 1
 
 [node name="WinSplash" parent="Hud" instance=ExtResource("win_splash")]

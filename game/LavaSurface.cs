@@ -22,9 +22,8 @@ public sealed class LavaSurface
     /// Looks at one row of pieces in each tick, since the whole map at once would be slow, and it is fine if the light is
     /// a little behind. A new map is looked at at once.
     /// </summary>
-    public void Update(World world)
+    public void Update(Terrain terrain, int tick)
     {
-        var terrain = world.Terrain;
         if (_terrain != terrain)
         {
             _terrain = terrain;
@@ -33,7 +32,7 @@ public sealed class LavaSurface
             return;
         }
 
-        if (_rows[world.Tick % _rows.Length].Update())
+        if (_rows[tick % _rows.Length].Update())
         {
             CollectPieces();
         }

@@ -61,6 +61,10 @@ public partial class Lighting : Node3D
     private static readonly Glow HealthCrateGlow = new(new Color(0.4f, 1, 0.5f), 1.2f, 2.6f);
     private static readonly Glow PowerUpCrateGlow = new(new Color(0.75f, 0.45f, 1), 1.2f, 2.6f);
 
+    /// <summary>The menu shows everything from close by, where the usual light would reach the whole screen.</summary>
+    private static readonly Glow MenuWormGlow = WormGlow with { Energy = 1, Reach = 3 };
+    private static readonly Glow MenuLavaGlow = LavaGlow with { Energy = 2.2f, Reach = 4.5f };
+
     private static readonly Weapon[] Rockets = [Weapon.Bazooka, Weapon.MiniRockets, Weapon.HomingRocket];
 
     /// <summary>These have a red light on them.</summary>
@@ -114,7 +118,7 @@ public partial class Lighting : Node3D
     }
 
     /// <summary>Gives a worm its own sun. Must be called when all of its parts are there.</summary>
-    public static void AddWorm(WormView worm)
+    public static void AddWorm(Node3D worm)
     {
         if (!IsOn)
         {
@@ -165,7 +169,30 @@ public partial class Lighting : Node3D
             return;
         }
 
-        var wanted = FindGlows(world, lava).Take(MostLights).ToList();
+        ShowGlows(FindGlows(world, lava));
+        for (var i = 0; i < _flashes.Count; i++)
+        {
+            _flashes[i] = _flashes[i] with { Age = _flashes[i].Age + 1 };
+        }
+
+        _flashes.RemoveAll(flash => flash.Age >= flash.Ticks);
+    }
+
+    /// <summary>For the menu, where nothing moves and there are only worms and lava.</summary>
+    public void ShowCave(IEnumerable<Vector3> worms, LavaSurface lava)
+    {
+        if (IsOn)
+        {
+            ShowGlows([
+                .. worms.Select(worm => new PlacedGlow(worm, MenuWormGlow, false)),
+                .. lava.Pieces.Select(piece => new PlacedGlow(piece, MenuLavaGlow, false)),
+            ]);
+        }
+    }
+
+    private void ShowGlows(IEnumerable<PlacedGlow> glows)
+    {
+        var wanted = glows.Take(MostLights).ToList();
         for (var i = 0; i < _lights.Count; i++)
         {
             var light = _lights[i];
@@ -180,13 +207,6 @@ public partial class Lighting : Node3D
                 light.LightCullMask = touchesWorms ? CaveLayer | WormLayer : CaveLayer;
             }
         }
-
-        for (var i = 0; i < _flashes.Count; i++)
-        {
-            _flashes[i] = _flashes[i] with { Age = _flashes[i].Age + 1 };
-        }
-
-        _flashes.RemoveAll(flash => flash.Age >= flash.Ticks);
     }
 
     /// <summary>Ids start over in a new round, and so does the light.</summary>

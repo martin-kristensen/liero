@@ -132,7 +132,7 @@ public partial class WorldView : Node3D
             ShowEvent(gameEvent);
         }
 
-        _lavaSurface.Update(world);
+        _lavaSurface.Update(world.Terrain, world.Tick);
         Effects.AddLavaSparks(_lavaSurface);
         Lighting.ShowWorld(world, _lavaSurface);
         _splatter.Step(world.Terrain);

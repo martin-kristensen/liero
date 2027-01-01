@@ -3,8 +3,12 @@
 [ext_resource type="Script" path="res://MenuCave.cs" id="1"]
 [ext_resource type="Script" path="res://TerrainView.cs" id="2"]
 [ext_resource type="Script" path="res://BackWall.cs" id="3"]
+[ext_resource type="Script" path="res://Lighting.cs" id="lighting"]
+[ext_resource type="Script" path="res://Effects.cs" id="effects"]
+[ext_resource type="PackedScene" path="res://debris.tscn" id="debris"]
 
 [sub_resource type="Environment" id="env"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.05, 0.05, 0.08, 1)
 ambient_light_source = 2
@@ -21,6 +25,16 @@ script = ExtResource("2")
 
 [node name="BackWall" type="MeshInstance3D" parent="Cave"]
 script = ExtResource("3")
+
+[node name="Lighting" type="Node3D" parent="Cave" node_paths=PackedStringArray("Sun", "World")]
+script = ExtResource("lighting")
+Sun = NodePath("../../Sun")
+World = NodePath("../../WorldEnvironment")
+
+[node name="Effects" type="Node3D" parent="Cave" node_paths=PackedStringArray("Camera")]
+script = ExtResource("effects")
+DebrisScene = ExtResource("debris")
+Camera = NodePath("../../Camera3D")
 
 [node name="Worms" type="Node3D" parent="."]
 position = Vector3(0, 0, -0.5)

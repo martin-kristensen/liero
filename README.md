@@ -291,7 +291,7 @@ The map sizes are in `src/Liero.Core/MapSize.cs`, and the limits for dirt and ro
 `MapGenerator.cs`.
 `game/TerrainColors.cs` picks the color of every cell when a map starts: dirt, rock, or grass where the map was open
 from the start. `game/TerrainView.cs` draws the cells, and `game/BackWall.cs` draws the cave wall behind them.
-The menu uses both too: `game/MenuCave.cs` builds the cave behind it.
+The menu uses both too: `game/MenuCave.cs` shows the cave behind it, and `game/MenuTerrain.cs` decides what it looks like.
 
 ## Rules that keep online play possible
 

@@ -100,6 +100,9 @@ public static class GameSettings
 
     public static bool ShowMiniMap { get; set; } = true;
 
+    /// <summary>Dark caves that explosions and fire light up. It is only for show, so each computer has its own choice.</summary>
+    public static bool DynamicLighting { get; set; } = true;
+
     /// <summary>What all players carry at the start, and when they come back after dying.</summary>
     public static StartWith StartWith { get; set; } = StartWith.AllWeapons;
 
@@ -293,6 +296,7 @@ public static class GameSettings
         file.SetValue(GameSection, "plays_own_map", PlaysOwnMap);
         file.SetValue(GameSection, "own_map", OwnMap);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
+        file.SetValue(GameSection, "dynamic_lighting", DynamicLighting);
         file.SetValue(GameSection, "start_with", (int)StartWith);
         file.SetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps);
         SaveCrates(file, "weapon_crates", WeaponCrates);
@@ -358,6 +362,7 @@ public static class GameSettings
         PlaysOwnMap = file.GetValue(GameSection, "plays_own_map", PlaysOwnMap).AsBool();
         OwnMap = file.GetValue(GameSection, "own_map", OwnMap).AsString();
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();
+        DynamicLighting = file.GetValue(GameSection, "dynamic_lighting", DynamicLighting).AsBool();
         StartWith = (StartWith)LoadIndex(file, GameSection, "start_with", (int)StartWith, Enum.GetValues<StartWith>().Length);
         StartWithAllPowerUps = file.GetValue(GameSection, "start_with_all_power_ups", StartWithAllPowerUps).AsBool();
         WeaponCrates = LoadCrates(file, "weapon_crates", WeaponCrates, FewestWeaponCrates, MostWeaponCrates);

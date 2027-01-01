@@ -57,6 +57,10 @@ public partial class MapPage : Control
         var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
         showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;
         showMiniMap.Toggled += isOn => GameSettings.ShowMiniMap = isOn;
+
+        var dynamicLighting = GetNode<CheckBox>("%DynamicLighting");
+        dynamicLighting.ButtonPressed = GameSettings.DynamicLighting;
+        dynamicLighting.Toggled += isOn => GameSettings.DynamicLighting = isOn;
     }
 
     private void ShowKind()

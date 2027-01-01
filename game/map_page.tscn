@@ -90,6 +90,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 text = "Show the mini-map"
 
+[node name="DynamicLighting" type="CheckBox" parent="Center/Rows/Cards/MapCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Dynamic lighting"
+
 [node name="ExampleCard" type="PanelContainer" parent="Center/Rows/Cards"]
 unique_name_in_owner = true
 theme_override_styles/panel = SubResource("panel")

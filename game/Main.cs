@@ -60,6 +60,7 @@ public partial class Main : Node3D
     private MiniMap _miniMap = null!;
     private PanelFader _panelFader = null!;
     private Sounds _sounds = null!;
+    private Lighting _lighting = null!;
 
     private PlayerSettings[] Players { get; } = GameSettings.Players;
 
@@ -79,6 +80,7 @@ public partial class Main : Node3D
         _effects = GetNode<Effects>("Effects");
         _splatter = new Splatter(_terrainView);
         _sounds = GetNode<Sounds>("Sounds");
+        _lighting = GetNode<Lighting>("Lighting");
         _camera = GetNode<GameCamera>("Camera3D");
         _arrows = GetNode<Arrows>("Hud/Arrows");
         _miniMap = GetNode<MiniMap>("Hud/MiniMap");
@@ -176,6 +178,7 @@ public partial class Main : Node3D
     {
         _seed = _match?.Seed ?? GD.Randi();
         GD.Print($"Map seed: {_seed}");
+        _lighting.Clear();
         _world = new World(
             CreateMap(),
             Players.Length,
@@ -296,6 +299,7 @@ public partial class Main : Node3D
             _effects.Show(gameEvent, blood);
             _splatter.Show(gameEvent, blood);
             _sounds.Play(gameEvent, player);
+            _lighting.Show(gameEvent);
             if (gameEvent.Kind == GameEventKind.RoundWon)
             {
                 _winSplash.Open(_world, Players, _weaponPictures);
@@ -340,6 +344,7 @@ public partial class Main : Node3D
             }
         }
 
+        _lighting.ShowWorld(_world);
         _splatter.Step(_world.Terrain);
     }
 
@@ -438,6 +443,7 @@ public partial class Main : Node3D
         wormView.Name = $"Worm{player + 1}";
         AddChild(wormView);
         wormView.SetLooks(Players[player]);
+        Lighting.AddWorm(wormView);
         _wormViews.Add(wormView);
         _sounds.SetVoice(player, Players[player].Voice);
 

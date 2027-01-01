@@ -32,9 +32,3 @@ position = Vector3(-0.12, 0, 0)
 scale = Vector3(1.9, 1, 1)
 cast_shadow = 0
 mesh = SubResource("glow_mesh")
-
-[node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 0, 0.6)
-light_color = Color(0.3, 0.85, 1, 1)
-light_energy = 2.0
-omni_range = 2.5

@@ -15,6 +15,9 @@ public sealed class Cloud
     /// <summary>It stays a little longer after that, so the fire can be seen dying out.</summary>
     private const int GlowTime = 15;
 
+    /// <summary>Ticks from when it is lit until nothing of the fire can be seen.</summary>
+    public const int ShownBurnTime = BurnTime + GlowTime;
+
     private readonly int _radius;
     private readonly int _left;
     private readonly int _top;

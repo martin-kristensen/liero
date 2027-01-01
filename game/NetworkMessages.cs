@@ -31,7 +31,13 @@ public sealed record Hello(string Version, uint Rules, string Computer, Person[]
 
 /// <summary>What someone has chosen for their worm.</summary>
 public sealed record Person(
-    string Name, int ColorIndex, int CharacterIndex, int VoiceIndex, bool AutoWeaponSwap, int DamageTaken)
+    string Name,
+    int ColorIndex,
+    int CharacterIndex,
+    int VoiceIndex,
+    int AimSpeedIndex,
+    bool AutoWeaponSwap,
+    int DamageTaken)
 {
     public const int LongestName = 12;
 
@@ -40,6 +46,7 @@ public sealed record Person(
         player.ColorIndex,
         player.CharacterIndex,
         player.VoiceIndex,
+        player.AimSpeedIndex,
         player.AutoWeaponSwap,
         player.DamageTaken);
 
@@ -50,6 +57,7 @@ public sealed record Person(
         ColorIndex = Limit(ColorIndex, PlayerSettings.Colors.Length),
         CharacterIndex = Limit(CharacterIndex, Character.All.Length),
         VoiceIndex = Limit(VoiceIndex, Voice.All.Length),
+        AimSpeedIndex = Limit(AimSpeedIndex, AimSpeed.All.Length),
         AutoWeaponSwap = AutoWeaponSwap,
         DamageTaken = Math.Clamp(DamageTaken, PlayerSettings.LeastDamageTaken, PlayerSettings.MostDamageTaken),
         TeamIndex = Limit(team, GameSettings.TeamColors.Length),

@@ -55,6 +55,8 @@ public sealed class PlayerSettings
 
     public int VoiceIndex { get; set; } = 1;
 
+    public int AimSpeedIndex { get; set; } = AimSpeed.All.IndexOf(AimSpeed.Normal);
+
     /// <summary>What this player plays with, or null for nothing. No two players have the same.</summary>
     public Controller? Controller { get; set; }
 
@@ -94,4 +96,6 @@ public sealed class PlayerSettings
     public Character Character => Character.All[CharacterIndex];
 
     public Voice Voice => Voice.All[VoiceIndex];
+
+    public AimSpeed AimSpeed => AimSpeed.All[AimSpeedIndex];
 }

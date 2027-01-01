@@ -66,8 +66,8 @@ The main screen has six pages with settings:
   save you.
 - Map settings: play on random maps (with a size, and how much dirt and rock they have) or on one of your own, and
   whether to show the mini-map.
-- Player settings: how many players, and their names, characters, colors, teams, voices, whether to switch to a weapon when taking
-  it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
+- Player settings: how many players, and their names, characters, colors, teams, voices, aim speeds, whether to switch to a weapon
+  when taking it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
 - Weapon settings: which weapons are in the game. One always has to stay, so "Deselect all" leaves the first one.
 - Assign controllers: who plays with what, and how good the bots are.
 - Control settings: the keys, and the buttons for all gamepads.

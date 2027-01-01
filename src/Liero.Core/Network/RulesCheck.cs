@@ -22,6 +22,11 @@ public static class RulesCheck
             map: MapSettings.Default with { Size = MapSize.ExtraSmall },
             fallsHurt: true);
         var bots = Enumerable.Range(0, 4).Select(player => new Bot(world, player, BotLevel.Hard, (uint)player)).ToList();
+        for (var player = 0; player < bots.Count; player++)
+        {
+            world.SetAimSpeed(player, AimSpeed.All[player]);
+        }
+
         for (var tick = 0; tick < Seconds * World.TicksPerSecond; tick++)
         {
             world.Step(bots.Select(bot => bot.Think()).ToArray());

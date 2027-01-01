@@ -39,7 +39,6 @@ public sealed class Worm(
     // Pushing along while swinging on a rope builds up more speed than running, so a worm can fling itself off.
     private const int SwingSpeed = 2600;
     private const int SwingAcceleration = 30;
-    private const int AimSpeed = 15;
     private const int MaxAim = 900;
     private const int MaxStepHeight = 3;
 
@@ -89,6 +88,8 @@ public sealed class Worm(
     private int _clickCountdown;
     private Vector _push;
     private int _ticksSincePushed;
+    private int _aimDirection;
+    private int _ticksAiming;
 
     /// <summary>The middle of the worm's feet.</summary>
     public Vector Position { get; private set; } = position;
@@ -99,6 +100,8 @@ public sealed class Worm(
 
     /// <summary>Tenths of a degree above (positive) or below (negative) straight ahead.</summary>
     public int Aim { get; private set; }
+
+    internal AimSpeed AimSpeed { get; set; } = AimSpeed.Normal;
 
     /// <summary>Ticks left until the worm can fire again.</summary>
     public int FireCooldown { get; private set; }
@@ -302,10 +305,11 @@ public sealed class Worm(
         if (input.HasFlag(PlayerInput.Climb))
         {
             Rope?.Climb(upOrDown, Center);
+            MoveAim(0);
         }
         else
         {
-            Aim = Math.Clamp(Aim + upOrDown * AimSpeed, -MaxAim, MaxAim);
+            MoveAim(upOrDown);
         }
 
         UseRope(pressed, holdsUp: input.HasFlag(PlayerInput.AimUp), terrain, events);
@@ -534,6 +538,9 @@ public sealed class Worm(
         checksum.Add(_damageLeftOver);
         checksum.Add(_takenLeftOver);
         checksum.Add(Aim);
+        checksum.Add(AimSpeed.Top);
+        checksum.Add(_aimDirection);
+        checksum.Add(_ticksAiming);
         checksum.Add(FireCooldown);
         checksum.Add(DigCooldown);
         checksum.Add((int)_previousInput);
@@ -566,6 +573,13 @@ public sealed class Worm(
         }
 
         Rope?.AddTo(ref checksum);
+    }
+
+    private void MoveAim(int direction)
+    {
+        _ticksAiming = direction == _aimDirection ? _ticksAiming + 1 : 0;
+        _aimDirection = direction;
+        Aim = Math.Clamp(Aim + direction * AimSpeed.After(_ticksAiming), -MaxAim, MaxAim);
     }
 
     /// <summary>The aim as a full circle angle, which also depends on the way the worm faces.</summary>

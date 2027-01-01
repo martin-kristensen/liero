@@ -229,6 +229,7 @@ public partial class Main : Node3D
         for (var player = 0; player < Players.Length; player++)
         {
             var role = (Level: BotOf(player), IsGuard: IsGuard(player));
+            _world.SetAimSpeed(player, role.Level == null ? Players[player].AimSpeed : AimSpeed.Normal);
             if (role != _botRoles[player])
             {
                 _botRoles[player] = role;

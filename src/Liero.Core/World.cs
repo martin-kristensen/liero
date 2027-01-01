@@ -327,6 +327,9 @@ public sealed class World
         Tick++;
     }
 
+    /// <summary>Every worm aims at the normal speed until this is called.</summary>
+    public void SetAimSpeed(int player, AimSpeed speed) => Worms[player].AimSpeed = speed;
+
     /// <summary>A number that differs if two worlds differ. Online players can compare it.</summary>
     public uint GetChecksum()
     {

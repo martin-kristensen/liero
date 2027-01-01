@@ -48,6 +48,7 @@ public partial class PlayerSetup : PanelContainer
         AddTeamButtons();
         AddColorButtons();
         AddVoiceButtons();
+        AddAimSpeedButtons();
         ShowLooks();
         VisibilityChanged += ShowPictures;
 
@@ -221,7 +222,7 @@ public partial class PlayerSetup : PanelContainer
             var button = new Button
             {
                 Name = $"Color{i + 1}",
-                CustomMinimumSize = new Vector2(42, 34),
+                CustomMinimumSize = new Vector2(42, 29),
                 ToggleMode = true,
                 ButtonGroup = onlyOne,
             };
@@ -269,6 +270,18 @@ public partial class PlayerSetup : PanelContainer
             button.Pressed += () => _settings.VoiceIndex = index;
             button.ButtonDown += () => VoiceTried?.Invoke(Voice.All[index]);
             GetNode("%Voices").AddChild(button);
+        }
+    }
+
+    private void AddAimSpeedButtons()
+    {
+        var row = GetNode("%AimSpeeds");
+        SettingRows.AddChoices(
+            row, AimSpeed.All, speed => speed.Name, speed => _settings.AimSpeedIndex = AimSpeed.All.IndexOf(speed));
+        row.GetChild<Button>(_settings.AimSpeedIndex).ButtonPressed = true;
+        foreach (var button in row.GetChildren().Cast<Button>())
+        {
+            button.CustomMinimumSize = default;
         }
     }
 

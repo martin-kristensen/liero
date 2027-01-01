@@ -22,8 +22,7 @@ public partial class WormView : Node3D
     private WormModel _model = null!;
     private GunView _guns = null!;
     private Node3D _aimPivot = null!;
-    private Node3D _crosshair = null!;
-    private Node3D _aimLine = null!;
+    private AimMarker _aimMarker = null!;
     private Node3D _healthBar = null!;
     private MeshInstance3D _ammoBar = null!;
     private Label3D _text = null!;
@@ -43,8 +42,7 @@ public partial class WormView : Node3D
     {
         _guns = GetNode<GunView>("AimPivot/Guns");
         _aimPivot = GetNode<Node3D>("AimPivot");
-        _crosshair = GetNode<Node3D>("AimPivot/Crosshair");
-        _aimLine = GetNode<Node3D>("AimPivot/AimLine");
+        _aimMarker = GetNode<AimMarker>("AimPivot/AimMarker");
         _healthBar = GetNode<Node3D>("HealthBar");
         _ammoBar = GetNode<MeshInstance3D>("AmmoBar");
         _text = GetNode<Label3D>("Text");
@@ -62,6 +60,7 @@ public partial class WormView : Node3D
         _model.Position = ModelPlace;
         AddChild(_model);
         _model.SetColor(player.Color);
+        _aimMarker.SetColor(player.Color);
     }
 
     public void ShowWorm(Worm worm)
@@ -96,8 +95,7 @@ public partial class WormView : Node3D
         var degrees = worm.Aim / 10f;
         _aimPivot.RotationDegrees = new Vector3(0, 0, worm.FacesRight ? degrees : 180 - degrees);
 
-        _aimLine.Visible = worm.Weapon == Weapon.SniperRifle;
-        _crosshair.Visible = !_aimLine.Visible;
+        _aimMarker.ShowFor(worm.Weapon);
 
         if (worm.FacesRight != _facesRight)
         {

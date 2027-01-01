@@ -320,6 +320,7 @@ public static class GameSettings
             file.SetValue(section, "team", AllPlayers[player].TeamIndex);
             file.SetValue(section, "character", AllPlayers[player].CharacterIndex);
             file.SetValue(section, "voice", AllPlayers[player].VoiceIndex);
+            file.SetValue(section, "aim_speed", AllPlayers[player].AimSpeedIndex);
             file.SetValue(section, "controller", AllPlayers[player].Controller?.Name ?? "");
             file.SetValue(section, "bot_level", AllPlayers[player].BotLevelIndex);
             file.SetValue(section, "auto_weapon_swap", AllPlayers[player].AutoWeaponSwap);
@@ -393,6 +394,7 @@ public static class GameSettings
             settings.TeamIndex = LoadIndex(file, section, "team", settings.TeamIndex, TeamColors.Length);
             settings.CharacterIndex = LoadIndex(file, section, "character", settings.CharacterIndex, Character.All.Length);
             settings.VoiceIndex = LoadIndex(file, section, "voice", settings.VoiceIndex, Voice.All.Length);
+            settings.AimSpeedIndex = LoadIndex(file, section, "aim_speed", settings.AimSpeedIndex, AimSpeed.All.Length);
             LoadController(file, section, settings);
             settings.AutoWeaponSwap = file.GetValue(section, "auto_weapon_swap", settings.AutoWeaponSwap).AsBool();
             settings.DamageTaken = Math.Clamp(

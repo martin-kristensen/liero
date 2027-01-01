@@ -47,9 +47,9 @@ public sealed class Flag(Team team, Vector home)
         Units.BoxCovers(Home, PlatformWidth, Height, x, y)
         || (Carrier == null && Units.BoxCovers(Position, Width, Height, x, y));
 
-    /// <summary>Whether it has fallen into lava, where nobody could get it.</summary>
+    /// <summary>Whether it has fallen into lava, where nobody could get it. A single drop is not enough.</summary>
     internal bool IsInLava(Terrain terrain) =>
-        Carrier == null && !IsHome && Buoyancy.DepthIn(Cell.Lava, terrain, Position, FootSize) > 0;
+        Carrier == null && !IsHome && Buoyancy.DepthIn(Cell.Lava, terrain, Position, FootSize) > 1;
 
     internal void GiveTo(Worm worm)
     {

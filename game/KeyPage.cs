@@ -20,7 +20,7 @@ public partial class KeyPage : Control
         ["aim_up"] = "Aim up",
         ["aim_down"] = "Aim down",
         ["jump"] = "Jump, then rope in the air",
-        ["climb"] = "Climb rope (hold, then aim up or down)",
+        ["climb"] = "Climb rope or dive (hold, then aim up or down)",
         ["fire"] = "Fire",
         ["dig"] = "Dig",
         ["reload"] = "Reload",

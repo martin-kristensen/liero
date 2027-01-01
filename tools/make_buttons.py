@@ -27,6 +27,11 @@ ROW = (62, 45, 37, 255)
 PANEL = (46, 33, 28, 255)
 PANEL_EDGE = (85, 54, 34, 255)
 FIELD = (25, 20, 20, 255)
+ROCK = (134, 141, 158, 255)
+SAND = (214, 180, 108, 255)
+WATER = (40, 98, 190, 255)
+LAVA = (255, 168, 26, 255)
+CAVE = (34, 28, 32, 255)
 
 # How far down the grass hangs, from left to right.
 GRASS_DEPTHS = [2, 3, 3, 4, 2, 3, 4, 2, 3, 2, 4, 3, 2, 3, 2, 4]
@@ -115,6 +120,56 @@ def draw_button(name, color, shade=None, has_grass=False, is_down=False, grass=G
     texture.save(name)
 
 
+def draw_brush(name, color, light, dark, add_details=None):
+    """A button in the map editor that looks like what it paints. The chosen one has a thick frame."""
+    for state in "", "_hover", "_chosen":
+        shown = lighter(color, 0.12) if state == "_hover" else color
+        texture = Texture(shown)
+        texture.add_spots(shown, light, dark)
+        if add_details:
+            add_details(texture, shown)
+        if state == "_chosen":
+            texture.frame(1, GOLD)
+            texture.frame(2, OUTLINE)
+        else:
+            texture.add_bevel(lighter(shown, 0.3), darker(shown, 0.4), is_down=False)
+        texture.add_outline(GOLD if state == "_chosen" else OUTLINE)
+        texture.save(f"brush_{name}{state}")
+
+
+def add_cracks(texture, color):
+    chance = random.Random(3)
+    for left in range(4, texture.width, 11):
+        x, y = left, chance.randrange(3, texture.height - 12)
+        for _ in range(7):
+            texture.fill(min(x, texture.width - 1), y, 1, 1, darker(color, 0.35))
+            x, y = x + chance.randrange(0, 2), y + 1
+
+
+def add_grains(texture, color):
+    chance = random.Random(4)
+    for _ in range(150):
+        x, y = chance.randrange(texture.width), chance.randrange(texture.height)
+        texture.fill(x, y, 1, 1, chance.choice((lighter(color, 0.35), darker(color, 0.25))))
+
+
+def add_waves(texture, color):
+    for row, y in enumerate(range(6, texture.height - 4, 5)):
+        for x in range(row * 7 % 12, texture.width, 12):
+            texture.fill(x, y, min(5, texture.width - x), 1, lighter(color, 0.3))
+            texture.fill(min(x + 5, texture.width - 1), y - 1, 1, 1, lighter(color, 0.3))
+    texture.fill(0, 0, texture.width, 4, lighter(color, 0.45))
+
+
+def add_glow(texture, color):
+    chance = random.Random(6)
+    for _ in range(22):
+        x, y = chance.randrange(texture.width - 7), chance.randrange(3, texture.height - 4)
+        texture.fill(x, y, chance.randrange(3, 8), 3, (255, 222, 90, 255))
+        texture.fill(x + 1, y + 3, 3, 1, (255, 222, 90, 255))
+    texture.fill(0, 0, texture.width, 4, (255, 246, 160, 255))
+
+
 def draw_flat(name, color, edge, size=(WIDTH, HEIGHT)):
     texture = Texture(color, *size)
     texture.add_spots(color, 0.025, 0.05)
@@ -142,6 +197,13 @@ def main():
     draw_flat("row_hover", lighter(ROW, 0.07), ROW)
     draw_flat("field", FIELD, darker(FIELD, 0.4))
     draw_flat("panel", PANEL, PANEL_EDGE, (80 + 2 * EDGE, 80 + 2 * EDGE))
+
+    draw_brush("dirt", DIRT, 0.1, 0.16)
+    draw_brush("rock", ROCK, 0.12, 0.14, add_cracks)
+    draw_brush("sand", SAND, 0.1, 0.08, add_grains)
+    draw_brush("water", WATER, 0.04, 0.06, add_waves)
+    draw_brush("lava", LAVA, 0.05, 0.12, add_glow)
+    draw_brush("air", CAVE, 0.06, 0.25)
 
     focus = Texture(CLEAR)
     focus.add_outline(WHITE)

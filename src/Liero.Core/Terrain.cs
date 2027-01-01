@@ -95,6 +95,14 @@ public sealed class Terrain
 
     public bool IsLava(Vector position) => this[Units.ToCell(position.X), Units.ToCell(position.Y)] == Cell.Lava;
 
+    /// <summary>Whether there is lava here that hurts. A single drop is hard to see, so it does not.</summary>
+    internal bool HasHotLava(int x, int y) =>
+        this[x, y] == Cell.Lava
+        && (this[x - 1, y] == Cell.Lava
+            || this[x + 1, y] == Cell.Lava
+            || this[x, y - 1] == Cell.Lava
+            || this[x, y + 1] == Cell.Lava);
+
     /// <summary>Whether there is ground here that a shovel can remove.</summary>
     public bool CanDig(int x, int y) => this[x, y] is Cell.Dirt or Cell.Sand;
 
@@ -258,7 +266,7 @@ public sealed class Terrain
     internal int AddDirt(int centerX, int centerY, int radius, Func<int, int, bool> isTaken)
     {
         var added = 0;
-        foreach (var (x, y) in Circle(centerX, centerY, radius))
+        foreach (var (x, y) in SmoothCircle(centerX, centerY, radius))
         {
             if (this[x, y] is Cell.Air or Cell.Water or Cell.Lava && !isTaken(x, y))
             {
@@ -299,7 +307,7 @@ public sealed class Terrain
     internal int Replace(int centerX, int centerY, int radius, Cell from, Cell to)
     {
         var changed = 0;
-        foreach (var (x, y) in Circle(centerX, centerY, radius))
+        foreach (var (x, y) in SmoothCircle(centerX, centerY, radius))
         {
             if (Contains(x, y) && this[x, y] == from)
             {
@@ -322,6 +330,17 @@ public sealed class Terrain
     public bool LooksLike(Terrain other) => Width == other.Width && Cells.SequenceEqual(other.Cells);
 
     internal ReadOnlySpan<Cell> Cells => _cells;
+
+    /// <summary>
+    /// Whether this is in a circle, seen from its middle. A circle on a grid has a single cell that sticks out at the top,
+    /// the bottom and each side. Worms get stuck on those, so they are left out, except when the circle is tiny.
+    /// </summary>
+    internal static bool IsInSmoothCircle(int x, int y, int radius) =>
+        x * x + y * y <= radius * radius && (radius < 3 || Math.Max(Math.Abs(x), Math.Abs(y)) < radius);
+
+    /// <summary>For new ground. What digs uses the whole circle.</summary>
+    private static IEnumerable<(int X, int Y)> SmoothCircle(int centerX, int centerY, int radius) =>
+        Circle(centerX, centerY, radius).Where(cell => IsInSmoothCircle(cell.X - centerX, cell.Y - centerY, radius));
 
     private static IEnumerable<(int X, int Y)> Circle(int centerX, int centerY, int radius)
     {

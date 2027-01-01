@@ -109,12 +109,19 @@ public partial class MapEditor : Control
 
     private void AddBrushes()
     {
+        Cell[] brushes = [Cell.Dirt, Cell.Rock, Cell.Sand, Cell.Water, Cell.Lava, Cell.Air];
         SettingRows.AddChoices(
             GetNode("%Brushes"),
-            [Cell.Dirt, Cell.Rock, Cell.Sand, Cell.Water, Cell.Lava, Cell.Air],
+            brushes,
             cell => cell == Cell.Air ? "Remove" : cell.ToString(),
             cell => _canvas.Brush = cell);
-        GetNode("%Brushes").GetChildren().Cast<Button>().Last().ButtonPressed = true;
+        var buttons = GetNode("%Brushes").GetChildren().Cast<Button>().ToList();
+        foreach (var (button, cell) in buttons.Zip(brushes))
+        {
+            BrushLook.Use(button, cell);
+        }
+
+        buttons[^1].ButtonPressed = true;
 
         _brushSizeText = GetNode<Label>("%BrushSizeText");
         _brushSize = GetNode<Slider>("%BrushSize");

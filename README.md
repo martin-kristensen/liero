@@ -19,7 +19,7 @@ These are the standard controls:
 | Fire | F | . (period) | X |
 | Dig | E | - (right of period) | Right shoulder |
 | Reload | H | M | B |
-| Climb rope (hold, with aim up / down) | Shift | N | Left shoulder |
+| Climb rope or dive (hold, with aim up / down) | Shift | N | Left shoulder |
 | Switch weapon | G | , (comma) | Y |
 
 Two to four players can play, and all of them see the whole fight on one screen. Two can share
@@ -87,15 +87,15 @@ them, and otherwise you have to dig yourself out. A rope lets go when the sand i
 a little sand, which you can change in the map settings.
 
 Water runs down and fills holes until its surface is level. Dig through the bottom of a pool, and it runs out. Sand
-sinks in it. Worms and crates float, and worms swim more slowly than they run. Hold aim down to dive, and jump at the
-surface to get out. Nobody drowns, and deep water makes a soft landing. Bullets, grenades and rockets are slower in
+sinks in it. Worms and crates float, and worms swim more slowly than they run. To dive, hold the climb button
+and press down, as when you climb down a rope. Jump at the surface to get out. Nobody drowns, and deep water makes a soft landing. Bullets, grenades and rockets are slower in
 water, fire goes out, gas stays above it, and a rope goes straight through. Random maps have a few pools, which you can
 change in the map settings.
 
 Lava flows like water, but slowly, and lights up the cave. It takes about 20 health per second, and you burn for a moment
 after you get out. You sink slowly and wade at half speed, but you can jump and use the rope. If you die in it, the kill
 goes to the one who hit you in the last five seconds. Water that touches lava hisses and is gone, gas explodes, and
-crates burn up after five seconds. Small pools turn into dirt
+crates burn up after five seconds. Single drops do not hurt, and small pools turn into dirt
 when they have been still for five seconds. A flag that falls in goes home, and lava never stays at the home of a flag. Random
 maps have a little lava, but never where you start. Change it in the map settings.
 

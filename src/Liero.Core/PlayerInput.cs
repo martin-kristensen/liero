@@ -14,7 +14,7 @@ public enum PlayerInput : ushort
     /// <summary>Aims up, or climbs up while Climb is held.</summary>
     AimUp = 4,
 
-    /// <summary>Aims down, or climbs down while Climb is held.</summary>
+    /// <summary>Aims down, or climbs down or dives while Climb is held.</summary>
     AimDown = 8,
 
     Jump = 16,
@@ -22,7 +22,7 @@ public enum PlayerInput : ushort
     NextWeapon = 64,
     Reload = 128,
 
-    /// <summary>Held to climb the rope with AimUp and AimDown.</summary>
+    /// <summary>Held to climb the rope with AimUp and AimDown, and to dive with AimDown.</summary>
     Climb = 256,
     Dig = 512,
 }

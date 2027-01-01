@@ -11,7 +11,7 @@ public partial class ControlsTable : GridContainer
         ("Run", ["left", "right"]),
         ("Aim", ["aim_up", "aim_down"]),
         ("Jump, then rope in the air", ["jump"]),
-        ("Climb rope: hold, then aim up or down", ["climb"]),
+        ("Climb rope or dive: hold, then aim up or down", ["climb"]),
         ("Fire", ["fire"]),
         ("Dig", ["dig"]),
         ("Reload", ["reload"]),

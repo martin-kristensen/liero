@@ -96,14 +96,19 @@ public class WaterTests
     }
 
     [Fact]
-    public void A_worm_dives_while_it_aims_down_and_comes_up_again()
+    public void A_worm_dives_while_it_climbs_down_and_comes_up_again()
     {
         var (world, worm) = CreatePool();
         Step(world, 400);
         var surface = worm.Position.Y;
 
-        Step(world, 60, PlayerInput.AimDown);
+        Step(world, 30, PlayerInput.AimDown);
+        Assert.InRange(worm.Position.Y, surface - 2 * Units.PerCell, surface + 2 * Units.PerCell);
+
+        var aim = worm.Aim;
+        Step(world, 60, PlayerInput.Climb | PlayerInput.AimDown);
         Assert.True(worm.Position.Y > surface + 15 * Units.PerCell);
+        Assert.Equal(aim, worm.Aim);
 
         Step(world, 300);
         Assert.InRange(worm.Position.Y, surface - 2 * Units.PerCell, surface + 2 * Units.PerCell);
@@ -141,6 +146,7 @@ public class WaterTests
     {
         var (world, worm) = CreatePool();
         Step(world, 400);
+        Step(world, 30, PlayerInput.Climb | PlayerInput.AimDown);
         Step(world, 30, PlayerInput.AimDown);
         world.Step(PlayerInput.Fire);
         var shot = Assert.Single(world.Projectiles);

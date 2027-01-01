@@ -105,8 +105,11 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
         var needsDigging = way.Take(StepsAhead + 1).Any(_map.NeedsDigging);
         if (next.Y - worm.Center.Y > DiveDepth && worm.IsSwimming(terrain))
         {
-            // It floats up again when it does not hold this button, also while it digs in the bottom.
-            return input | PlayerInput.AimDown | (needsDigging ? PlayerInput.Dig : PlayerInput.None);
+            // It can not aim while it dives, so to dig in the bottom it aims first.
+            var dig = needsDigging ? DigTowards(worm, next) : PlayerInput.Dig;
+            return dig.HasFlag(PlayerInput.Dig)
+                ? input | PlayerInput.Climb | PlayerInput.AimDown | (needsDigging ? PlayerInput.Dig : PlayerInput.None)
+                : input | dig;
         }
 
         if (needsDigging)

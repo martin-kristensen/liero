@@ -178,7 +178,7 @@ internal sealed class BotLava(World world)
         var top = Units.ToCell(feet.Y) - lookUp;
         for (var y = top; y < top + LookDown && !world.Terrain.IsSolid(x, y); y++)
         {
-            if (world.Terrain[x, y] == Cell.Lava)
+            if (world.Terrain.HasHotLava(x, y))
             {
                 return true;
             }

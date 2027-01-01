@@ -74,6 +74,30 @@ public class LavaTests
         Assert.Equal(1, worm.Stats.Deaths);
     }
 
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void Single_drops_do_not_hurt(int height, bool hurts)
+    {
+        var world = CreateWorld();
+        var worm = world.Worms[0];
+        Step(world, 120);
+        var (x, y) = (Units.ToCell(worm.Position.X), Units.ToCell(worm.Center.Y));
+        for (var drop = 0; drop < 2; drop++)
+        {
+            Fill(world.Terrain, x, y - 10, 1, height, Cell.Lava);
+            Step(world, 30);
+            Assert.True(world.Terrain.HasNear(x, y, Worm.Height / Units.PerCell / 2, Cell.Lava));
+            Step(world, 40);
+
+            // Or they would collect into a puddle at its feet, which does hurt.
+            world.Terrain.Replace(x, FloorY, 20, Cell.Lava, Cell.Air);
+        }
+
+        Assert.Equal(hurts, worm.Health < 100);
+        Assert.Equal(hurts, worm.IsBurning);
+    }
+
     [Fact]
     public void A_worm_can_jump_out_of_lava()
     {

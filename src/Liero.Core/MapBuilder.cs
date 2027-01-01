@@ -119,7 +119,7 @@ public sealed class MapBuilder
             for (var x = Math.Max(Border, centerX - radius); x <= Math.Min(Terrain.Width - Border - 1, centerX + radius); x++)
             {
                 var (dx, dy) = (x - centerX, y - centerY);
-                if (dx * dx + dy * dy <= radius * radius)
+                if (Terrain.IsInSmoothCircle(dx, dy, radius))
                 {
                     Terrain[x, y] = cell;
                 }

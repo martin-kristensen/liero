@@ -29,7 +29,7 @@ public class BotTests
     {
         var worseKills = 0;
         var betterKills = 0;
-        for (uint seed = 1; seed <= 4; seed++)
+        for (uint seed = 1; seed <= 12; seed++)
         {
             // They swap places, so neither has the better start.
             var isSwapped = seed % 2 == 0;

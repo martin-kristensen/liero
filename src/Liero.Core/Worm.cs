@@ -334,7 +334,7 @@ public sealed class Worm(
         }
 
         UseRope(pressed, holdsUp: input.HasFlag(PlayerInput.AimUp), terrain, events);
-        var dives = upOrDown < 0 && !input.HasFlag(PlayerInput.Climb);
+        var dives = upOrDown < 0 && input.HasFlag(PlayerInput.Climb);
         Move(direction, jumpPressed, dives, terrain, events);
 
         // Without a weapon, the fire button digs too.
@@ -687,7 +687,7 @@ public sealed class Worm(
 
         var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
-        var isInLava = Buoyancy.DepthIn(Cell.Lava, terrain, Position, Height) > 0;
+        var isInLava = Buoyancy.DepthIn(Cell.Lava, terrain, Position, Height) > 0 && IsInLava(terrain);
         var runSpeed = CurrentRunSpeed * (isInLava ? WadeSpeedPercent : depth >= SwimmingDepth ? SwimSpeedPercent : 100) / 100;
         var lift = isInLava ? Math.Min(Gravity * depth / FloatingDepth, Gravity * LavaLiftPercent / 100)
             : dives && depth >= SwimmingDepth ? 0
@@ -725,7 +725,7 @@ public sealed class Worm(
         }
     }
 
-    /// <summary>Whether lava touches any part of it.</summary>
+    /// <summary>Whether lava touches any part of it, and not only single drops.</summary>
     internal bool IsInLava(Terrain terrain)
     {
         var bottom = Units.ToCell(Position.Y - 1);
@@ -733,7 +733,7 @@ public sealed class Worm(
         {
             for (var y = bottom; y > bottom - Height / Units.PerCell; y--)
             {
-                if (terrain[x, y] == Cell.Lava)
+                if (terrain.HasHotLava(x, y))
                 {
                     return true;
                 }

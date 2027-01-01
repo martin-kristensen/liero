@@ -235,7 +235,8 @@ with the others. Where it comes from is in `game/music/CREDITS.md`. The sound fi
 except the recordings listed in `game/sounds/CREDITS.md`.
 
 Headings and big buttons use the font `game/mayhem.ttf`, which has the letters of the
-logo. It is made by `tools/make_font.py`; change a letter there and run it again.
+logo. It is made by `tools/make_font.py`; change a letter there and run it again. The dirt, grass and frames of the
+buttons and panels are made the same way, by `tools/make_buttons.py`.
 
 ## The worm
 

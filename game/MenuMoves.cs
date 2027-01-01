@@ -173,7 +173,6 @@ public partial class MenuMoves : Node
         _frame = new Panel { ShowBehindParent = true, MouseFilter = Control.MouseFilterEnum.Ignore };
         var box = new StyleBoxFlat { BgColor = new Color(ActiveColor, 0.25f), BorderColor = ActiveColor };
         box.SetBorderWidthAll(3);
-        box.SetCornerRadiusAll(8);
         box.SetExpandMarginAll(6);
         _frame.AddThemeStyleboxOverride("panel", box);
         control.AddChild(_frame);

@@ -26,6 +26,8 @@ public partial class PictureStudio : SubViewport
 
     public PictureStudio()
     {
+        // The camera must jump to the next model. The smooth movement of the game would make it glide there.
+        PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         OwnWorld3D = true;
         TransparentBg = true;
         Msaa3D = Msaa.Msaa4X;

@@ -1,17 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ControllerPage.cs" id="1"]
+[ext_resource type="Texture2D" path="res://buttons/panel.png" id="panel_texture"]
 
-[sub_resource type="StyleBoxFlat" id="panel"]
+[sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 18.0
 content_margin_top = 12.0
 content_margin_right = 18.0
 content_margin_bottom = 14.0
-bg_color = Color(0.2, 0.15, 0.13, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("panel_texture")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
 
 [node name="ControllerPage" type="Control"]
 layout_mode = 3

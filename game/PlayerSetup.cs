@@ -11,6 +11,9 @@ public partial class PlayerSetup : PanelContainer
 {
     private const int PictureWidth = 48;
 
+    /// <summary>The same as around the textured buttons.</summary>
+    private static readonly Color Outline = new("1b110d");
+
     private readonly Button[] _colorButtons = new Button[PlayerSettings.Colors.Length];
 
     private readonly List<Button> _characterButtons = [];
@@ -269,12 +272,10 @@ public partial class PlayerSetup : PanelContainer
         }
     }
 
-    /// <summary>It has a see-through border, where the frame goes that shows which button people are on.</summary>
     private static StyleBoxFlat ColorBox(Color color)
     {
-        var box = new StyleBoxFlat { BgColor = color, BorderColor = Colors.Transparent };
-        box.SetBorderWidthAll(4);
-        box.SetCornerRadiusAll(8);
+        var box = new StyleBoxFlat { BgColor = color, BorderColor = Outline };
+        box.SetBorderWidthAll(3);
         return box;
     }
 }

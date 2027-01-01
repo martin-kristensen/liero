@@ -77,6 +77,8 @@
 [ext_resource type="AudioStream" path="res://sounds/ricochet_3.wav" id="ricochet_3"]
 [ext_resource type="AudioStream" path="res://sounds/shot_flame.wav" id="shot_flame"]
 [ext_resource type="AudioStream" path="res://sounds/homing_launch.wav" id="homing_launch"]
+[ext_resource type="AudioStream" path="res://sounds/splash.wav" id="splash"]
+[ext_resource type="AudioStream" path="res://sounds/small_splash.wav" id="small_splash"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -426,3 +428,13 @@ max_polyphony = 14
 stream = ExtResource("homing_launch")
 volume_db = -10.0
 max_polyphony = 2
+
+[node name="Splash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("splash")
+volume_db = -13.0
+max_polyphony = 3
+
+[node name="SmallSplash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("small_splash")
+volume_db = -22.0
+max_polyphony = 5

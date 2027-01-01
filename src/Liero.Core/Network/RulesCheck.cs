@@ -19,7 +19,7 @@ public static class RulesCheck
             seed: 7,
             playerCount: 4,
             startingWeapons: Weapon.All,
-            map: MapSettings.Default with { Size = MapSize.ExtraSmall, SandPercent = 30 },
+            map: MapSettings.Default with { Size = MapSize.ExtraSmall, SandPercent = 30, WaterPercent = 5 },
             fallsHurt: true);
         var bots = Enumerable.Range(0, 4).Select(player => new Bot(world, player, BotLevel.Hard, (uint)player)).ToList();
         for (var player = 0; player < bots.Count; player++)

@@ -95,7 +95,7 @@ public sealed class Flag(Team team, Vector home)
     private void Fall(Terrain terrain)
     {
         // Like a crate, one cell per tick at most, so it cannot skip past the ground.
-        _fallSpeed = Math.Min(_fallSpeed + Gravity, MaxFallSpeed);
+        _fallSpeed = Buoyancy.FallSpeed(terrain, Position, FootSize, _fallSpeed, Gravity, MaxFallSpeed);
         var target = Position with { Y = Position.Y + _fallSpeed };
         if (terrain.HasRoom(target, FootSize, FootSize))
         {
@@ -103,7 +103,7 @@ public sealed class Flag(Team team, Vector home)
         }
         else
         {
-            Position = Position with { Y = Units.SnapUp(Position.Y) };
+            Position = _fallSpeed > 0 ? Position with { Y = Units.SnapUp(Position.Y) } : Position;
             _fallSpeed = 0;
         }
     }

@@ -14,6 +14,9 @@ internal sealed class BotMap
     private const int ClimbCost = 8;
     private const int DirtCost = 30;
 
+    /// <summary>Swimming is slower than running.</summary>
+    private const int WaterCost = 8;
+
     /// <summary>Digging straight up is slow, since there is nothing to stand on. A slope is better.</summary>
     private const int DigUpCost = 60;
 
@@ -28,6 +31,7 @@ internal sealed class BotMap
     private readonly int _high;
     private readonly bool[] _isRock;
     private readonly bool[] _isDirt;
+    private readonly bool[] _isWater;
     private readonly int[] _cost;
 
     public BotMap(Terrain terrain)
@@ -37,6 +41,7 @@ internal sealed class BotMap
         _high = (terrain.Height + SquareSize - 1) / SquareSize;
         _isRock = new bool[_wide * _high];
         _isDirt = new bool[_wide * _high];
+        _isWater = new bool[_wide * _high];
         _cost = new int[_wide * _high];
 
         // Nothing in the game changes rock, so once is enough.
@@ -52,6 +57,7 @@ internal sealed class BotMap
         for (var square = 0; square < _isDirt.Length; square++)
         {
             _isDirt[square] = HasDirt(square);
+            _isWater[square] = _terrain.IsWater(MiddleOf(square));
         }
 
         Array.Fill(_cost, int.MaxValue);
@@ -131,6 +137,11 @@ internal sealed class BotMap
         if (direction.Y < 0)
         {
             cost += ClimbCost;
+        }
+
+        if (_isWater[to])
+        {
+            cost += WaterCost;
         }
 
         if (_isDirt[to])

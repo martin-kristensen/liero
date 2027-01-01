@@ -52,7 +52,7 @@ custom_minimum_size = Vector2(320, 0)
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Columns/Tools"]
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="Columns/Tools/Rows"]
 theme_type_variation = &"Heading"
@@ -63,9 +63,11 @@ text = "Map editor"
 [node name="BrushLabel" type="Label" parent="Columns/Tools/Rows"]
 text = "Brush"
 
-[node name="Brushes" type="HBoxContainer" parent="Columns/Tools/Rows"]
+[node name="Brushes" type="GridContainer" parent="Columns/Tools/Rows"]
 unique_name_in_owner = true
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 3
 
 [node name="BrushSizeText" type="Label" parent="Columns/Tools/Rows"]
 unique_name_in_owner = true
@@ -79,25 +81,22 @@ theme_override_constants/separation = 8
 
 [node name="Undo" type="Button" parent="Columns/Tools/Rows/Steps"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Undo"
 
 [node name="Redo" type="Button" parent="Columns/Tools/Rows/Steps"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Redo"
-
-[node name="Space1" type="Control" parent="Columns/Tools/Rows"]
-custom_minimum_size = Vector2(0, 4)
 
 [node name="SizeLabel" type="Label" parent="Columns/Tools/Rows"]
 text = "Map size"
 
 [node name="MapSize" type="OptionButton" parent="Columns/Tools/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 42)
 
 [node name="StartLabel" type="Label" parent="Columns/Tools/Rows"]
 text = "Start over with"
@@ -107,18 +106,15 @@ theme_override_constants/separation = 8
 
 [node name="AllDirt" type="Button" parent="Columns/Tools/Rows/StartOver"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "All dirt"
 
 [node name="RandomMap" type="Button" parent="Columns/Tools/Rows/StartOver"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Random map"
-
-[node name="Space2" type="Control" parent="Columns/Tools/Rows"]
-custom_minimum_size = Vector2(0, 4)
 
 [node name="NameLabel" type="Label" parent="Columns/Tools/Rows"]
 text = "Name"
@@ -131,14 +127,14 @@ theme_override_constants/separation = 8
 
 [node name="Save" type="Button" parent="Columns/Tools/Rows/File"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 theme_type_variation = &"StartButton"
 text = "Save"
 
 [node name="Open" type="Button" parent="Columns/Tools/Rows/File"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Open"
 
@@ -153,13 +149,13 @@ theme_override_constants/separation = 8
 
 [node name="TryIt" type="Button" parent="Columns/Tools/Rows/Leave"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Try it"
 
 [node name="Back" type="Button" parent="Columns/Tools/Rows/Leave"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Back"
 
@@ -226,19 +222,19 @@ theme_override_constants/separation = 10
 
 [node name="OpenSelected" type="Button" parent="OpenPage/Center/Card/Rows/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Open"
 
 [node name="DeleteSelected" type="Button" parent="OpenPage/Center/Card/Rows/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Delete"
 
 [node name="CloseOpenPage" type="Button" parent="OpenPage/Center/Card/Rows/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
 text = "Cancel"
 

@@ -9,6 +9,9 @@ public enum Cell : byte
     /// <summary>Solid like dirt until it loses its support. See <see cref="Core.Sand"/>.</summary>
     Sand,
 
+    /// <summary>Flows down and fills holes. Worms swim in it. See <see cref="Core.Water"/>.</summary>
+    Water,
+
     /// <summary>A grain of sand in the air. Nothing collides with it, and it is never in a saved map.</summary>
     FallingSand,
 }
@@ -24,6 +27,7 @@ public sealed class Terrain
 
     private readonly Cell[] _cells;
     private readonly int[] _chunkRevisions;
+    private readonly int[] _chunkWaterRevisions;
 
     public Terrain(int width, int height, Cell fill = Cell.Air)
     {
@@ -33,6 +37,7 @@ public sealed class Terrain
         ChunksHigh = (height + ChunkSize - 1) / ChunkSize;
         _cells = new Cell[width * height];
         _chunkRevisions = new int[ChunksWide * ChunksHigh];
+        _chunkWaterRevisions = new int[ChunksWide * ChunksHigh];
         Array.Fill(_cells, fill);
     }
 
@@ -52,26 +57,34 @@ public sealed class Terrain
                 return;
             }
 
-            var wasOpen = !IsSolid(x, y);
+            var before = this[x, y];
             _cells[y * Width + x] = value;
 
-            // Grains in the air are not a part of the ground that is drawn.
-            if (!wasOpen || IsSolid(x, y))
+            // Grains in the air are not a part of the map that is drawn, and water is drawn apart from the ground.
+            if (IsGround(before) || IsGround(value))
             {
                 MarkChanged(x, y);
             }
 
-            if (value is Cell.Air or Cell.Sand)
+            if (before == Cell.Water || value == Cell.Water)
             {
-                SandMayFall?.Invoke(x, y);
+                WaterRevision++;
+                _chunkWaterRevisions[y / ChunkSize * ChunksWide + x / ChunkSize]++;
             }
+
+            Changed?.Invoke(x, y);
         }
     }
 
-    /// <summary>A cell has become open air, or sand.</summary>
-    internal event Action<int, int>? SandMayFall;
+    /// <summary>A cell has changed.</summary>
+    internal event Action<int, int>? Changed;
 
-    public bool IsSolid(int x, int y) => this[x, y] is not (Cell.Air or Cell.FallingSand);
+    /// <summary>Goes up each time water has moved.</summary>
+    public int WaterRevision { get; private set; }
+
+    public bool IsSolid(int x, int y) => IsGround(this[x, y]);
+
+    public bool IsWater(Vector position) => this[Units.ToCell(position.X), Units.ToCell(position.Y)] == Cell.Water;
 
     /// <summary>Whether there is ground here that a shovel can remove.</summary>
     public bool CanDig(int x, int y) => this[x, y] is Cell.Dirt or Cell.Sand;
@@ -125,7 +138,7 @@ public sealed class Terrain
         return lifted;
     }
 
-    /// <summary>Goes up each time the look of the chunk may have changed.</summary>
+    /// <summary>Goes up each time the ground in the chunk, or how it looks from the side, may have changed.</summary>
     public int ChunkRevision(int chunkX, int chunkY) => _chunkRevisions[chunkY * ChunksWide + chunkX];
 
     /// <summary>
@@ -238,7 +251,7 @@ public sealed class Terrain
         var added = 0;
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
-            if (this[x, y] == Cell.Air && !isTaken(x, y))
+            if (this[x, y] is Cell.Air or Cell.Water && !isTaken(x, y))
             {
                 this[x, y] = Cell.Dirt;
                 added++;
@@ -254,6 +267,18 @@ public sealed class Terrain
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
             this[x, y] = value;
+        }
+    }
+
+    /// <summary>Goes up each time water in the chunk has moved.</summary>
+    public int ChunkWaterRevision(int chunkX, int chunkY) => _chunkWaterRevisions[chunkY * ChunksWide + chunkX];
+
+    /// <summary>Gives one byte for each cell, row by row: 255 for water, and 0 for everything else.</summary>
+    public void CopyWaterTo(Span<byte> mask)
+    {
+        for (var i = 0; i < _cells.Length; i++)
+        {
+            mask[i] = _cells[i] == Cell.Water ? byte.MaxValue : (byte)0;
         }
     }
 
@@ -347,6 +372,8 @@ public sealed class Terrain
         this[x, y] = Cell.Air;
         return true;
     }
+
+    private static bool IsGround(Cell cell) => cell is Cell.Dirt or Cell.Rock or Cell.Sand;
 
     private bool Contains(int x, int y) => x >= 0 && x < Width && y >= 0 && y < Height;
 

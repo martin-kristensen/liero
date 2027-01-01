@@ -19,6 +19,7 @@ public partial class Effects : Node3D
     private const float GunLength = 0.9f;
 
     private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
+    private static readonly Color WaterColor = new(0.55f, 0.82f, 1);
     private static readonly Color HealColor = new(0.35f, 0.95f, 0.4f);
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
@@ -94,6 +95,10 @@ public partial class Effects : Node3D
             case GameEventKind.DirtAdded:
             case GameEventKind.Dug:
                 AddDebris(gameEvent.Position, DirtColor, gameEvent.Amount / 8);
+                break;
+
+            case GameEventKind.Splashed:
+                AddDebris(gameEvent.Position, WaterColor, gameEvent.Amount);
                 break;
 
             case GameEventKind.PoisonHurt:

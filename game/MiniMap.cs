@@ -22,6 +22,7 @@ public partial class MiniMap : Control
     private static readonly Color ScreenColor = new(1, 1, 1, 0.55f);
 
     private readonly TerrainPicture _ground = new();
+    private World? _shownWorld;
     private World _world = null!;
 
     [Export] public Camera3D Camera { get; set; } = null!;
@@ -29,11 +30,26 @@ public partial class MiniMap : Control
     public void ShowWorld(World world)
     {
         _world = world;
-        _ground.Show(world.Terrain);
+        if (_shownWorld != world)
+        {
+            _shownWorld = world;
+            _ground.Show(world.Terrain);
+        }
     }
 
-    // The worms and the camera move all the time, so draw again for every picture.
-    public override void _Process(double delta) => QueueRedraw();
+    /// <summary>
+    /// The worms and the camera move all the time, so draw again for every picture. The ground is painted here too, and
+    /// not for every tick, since a replay can have many ticks for each picture.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        if (_shownWorld != null)
+        {
+            _ground.Show(_world.Terrain);
+        }
+
+        QueueRedraw();
+    }
 
     public override void _Draw()
     {

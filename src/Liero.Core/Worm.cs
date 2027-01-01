@@ -42,6 +42,14 @@ public sealed class Worm(
     private const int MaxAim = 900;
     private const int MaxStepHeight = 3;
 
+    // In water. The worm floats with its head above the surface, and can only jump from there.
+    private const int FloatingDepth = 7;
+    private const int SwimmingDepth = 5;
+    private const int SwimSpeedPercent = 60;
+
+    /// <summary>Hitting the surface slower than this is silent.</summary>
+    private const int MinSpeedToSplash = 700;
+
     /// <summary>How many cells a worm on a rope can slide aside in one tick to get past a bump.</summary>
     private const int MaxSlide = 3;
 
@@ -313,7 +321,8 @@ public sealed class Worm(
         }
 
         UseRope(pressed, holdsUp: input.HasFlag(PlayerInput.AimUp), terrain, events);
-        Move(direction, jumpPressed, terrain, events);
+        var dives = upOrDown < 0 && !input.HasFlag(PlayerInput.Climb);
+        Move(direction, jumpPressed, dives, terrain, events);
 
         // Without a weapon, the fire button digs too.
         MustReleaseFire = (MustReleaseFire || Weapon != _lastWeapon)
@@ -602,7 +611,7 @@ public sealed class Worm(
     private void UseRope(PlayerInput pressed, bool holdsUp, Terrain terrain, List<GameEvent> events)
     {
         var jumpPressed = pressed.HasFlag(PlayerInput.Jump);
-        if (jumpPressed && Rope is null or { HasMissed: true } && !IsOnGround(terrain))
+        if (jumpPressed && Rope is null or { HasMissed: true } && !CanJump(terrain))
         {
             ThrowRope();
             events.Add(new GameEvent(GameEventKind.RopeThrown, Center));
@@ -642,26 +651,30 @@ public sealed class Worm(
             Rope.StartReach + Bonus(PowerUp.LongerRope, RopeReachPerLevel));
     }
 
-    private void Move(int direction, bool jumpPressed, Terrain terrain, List<GameEvent> events)
+    private void Move(int direction, bool jumpPressed, bool dives, Terrain terrain, List<GameEvent> events)
     {
         var onGround = IsOnGround(terrain);
-        if (onGround && jumpPressed)
+        var depth = DepthIn(terrain);
+        var jumps = jumpPressed && CanJump(terrain);
+        if (jumps)
         {
             events.Add(new GameEvent(GameEventKind.Jumped, Position, Worm: this));
         }
 
         var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
-        var speedX = (onGround ? RunOnGround(direction) : SteerInAir(direction)) + pull.X;
-        var speedY = (onGround && jumpPressed ? -CurrentJumpSpeed : Velocity.Y + Gravity) + pull.Y;
+        var runSpeed = CurrentRunSpeed * (depth >= SwimmingDepth ? SwimSpeedPercent : 100) / 100;
+        var lift = dives && depth >= SwimmingDepth ? 0 : Gravity * depth / FloatingDepth;
+        var speedX = (onGround ? RunOnGround(direction, runSpeed) : SteerInAir(direction, runSpeed)) + pull.X;
+        var speedY = (jumps ? -CurrentJumpSpeed : Velocity.Y + Gravity - lift) + pull.Y;
         if (onGround && speedY > 0)
         {
             speedY = 0;
         }
 
         Velocity = new Vector(
-            Math.Clamp(speedX, -MaxSpeed, MaxSpeed),
-            Math.Clamp(speedY, -MaxSpeed, MaxFallSpeed));
+            Math.Clamp(Buoyancy.Slow(speedX, depth, Height), -MaxSpeed, MaxSpeed),
+            Math.Clamp(Buoyancy.Slow(speedY, depth, Height), -MaxSpeed, MaxFallSpeed));
 
         // A long fall does not get any faster, so that it can be controlled, but the landing still gets harder.
         var isFallingFreely = Velocity.Y == MaxFallSpeed && Rope?.IsAttached != true;
@@ -669,7 +682,8 @@ public sealed class Worm(
 
         var distance = Velocity;
         var slide = !onGround && Rope?.IsAttached == true ? MaxSlide : 0;
-        MoveSideways(distance.X, onGround, ref slide, terrain);
+        var climbs = onGround || (depth is > 0 and < Height / Units.PerCell);
+        MoveSideways(distance.X, climbs ? MaxStepHeight : 0, ref slide, terrain);
 
         if (onGround && distance.Y == 0)
         {
@@ -677,7 +691,20 @@ public sealed class Worm(
         }
 
         MoveUpOrDown(distance.Y, ref slide, terrain);
+        if (depth == 0 && distance.Y > MinSpeedToSplash && DepthIn(terrain) > 0)
+        {
+            events.Add(new GameEvent(GameEventKind.Splashed, Position, Worm: this, Amount: distance.Y / 100));
+        }
     }
+
+    /// <summary>How many cells of it are under water, from its feet up.</summary>
+    private int DepthIn(Terrain terrain) => Buoyancy.DepthOf(terrain, Position, Height);
+
+    internal bool IsSwimming(Terrain terrain) => DepthIn(terrain) >= SwimmingDepth;
+
+    /// <summary>From the ground, or from the surface of water.</summary>
+    internal bool CanJump(Terrain terrain) =>
+        IsOnGround(terrain) || DepthIn(terrain) is >= SwimmingDepth and < Height / Units.PerCell;
 
     private int CurrentRunSpeed => RunSpeed + Bonus(PowerUp.FasterRunning, RunSpeedPerLevel);
 
@@ -689,35 +716,36 @@ public sealed class Worm(
     /// <summary>What the worm has gained from a power-up. Level 1 is where everyone starts, and gives nothing extra.</summary>
     private int Bonus(PowerUp powerUp, int perLevel) => (LevelOf(powerUp) - 1) * perLevel;
 
-    private int RunOnGround(int direction) => MoveTowards(Velocity.X, direction * CurrentRunSpeed, RunAcceleration);
+    private int RunOnGround(int direction, int runSpeed) =>
+        MoveTowards(Velocity.X, direction * runSpeed, RunAcceleration);
 
     /// <summary>In the air the worm keeps its speed, so it can swing on a rope and fly off it.</summary>
-    private int SteerInAir(int direction)
+    private int SteerInAir(int direction, int runSpeed)
     {
         var isSwinging = Rope?.IsAttached == true;
-        if (isSwinging && direction != 0 && Velocity.X * direction >= CurrentRunSpeed)
+        if (isSwinging && direction != 0 && Velocity.X * direction >= runSpeed)
         {
             return Velocity.X * direction >= SwingSpeed
                 ? Velocity.X
                 : MoveTowards(Velocity.X, direction * SwingSpeed, SwingAcceleration);
         }
 
-        var alreadyFaster = direction != 0 && Velocity.X * direction >= CurrentRunSpeed;
+        var alreadyFaster = direction != 0 && Velocity.X * direction >= runSpeed;
         return direction == 0 || alreadyFaster
             ? MoveTowards(Velocity.X, 0, AirDrag)
-            : MoveTowards(Velocity.X, direction * CurrentRunSpeed, RunAcceleration);
+            : MoveTowards(Velocity.X, direction * runSpeed, RunAcceleration);
     }
 
     private static int MoveTowards(int value, int target, int maxChange) =>
         value + Math.Clamp(target - value, -maxChange, maxChange);
 
-    private void MoveSideways(int distance, bool onGround, ref int slide, Terrain terrain)
+    private void MoveSideways(int distance, int maxClimb, ref int slide, Terrain terrain)
     {
         // Move at most one cell at a time, so a fast worm cannot skip through a thin wall.
         while (distance != 0)
         {
             var step = Math.Clamp(distance, -Units.PerCell, Units.PerCell);
-            if (!TryStepSideways(step, onGround ? MaxStepHeight : 0, terrain)
+            if (!TryStepSideways(step, maxClimb, terrain)
                 && !TrySlidePast(new Vector(step, 0), new Vector(0, -Units.PerCell), ref slide, terrain))
             {
                 // Blocked: stand right up against the wall.

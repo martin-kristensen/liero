@@ -16,6 +16,9 @@ public sealed class Projectile
     /// <summary>For small angles, the sideways part divided by the forward part is the angle in radians.</summary>
     private const int TenthsPerRadian = 573;
 
+    private const int SlowestInWaterPercent = 33;
+    private const int SplashSize = 5;
+
     private readonly int _fuse;
     private readonly List<Vector> _path = [];
     private readonly HashSet<object> _passed = [];
@@ -168,6 +171,12 @@ public sealed class Projectile
             return true;
         }
 
+        if (Weapon.BurnTime > 0 && terrain.IsWater(Position))
+        {
+            _isSmothered = true;
+            return false;
+        }
+
         if (Weapon.LiesStill && TicksLeft % BeepDelay == 0)
         {
             events.Add(new GameEvent(GameEventKind.Beeped, Position, Weapon));
@@ -241,11 +250,19 @@ public sealed class Projectile
         Velocity = new Vector(
             Velocity.X * (100 - Weapon.Drag) / 100,
             Velocity.Y * (100 - Weapon.Drag) / 100 + Weapon.Gravity);
+        var startsInWater = terrain.IsWater(Position);
+        if (startsInWater)
+        {
+            SlowDownInWater();
+        }
+
         var start = Position;
         if (Weapon.Pierces)
         {
             return Drill(terrain);
         }
+
+        var hasSplashed = false;
 
         // Check the whole path in steps of at most one cell, so a fast shot cannot skip a thin wall.
         var steps = Math.Max(Math.Abs(Velocity.X), Math.Abs(Velocity.Y)) / Units.PerCell + 1;
@@ -278,6 +295,12 @@ public sealed class Projectile
                 return false;
             }
 
+            if (!startsInWater && !hasSplashed && Weapon.BurnTime == 0 && terrain.IsWater(next))
+            {
+                hasSplashed = true;
+                events.Add(new GameEvent(GameEventKind.Splashed, next, Weapon, Amount: SplashSize));
+            }
+
             var previous = Position;
             _hasHitWall = hitsGround && IsWall(terrain, previous, next);
             _hasHitCeiling = hitsGround && Velocity.Y < 0 && IsGround(terrain, previous with { Y = next.Y });
@@ -293,6 +316,17 @@ public sealed class Projectile
         }
 
         return false;
+    }
+
+    /// <summary>It keeps some speed, so it always gets somewhere.</summary>
+    private void SlowDownInWater()
+    {
+        if (Velocity.DistanceTo(default) > Weapon.Speed * SlowestInWaterPercent / 100)
+        {
+            // A rocket that turns gets its full speed back in each tick.
+            var percent = Weapon.TurnSpeed > 0 ? 50 : 90;
+            Velocity = new Vector(Velocity.X * percent / 100, Velocity.Y * percent / 100);
+        }
     }
 
     /// <summary>Flies on through everything but rock.</summary>

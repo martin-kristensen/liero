@@ -19,6 +19,9 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 
     /// <summary>It jumps when it has to get this far up, and needs a rope when it is further than a jump.</summary>
     private const int StepUp = 5 * Units.PerCell;
+    /// <summary>It dives when it has to get this far down in water.</summary>
+    private const int DiveDepth = 3 * Units.PerCell;
+
     private const int HighestJump = 18 * Units.PerCell;
 
     private const int DigTolerance = 150;
@@ -77,7 +80,7 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
         if (_breakFreeTicks > 0)
         {
             _breakFreeTicks--;
-            return _breakFreeInput | (worm.IsOnGround(terrain) ? Press(PlayerInput.Jump, previous) : PlayerInput.None);
+            return _breakFreeInput | (worm.CanJump(terrain) ? Press(PlayerInput.Jump, previous) : PlayerInput.None);
         }
 
         if (IsStuck(worm))
@@ -99,13 +102,19 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 
         var input = RunTowards(worm, next);
         var needsDigging = way.Take(StepsAhead + 1).Any(_map.NeedsDigging);
+        if (next.Y - worm.Center.Y > DiveDepth && worm.IsSwimming(terrain))
+        {
+            // It floats up again when it does not hold this button, also while it digs in the bottom.
+            return input | PlayerInput.AimDown | (needsDigging ? PlayerInput.Dig : PlayerInput.None);
+        }
+
         if (needsDigging)
         {
             input |= DigTowards(worm, next);
         }
 
-        var isOnGround = worm.IsOnGround(terrain);
-        if (isOnGround && !needsDigging && way.Count > 0)
+        var canJump = worm.CanJump(terrain);
+        if (canJump && !needsDigging && way.Count > 0)
         {
             var top = way.Min(place => place.Y);
             if (worm.Center.Y - top > HighestJump && FindHook(worm, top) is { } angle)
@@ -115,7 +124,7 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
             }
         }
 
-        if (isOnGround && worm.Center.Y - next.Y > StepUp)
+        if (canJump && worm.Center.Y - next.Y > StepUp)
         {
             input |= Press(PlayerInput.Jump, previous);
         }

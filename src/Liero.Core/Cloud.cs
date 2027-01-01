@@ -166,6 +166,7 @@ public sealed class Cloud
             var (awayX, awayY) = (x - _radius, y - _radius);
             if (awayX * awayX + awayY * awayY <= _radius * _radius
                 && !IsFilled(x, y)
+                && terrain[_left + x, _top + y] != Cell.Water
                 && !terrain.IsSolid(_left + x, _top + y))
             {
                 _cells[y * Size + x] = true;

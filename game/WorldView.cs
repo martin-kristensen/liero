@@ -21,6 +21,7 @@ public partial class WorldView : Node3D
     private ItemNodes<Cloud> _clouds = null!;
     private Splatter _splatter = null!;
     private FallingSandView _fallingSand = null!;
+    private WaterView _water = null!;
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
@@ -63,6 +64,8 @@ public partial class WorldView : Node3D
         _splatter = new Splatter(Terrain);
         _fallingSand = new FallingSandView();
         AddChild(_fallingSand);
+        _water = new WaterView();
+        AddChild(_water);
         MiniMap.Visible = GameSettings.ShowMiniMap;
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
@@ -148,6 +151,7 @@ public partial class WorldView : Node3D
     /// <summary>Forgets what was on the screen, so nothing glides over from there.</summary>
     private void ShowAtOnce(World world)
     {
+        _water.Start(world.Terrain);
         _projectiles.Clear();
         _crates.Clear();
         _clouds.Clear();

@@ -145,6 +145,8 @@ public partial class Sounds : Node
         GameEventKind.Dug => "Dig",
         GameEventKind.DirtAdded => "DirtAdded",
         GameEventKind.Jumped => "Jump",
+        GameEventKind.Splashed when gameEvent.Worm != null => "Splash",
+        GameEventKind.Splashed => "SmallSplash",
         GameEventKind.RopeThrown => "RopeThrow",
         GameEventKind.RopeAttached => "RopeAttach",
         GameEventKind.WeaponPickedUp => "Pickup",

@@ -472,3 +472,17 @@ rush = soften(thin(noise(1.0, 600, 1800), 50), 1300)
 save("gas_explosion", mix(
     (1.0, [a * min(1, i / RATE / 0.07) * math.exp(-4 * i / len(rush)) for i, a in enumerate(rush)]),
     (1.4, [a * min(1, i / RATE / 0.05) for i, a in enumerate(fade(sweep(0.8, 95, 28), 4))])))
+
+# Falling into water: a slap on the surface, a rush of drops, and bubbles that come up a moment later.
+bubbles = [
+    (0.35, later(at, fade(sweep(0.07, pitch, pitch * 1.8), 4)))
+    for at, pitch in ((0.1, 420), (0.17, 560), (0.22, 380), (0.3, 640))]
+save("splash", mix(
+    (0.7, fade(sweep(0.12, 240, 90), 5)),
+    (1.0, fade(soften(thin(noise(0.45, 5000, 900), 350), 3000), 5)),
+    *bubbles))
+
+# A shot that goes into water: a short "plip".
+save("small_splash", mix(
+    (0.7, fade(sweep(0.08, 500, 1100), 5)),
+    (0.6, fade(soften(thin(noise(0.12, 5000, 1500), 500), 3500), 6))))

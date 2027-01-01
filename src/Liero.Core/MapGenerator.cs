@@ -6,6 +6,9 @@ public static class MapGenerator
     /// <summary>All maps have a frame of rock this thick.</summary>
     internal const int BorderThickness = 3;
 
+    /// <summary>How much of the caves can be filled with water.</summary>
+    private const int MostFilledPercent = 70;
+
     private const int CaveLength = 45;
 
     public static Terrain Create(uint seed, MapSettings settings)
@@ -35,7 +38,28 @@ public static class MapGenerator
             AddSand(terrain, settings.SandPercent, random);
         }
 
+        if (settings.WaterPercent > 0)
+        {
+            AddWater(terrain, settings.WaterPercent, random);
+        }
+
         return terrain;
+    }
+
+    /// <summary>Pours water into some of the caves. The rest of them always stay dry.</summary>
+    private static void AddWater(Terrain terrain, int percent, SeededRandom random)
+    {
+        var open = terrain.Cells.Count(Cell.Air);
+        var wanted = Math.Min(terrain.Width * terrain.Height * percent / 100, open * MostFilledPercent / 100);
+        var water = 0;
+        while (water < wanted)
+        {
+            // A lot in the same place, so there are some pools instead of a puddle in each cave.
+            var (x, y) = (random.Next(0, terrain.Width), random.Next(0, terrain.Height));
+            water += terrain.Replace(x, y, random.Next(12, 26), Cell.Air, Cell.Water);
+        }
+
+        Water.Settle(terrain);
     }
 
     /// <summary>Turns some of the dirt into sand, and lets it fall to where it stays.</summary>

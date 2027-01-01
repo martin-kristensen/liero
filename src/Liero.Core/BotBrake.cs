@@ -4,6 +4,9 @@ namespace Liero.Core;
 internal sealed class BotBrake(World world)
 {
     /// <summary>It only brakes for a fall that takes more than this.</summary>
+    /// <summary>Water that is this many cells deep takes the speed away.</summary>
+    private const int DeepWater = 12;
+
     private const int DamageToAccept = 2;
 
     /// <summary>Slower than this there is plenty of time left.</summary>
@@ -46,6 +49,12 @@ internal sealed class BotBrake(World world)
         var ground = feet;
         while (!world.Terrain.IsSolid(x, ground))
         {
+            if (world.Terrain[x, ground] == Cell.Water && world.Terrain[x, ground + DeepWater] == Cell.Water)
+            {
+                // A soft landing.
+                return 0;
+            }
+
             ground++;
         }
 

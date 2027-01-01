@@ -211,6 +211,7 @@ public sealed class World
         }
 
         Sand = new Sand(terrain);
+        Water = new Water(terrain);
 
         foreach (var worm in _worms)
         {
@@ -256,6 +257,8 @@ public sealed class World
     public Terrain Terrain { get; }
 
     public Sand Sand { get; }
+
+    public Water Water { get; }
 
     public IReadOnlyList<Worm> Worms => _worms;
 
@@ -325,6 +328,7 @@ public sealed class World
         StepClouds();
         _worms.ForEach(worm => worm.TakePush());
         MoveSand();
+        Water.Step(Tick);
         MoveCrates();
         DropCrates();
         MoveFlags();
@@ -623,7 +627,7 @@ public sealed class World
     {
         foreach (var worm in _worms)
         {
-            worm.Burn = KeepHurting(worm, worm.Burn, GameEventKind.WormHurt);
+            worm.Burn = Terrain.IsWater(worm.Center) ? null : KeepHurting(worm, worm.Burn, GameEventKind.WormHurt);
             worm.Poison = KeepHurting(worm, worm.Poison, GameEventKind.PoisonHurt);
         }
     }

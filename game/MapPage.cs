@@ -60,6 +60,13 @@ public partial class MapPage : Control
             Map.SandPercent,
             percent => percent == 0 ? "None" : $"{percent} %",
             percent => Map = Map with { SandPercent = percent });
+        SettingRows.AddSlider(
+            ground,
+            "Water",
+            (0, MapSettings.MostWater, Step: 1),
+            Map.WaterPercent,
+            percent => percent == 0 ? "None" : $"{percent} %",
+            percent => Map = Map with { WaterPercent = percent });
 
         var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
         showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;

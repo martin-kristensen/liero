@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Liero.Core;
 
@@ -11,6 +12,9 @@ public partial class FallingSandView : MultiMeshInstance3D
 
     /// <summary>Room for more grains is made in steps of this.</summary>
     private const int Step = 1024;
+
+    private Sand? _sand;
+    private bool _hasMoved;
 
     public FallingSandView()
     {
@@ -30,7 +34,22 @@ public partial class FallingSandView : MultiMeshInstance3D
 
     public void ShowSand(Sand sand)
     {
-        var grains = sand.Falling;
+        _sand = sand;
+        _hasMoved = true;
+    }
+
+    /// <summary>At most once for each picture, also when the world moves many ticks until then.</summary>
+    public override void _Process(double delta)
+    {
+        if (_hasMoved && _sand != null)
+        {
+            _hasMoved = false;
+            Draw(_sand.Falling);
+        }
+    }
+
+    private void Draw(IReadOnlyList<(int X, int Y)> grains)
+    {
         if (Multimesh.InstanceCount < grains.Count)
         {
             Multimesh.InstanceCount = (grains.Count / Step + 1) * Step;

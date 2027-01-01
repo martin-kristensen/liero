@@ -47,7 +47,7 @@ theme_override_constants/separation = 28
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Rows" type="VBoxContainer" parent="Center/Rows/Cards/MapCard"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="MapKind" type="HBoxContainer" parent="Center/Rows/Cards/MapCard/Rows"]
 unique_name_in_owner = true
@@ -55,7 +55,7 @@ theme_override_constants/separation = 8
 
 [node name="RandomMap" type="VBoxContainer" parent="Center/Rows/Cards/MapCard/Rows"]
 unique_name_in_owner = true
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="SizeLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 theme_override_font_sizes/font_size = 24
@@ -66,7 +66,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 8
 
 [node name="GroundSpace" type="Control" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 2)
 
 [node name="GroundLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 theme_override_font_sizes/font_size = 24
@@ -75,11 +75,11 @@ text = "Ground"
 [node name="Ground" type="GridContainer" parent="Center/Rows/Cards/MapCard/Rows/RandomMap"]
 unique_name_in_owner = true
 theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 4
+theme_override_constants/v_separation = 2
 columns = 3
 
 [node name="MiniMapSpace" type="Control" parent="Center/Rows/Cards/MapCard/Rows"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 2)
 
 [node name="MiniMapLabel" type="Label" parent="Center/Rows/Cards/MapCard/Rows"]
 theme_override_font_sizes/font_size = 24

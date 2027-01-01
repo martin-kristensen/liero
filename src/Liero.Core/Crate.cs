@@ -38,11 +38,11 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
 
     internal bool IsDestroyed => Health == 0;
 
-    /// <summary>Falls one tick, unless the crate stands on something.</summary>
+    /// <summary>Falls one tick, unless the crate stands on something. In water it floats.</summary>
     internal void Step(Terrain terrain)
     {
         // MaxFallSpeed is one cell per tick, so the crate cannot skip past the ground.
-        _fallSpeed = Math.Min(_fallSpeed + Gravity, MaxFallSpeed);
+        _fallSpeed = Buoyancy.FallSpeed(terrain, Position, Size, _fallSpeed, Gravity, MaxFallSpeed);
         var target = Position with { Y = Position.Y + _fallSpeed };
 
         if (terrain.HasRoom(target, Size, Size))
@@ -51,7 +51,7 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
         }
         else
         {
-            Position = Position with { Y = Units.SnapUp(Position.Y) };
+            Position = _fallSpeed > 0 ? Position with { Y = Units.SnapUp(Position.Y) } : Position;
             _fallSpeed = 0;
         }
     }

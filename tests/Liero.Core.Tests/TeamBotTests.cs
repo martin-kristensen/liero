@@ -42,6 +42,11 @@ public class TeamBotTests
             .Select((team, player) => new Bot(
                 world, player, BotLevel.Hard, seed: (uint)player + 1, isGuard: teams.Take(player).Contains(team)))
             .ToList();
+        for (var player = 0; player < teams.Length; player++)
+        {
+            world.SetAimSpeed(player, BotLevel.Hard.AimSpeed);
+        }
+
         for (var tick = 0; tick < minutes * 60 * World.TicksPerSecond && world.Winner == null; tick++)
         {
             world.Step(bots.Select(bot => bot.Think()).ToArray());

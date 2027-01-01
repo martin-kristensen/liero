@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://Main.cs" id="1"]
 [ext_resource type="PackedScene" path="res://world_view.tscn" id="world_view"]
 [ext_resource type="Script" path="res://InstantReplay.cs" id="instant_replay"]
+[ext_resource type="Script" path="res://Countdown.cs" id="countdown"]
+[ext_resource type="Script" path="res://SeeThrough.cs" id="see_through"]
+[ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://win_splash.tscn" id="win_splash"]
 
@@ -27,6 +30,27 @@ theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 horizontal_alignment = 1
 
+[node name="Countdown" type="Control" parent="Hud"]
+visible = false
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 0.66
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("countdown")
+
+[node name="Text" type="Label" parent="Hud/Countdown"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 150
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="InstantReplay" type="Control" parent="Hud"]
 visible = false
 layout_mode = 3
@@ -34,13 +58,21 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+theme = ExtResource("theme")
 script = ExtResource("instant_replay")
 
-[node name="Title" type="Label" parent="Hud/InstantReplay"]
+[node name="Title" type="Control" parent="Hud/InstantReplay"]
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
 offset_top = 172.0
+mouse_filter = 2
+script = ExtResource("see_through")
+
+[node name="Text" type="Label" parent="Hud/InstantReplay/Title"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
 grow_horizontal = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)

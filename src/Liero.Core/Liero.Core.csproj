@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- Always, or the game is several times slower: neither a start from Godot nor its export counts as a Release build. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

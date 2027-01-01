@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using Liero.Core;
 
@@ -11,6 +12,7 @@ public partial class MapPage : Control
 
     private readonly TerrainPicture _picture = new();
     private MapSettings? _shownMap;
+    private Task<Terrain>? _making;
     private MapList _ownMaps = null!;
 
     private static MapSettings Map
@@ -105,14 +107,21 @@ public partial class MapPage : Control
             : "Every round starts on a fresh copy of the map.";
     }
 
-    // Making a map takes a moment, so at most one for every picture while a slider moves.
+    // Making a large map takes a moment, so it is done in the background. Only one at a time, also while a slider moves.
     public override void _Process(double delta)
     {
-        if (IsVisibleInTree() && _shownMap != Map)
+        if (_making is { IsCompleted: true })
         {
-            _shownMap = Map;
-            _picture.Show(MapGenerator.Create(ExampleSeed, Map));
+            _picture.Show(_making.Result);
             GetNode<TextureRect>("%Example").Texture = _picture.Texture;
+            _making = null;
+        }
+
+        if (_making == null && IsVisibleInTree() && _shownMap != Map)
+        {
+            var map = Map;
+            _shownMap = map;
+            _making = Task.Run(() => MapGenerator.Create(ExampleSeed, map));
         }
     }
 }

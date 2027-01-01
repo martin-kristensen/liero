@@ -31,7 +31,7 @@ In the menus, A chooses and B goes back.
 
 A player without a controller is an easy, normal or hard bot, also when you change it in the middle of a match. A bot
 only presses buttons (`src/Liero.Core/Bot.cs`), so it plays by the same rules. The levels are in
-`src/Liero.Core/BotLevel.cs`. With only bots you can watch them fight.
+`src/Liero.Core/BotLevel.cs`. Better bots also aim faster. With only bots you can watch them fight.
 
 Press jump in the air to throw the rope, and again to let go. The hook flies in an arc and takes your own speed with
 it. It holds you, but does not pull you in. If it hits nothing, it falls back down and holds on to
@@ -39,7 +39,7 @@ what it lands on. While it falls, you can throw again at once.
 Push left and right in time with a swing to build up speed, and let go on the way up to fling yourself higher. Hold up
 while letting go to add a jump. Hold the climb button and press up or down to climb.
 
-A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
+A round starts when the countdown is over. A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins. The last 10 seconds are shown again until someone presses fire or jump (a setting turns
 this off). Then you see what everyone did, can save the replay, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.

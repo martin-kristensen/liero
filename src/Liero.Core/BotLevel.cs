@@ -9,17 +9,22 @@ namespace Liero.Core;
 /// <param name="Eagerness">How much of the time it shoots when it can, in percent.</param>
 /// <param name="Dodging">How often it jumps in a fight, in percent of the chances it gets.</param>
 /// <param name="ReloadsAhead">Whether it loads its weapons while nobody is in sight.</param>
+/// <param name="AimSpeed">How fast it turns its aim. Whoever adds the bot must give it to the world, like for other players.</param>
 public sealed record BotLevel(
-    string Name, int Reaction, int AimError, int Patience, int Eagerness, int Dodging, bool ReloadsAhead)
+    string Name, int Reaction, int AimError, int Patience, int Eagerness, int Dodging, bool ReloadsAhead,
+    AimSpeed AimSpeed)
 {
     public static readonly BotLevel Easy =
-        new("Easy", Reaction: 50, AimError: 30, Patience: 400, Eagerness: 45, Dodging: 0, ReloadsAhead: false);
+        new("Easy", Reaction: 50, AimError: 30, Patience: 400, Eagerness: 45, Dodging: 0, ReloadsAhead: false,
+            AimSpeed: AimSpeed.Slow);
 
     public static readonly BotLevel Normal =
-        new("Normal", Reaction: 24, AimError: 12, Patience: 120, Eagerness: 80, Dodging: 20, ReloadsAhead: true);
+        new("Normal", Reaction: 24, AimError: 12, Patience: 120, Eagerness: 80, Dodging: 20, ReloadsAhead: true,
+            AimSpeed: AimSpeed.Normal);
 
     public static readonly BotLevel Hard =
-        new("Hard", Reaction: 8, AimError: 3, Patience: 30, Eagerness: 100, Dodging: 50, ReloadsAhead: true);
+        new("Hard", Reaction: 8, AimError: 3, Patience: 30, Eagerness: 100, Dodging: 50, ReloadsAhead: true,
+            AimSpeed: AimSpeed.VeryFast);
 
     public static readonly ImmutableArray<BotLevel> All = [Easy, Normal, Hard];
 }

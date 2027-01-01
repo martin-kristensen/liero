@@ -46,6 +46,7 @@ public partial class Main : Node3D
 
     private bool _isOver;
     private WorldView _view = null!;
+    private Countdown _countdown = null!;
     private InstantReplay _replay = null!;
     private WinSplash _winSplash = null!;
     private PauseMenu _pauseMenu = null!;
@@ -61,6 +62,7 @@ public partial class Main : Node3D
         _winSplash = GetNode<WinSplash>("Hud/WinSplash");
         _winSplash.NewRoundWanted += StartNewRound;
         _winSplash.SaveReplay = () => SavedReplays.Save(SavedReplay.Create(_recording, _map, _seed));
+        _countdown = GetNode<Countdown>("Hud/Countdown");
         _replay = GetNode<InstantReplay>("Hud/InstantReplay");
         _replay.Finished += () => _winSplash.Open(World, Players, _view.WeaponPictures);
         _pauseMenu = GetNode<PauseMenu>("Hud/PauseMenu");
@@ -133,6 +135,12 @@ public partial class Main : Node3D
         _replay.Stop();
         _winSplash.Close();
         _view.Start(World);
+
+        // Trying a map in the editor is done again and again, so that starts at once.
+        if (!MapTrial.IsOn)
+        {
+            _countdown.Begin();
+        }
     }
 
     /// <summary>Bots take over the worms that nobody plays, and give them back when someone does.</summary>
@@ -141,7 +149,7 @@ public partial class Main : Node3D
         for (var player = 0; player < Players.Length; player++)
         {
             var role = (Level: BotOf(player), IsGuard: IsGuard(player));
-            _recording.SetAimSpeed(player, role.Level == null ? Players[player].AimSpeed : AimSpeed.Normal);
+            _recording.SetAimSpeed(player, role.Level?.AimSpeed ?? Players[player].AimSpeed);
             if (role != _botRoles[player])
             {
                 _botRoles[player] = role;
@@ -197,6 +205,15 @@ public partial class Main : Node3D
         }
 
         _newsLeft -= delta;
+        _countdown.Step();
+        if (_countdown.IsCounting)
+        {
+            // The world stands still, but the characters breathe. In a network match, the first to finish waits for the others.
+            _view.Show(World);
+            ShowNotice();
+            return;
+        }
+
         if (_replay.IsOn)
         {
             // The other computers may show something else now, and must not wait for this one.

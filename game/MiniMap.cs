@@ -21,6 +21,9 @@ public partial class MiniMap : Control
     private static readonly Color Outline = new(0.06f, 0.05f, 0.06f);
     private static readonly Color ScreenColor = new(1, 1, 1, 0.55f);
 
+    /// <summary>Kept from the start, since the settings change as soon as a network match ends, while this is still drawn.</summary>
+    private readonly PlayerSettings[] _players = GameSettings.Players;
+
     private readonly TerrainPicture _ground = new();
     private World? _shownWorld;
     private World _world = null!;
@@ -73,7 +76,7 @@ public partial class MiniMap : Control
             {
                 var position = ToMap(worm.Center);
                 DrawCircle(position, WormRadius + 1.5f, Outline);
-                DrawCircle(position, WormRadius, GameSettings.Players[player].Color);
+                DrawCircle(position, WormRadius, _players[player].Color);
             }
         }
 

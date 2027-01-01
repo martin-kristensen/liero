@@ -13,6 +13,7 @@ public class BotTests
         var level = BotLevel.All.Single(level => level.Name == levelName);
         var world = new World(seed: 4, playerCount: 2, killsToWin: 1, map: new MapSettings(MapSize.Medium, 95, 5));
         var bot = new Bot(world, player: 0, level, seed: 1);
+        world.SetAimSpeed(0, level.AimSpeed);
 
         for (var tick = 0; tick < 2 * Minute && world.Winner == null; tick++)
         {
@@ -58,6 +59,7 @@ public class BotTests
         var map = MapSettings.Default with { LavaPercent = 0 };
         var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag, flagsToWin: 2, map: map);
         var bot = new Bot(world, player: 1, level, seed: 1);
+        world.SetAimSpeed(1, level.AimSpeed);
 
         for (var tick = 0; tick < 3 * Minute && world.Winner == null; tick++)
         {
@@ -113,6 +115,14 @@ public class BotTests
         }
 
         Assert.NotNull(world.Winner);
+    }
+
+    [Fact]
+    public void Better_bots_aim_faster()
+    {
+        var speeds = BotLevel.All.Select(level => level.AimSpeed.Top).ToList();
+
+        Assert.Equal(speeds.Distinct().Order(), speeds);
     }
 
     [Fact]
@@ -264,6 +274,8 @@ public class BotTests
         var world = new World(seed, playerCount: 2, killsToWin: 1000, startingWeapons: startingWeapons);
         var first = new Bot(world, player: 0, BotLevel.All[levels.First], seed);
         var second = new Bot(world, player: 1, BotLevel.All[levels.Second], seed + 1);
+        world.SetAimSpeed(0, BotLevel.All[levels.First].AimSpeed);
+        world.SetAimSpeed(1, BotLevel.All[levels.Second].AimSpeed);
         for (var tick = 0; tick < ticks; tick++)
         {
             world.Step(first.Think(), second.Think());

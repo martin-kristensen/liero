@@ -29,6 +29,8 @@ public partial class WinSplash : Control
     private int _cellWidth;
     private Button _newRound = null!;
     private Button _mainMenu = null!;
+    private Button _saveReplay = null!;
+    private bool _isSaved;
     private GridContainer _table = null!;
     private Node3D _stage = null!;
     private readonly List<PosingWorm> _winners = [];
@@ -38,6 +40,9 @@ public partial class WinSplash : Control
 
     public event Action? NewRoundWanted;
 
+    /// <summary>Returns false if it could not be saved.</summary>
+    public Func<bool>? SaveReplay { get; set; }
+
     private static bool IsGuest => Network.Instance.Side is { IsHost: false };
 
     public override void _Ready()
@@ -45,6 +50,8 @@ public partial class WinSplash : Control
         _table = GetNode<GridContainer>("%Table");
         _newRound = GetNode<Button>("%NewRound");
         _newRound.Pressed += () => NewRoundWanted?.Invoke();
+        _saveReplay = GetNode<Button>("%SaveReplay");
+        _saveReplay.Pressed += Save;
         _mainMenu = GetNode<Button>("%MainMenu");
         _mainMenu.Text = WayBack.Text;
         _mainMenu.Pressed += () => WayBack.Go(GetTree());
@@ -86,12 +93,13 @@ public partial class WinSplash : Control
             ? $"{GameSettings.TeamName(players[winner].TeamIndex)} wins!"
             : $"{players[winner].Name} wins!";
         title.Modulate = color.Lightened(0.4f);
-        var time = TimeSpan.FromSeconds(world.Tick / (double)World.TicksPerSecond);
-        GetNode<Label>("%Time").Text = $"The round took {(int)time.TotalMinutes}:{time.Seconds:00}";
+        GetNode<Label>("%Time").Text = $"The round took {TimeText.Of(world.Tick)}";
 
         ShowWinners([.. world.Worms.Zip(players).Where(pair => pair.First.Team == world.Winner!.Team)]);
         ShowTable(world, players, pictures);
 
+        _isSaved = false;
+        _saveReplay.Text = "Save replay";
         SetLocked(true);
         Modulate = Colors.Transparent;
         Start(color);
@@ -124,7 +132,19 @@ public partial class WinSplash : Control
     private void SetLocked(bool isLocked)
     {
         _newRound.Disabled = isLocked || IsGuest;
+        _saveReplay.Disabled = isLocked || _isSaved;
         _mainMenu.Disabled = isLocked;
+    }
+
+    private void Save()
+    {
+        _isSaved = SaveReplay?.Invoke() == true;
+        _saveReplay.Text = _isSaved ? "Saved" : "Could not save it";
+        _saveReplay.Disabled = _isSaved;
+        if (_isSaved)
+        {
+            (_newRound.Disabled ? _mainMenu : _newRound).GrabFocus();
+        }
     }
 
     private Node3D CreateStage()

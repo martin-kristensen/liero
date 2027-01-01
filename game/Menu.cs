@@ -14,6 +14,7 @@ public partial class Menu : Control
     private KeyPage _keyPage = null!;
     private ControllerPage _controllerPage = null!;
     private NetworkPage _networkPage = null!;
+    private ReplaysPage _replaysPage = null!;
 
     /// <summary>The page on the screen comes last, after the one it was opened from.</summary>
     private readonly Stack<(Control Page, Button OpenedWith)> _open = [];
@@ -32,6 +33,8 @@ public partial class Menu : Control
         AddPage("ControllerPage", "%AssignControllers");
         AddPage("CreditsPage", "%Credits");
         AddPage("NetworkPage", "%NetworkGame");
+        AddPage("ReplaysPage", "%Replays");
+        _replaysPage = GetNode<ReplaysPage>("ReplaysPage");
         _networkPage = GetNode<NetworkPage>("NetworkPage");
 
         // The host can also change the rules from the lobby.
@@ -54,12 +57,18 @@ public partial class Menu : Control
         {
             Open(_networkPage, GetNode<Button>("%NetworkGame"));
         }
+        else if (ReplayScreen.WantsPage)
+        {
+            ReplayScreen.WantsPage = false;
+            Open(_replaysPage, GetNode<Button>("%Replays"));
+        }
     }
 
     public override void _Process(double delta)
     {
         if (!_keyPage.IsTakingInput
             && !_controllerPage.IsTakingInput
+            && !_replaysPage.IsTakingInput
             && !MenuMoves.IsTakingInput
             && (Input.IsActionJustPressed("pause") || Input.IsActionJustPressed("ui_cancel")))
         {

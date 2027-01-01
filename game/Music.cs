@@ -38,7 +38,7 @@ public partial class Music : Node
         // There is none for a moment while the scene changes.
         if (GetTree().CurrentScene is { } scene)
         {
-            var group = GetNode(scene is Main ? "Match" : "Menu");
+            var group = GetNode(scene is Main or ReplayScreen ? "Match" : "Menu");
             if (_current?.GetParent() != group)
             {
                 Play(PickFrom(group));

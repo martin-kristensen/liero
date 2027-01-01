@@ -9,7 +9,7 @@ extends SceneTree
 
 const ARROWS = [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN]
 const NAMES = ["left", "up", "right", "down"]
-const PAGES = ["GameSettings", "RulesSettings", "MapSettings", "PlayerSettings", "WeaponSettings", "KeySettings", "SoundSettings", "Credits"]
+const PAGES = ["GameSettings", "RulesSettings", "MapSettings", "PlayerSettings", "WeaponSettings", "KeySettings", "SoundSettings", "Credits", "Replays"]
 
 var problems = 0
 

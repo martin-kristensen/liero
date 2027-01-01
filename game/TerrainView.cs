@@ -40,10 +40,10 @@ public partial class TerrainView : Node3D
     }
 
     /// <summary>
-    /// Goes back to an earlier tick of the same round. The grass, plants and blood that were lost since then come back.
+    /// Jumps to another tick of the same round. If it is earlier, the grass, plants and blood that were lost since then come back.
     /// </summary>
     /// <param name="terrain">The same map as it was then.</param>
-    public void Rewind(Terrain terrain, int tick)
+    public void JumpTo(Terrain terrain, int tick)
     {
         _terrain = terrain;
         while (_changes.TryPeek(out var change) && change.Tick > tick)

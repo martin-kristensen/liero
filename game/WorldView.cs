@@ -15,7 +15,6 @@ public partial class WorldView : Node3D
 
     private World _world = null!;
     private PlayerSettings[] _players = [];
-    private bool _isReplay;
     private Vector2I _backWallSize;
     private ItemNodes<Projectile> _projectiles = null!;
     private ItemNodes<Crate> _crates = null!;
@@ -50,6 +49,9 @@ public partial class WorldView : Node3D
 
     /// <summary>One for each player.</summary>
     [Export] public PlayerPanel[] Panels { get; set; } = [];
+
+    /// <summary>Whether there is a sound when someone wins. It is on again in each new round.</summary>
+    public bool CheersWinner { get; set; }
 
     public IReadOnlyDictionary<Weapon, Texture2D> WeaponPictures => _weaponPictures;
 
@@ -96,19 +98,18 @@ public partial class WorldView : Node3D
     /// <summary>Shows the start of a new round.</summary>
     public void Start(World world)
     {
-        _isReplay = false;
+        CheersWinner = true;
         Terrain.Start(world.Terrain);
         ShowBackWall(world.Terrain);
         AddFlags(world);
-        JumpTo(world);
+        ShowAtOnce(world);
     }
 
     /// <summary>Shows another moment of the same round.</summary>
-    public void Rewind(World world)
+    public void JumpTo(World world)
     {
-        _isReplay = true;
-        Terrain.Rewind(world.Terrain, world.Tick);
-        JumpTo(world);
+        Terrain.JumpTo(world.Terrain, world.Tick);
+        ShowAtOnce(world);
     }
 
     /// <summary>Call this each time the world has moved one tick.</summary>
@@ -142,7 +143,7 @@ public partial class WorldView : Node3D
     }
 
     /// <summary>Forgets what was on the screen, so nothing glides over from there.</summary>
-    private void JumpTo(World world)
+    private void ShowAtOnce(World world)
     {
         _projectiles.Clear();
         _crates.Clear();
@@ -202,8 +203,7 @@ public partial class WorldView : Node3D
         _splatter.Show(gameEvent, blood);
         Lighting.Show(gameEvent);
 
-        // The winner is only cheered once.
-        if (!_isReplay || gameEvent.Kind != GameEventKind.RoundWon)
+        if (CheersWinner || gameEvent.Kind != GameEventKind.RoundWon)
         {
             Sounds.Play(gameEvent, player);
         }

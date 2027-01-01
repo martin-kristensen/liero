@@ -1,3 +1,5 @@
+using System.IO.Compression;
+
 namespace Liero.Core;
 
 /// <summary>
@@ -34,6 +36,76 @@ public sealed class Recording(Func<World> createWorld)
             _aimSpeeds.Add((World.Tick, player, speed));
             World.SetAimSpeed(player, speed);
         }
+    }
+
+    /// <summary>Makes the buttons small enough to save. Everything else has to be saved as well, to make the same world.</summary>
+    public byte[] Pack()
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(new BrotliStream(stream, CompressionLevel.Optimal)))
+        {
+            writer.Write(_aimSpeeds.Count);
+            foreach (var (tick, player, speed) in _aimSpeeds)
+            {
+                writer.Write(tick);
+                writer.Write((byte)player);
+                writer.Write((byte)AimSpeed.All.IndexOf(speed));
+            }
+
+            // One player after the other, since each of them mostly holds the same buttons as in the tick before.
+            writer.Write(Length);
+            for (var player = 0; player < World.Worms.Count; player++)
+            {
+                foreach (var inputs in _inputs)
+                {
+                    writer.Write((ushort)inputs[player]);
+                }
+            }
+        }
+
+        return stream.ToArray();
+    }
+
+    /// <summary>Returns null if it is not a recording. It comes from a file, so it can be anything.</summary>
+    /// <param name="createWorld">See the constructor.</param>
+    public static Recording? Unpack(byte[] packed, Func<World> createWorld)
+    {
+        var recording = new Recording(createWorld);
+        var players = recording.World.Worms.Count;
+        try
+        {
+            using var reader = new BinaryReader(new BrotliStream(new MemoryStream(packed), CompressionMode.Decompress));
+            for (var left = reader.ReadInt32(); left > 0; left--)
+            {
+                var (tick, player, speed) = (reader.ReadInt32(), reader.ReadByte(), reader.ReadByte());
+                if (player >= players || speed >= AimSpeed.All.Length)
+                {
+                    return null;
+                }
+
+                recording._aimSpeeds.Add((tick, player, AimSpeed.All[speed]));
+            }
+
+            var length = reader.ReadInt32();
+            for (var player = 0; player < players; player++)
+            {
+                for (var tick = 0; tick < length; tick++)
+                {
+                    if (player == 0)
+                    {
+                        recording._inputs.Add(new PlayerInput[players]);
+                    }
+
+                    recording._inputs[tick][player] = (PlayerInput)reader.ReadUInt16();
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or InvalidDataException)
+        {
+            return null;
+        }
+
+        return recording;
     }
 
     /// <summary>Plays the round again from the start, in a new world, and stops when this many ticks have passed.</summary>

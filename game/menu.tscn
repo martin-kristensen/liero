@@ -15,6 +15,7 @@
 [ext_resource type="Theme" path="res://menu_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://network_page.tscn" id="network_page"]
 [ext_resource type="PackedScene" path="res://credits_page.tscn" id="credits_page"]
+[ext_resource type="PackedScene" path="res://replays_page.tscn" id="replays_page"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -68,7 +69,7 @@ anchor_bottom = 1.0
 theme_override_constants/separation = 12
 
 [node name="RoomForLogoAndWorms" type="Control" parent="MainPage/Center/Rows"]
-custom_minimum_size = Vector2(720, 326)
+custom_minimum_size = Vector2(860, 326)
 
 [node name="Settings" type="GridContainer" parent="MainPage/Center/Rows"]
 theme_override_constants/h_separation = 12
@@ -160,6 +161,13 @@ theme_type_variation = &"BigButton"
 theme_override_font_sizes/font_size = 24
 text = "Network game"
 
+[node name="Replays" type="Button" parent="MainPage/Center/Rows/StartRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 76)
+theme_type_variation = &"BigButton"
+theme_override_font_sizes/font_size = 24
+text = "Replays"
+
 [node name="MapEditor" type="Button" parent="MainPage/Center/Rows/StartRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 76)
@@ -211,6 +219,10 @@ visible = false
 layout_mode = 1
 
 [node name="NetworkPage" parent="." instance=ExtResource("network_page")]
+visible = false
+layout_mode = 1
+
+[node name="ReplaysPage" parent="." instance=ExtResource("replays_page")]
 visible = false
 layout_mode = 1
 

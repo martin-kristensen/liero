@@ -134,6 +134,12 @@ custom_minimum_size = Vector2(280, 56)
 theme_type_variation = &"BigStartButton"
 text = "New round"
 
+[node name="SaveReplay" type="Button" parent="Center/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_type_variation = &"BigButton"
+text = "Save replay"
+
 [node name="MainMenu" type="Button" parent="Center/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)

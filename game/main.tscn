@@ -1,155 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Main.cs" id="1"]
-[ext_resource type="Script" path="res://WorldView.cs" id="world_view"]
+[ext_resource type="PackedScene" path="res://world_view.tscn" id="world_view"]
 [ext_resource type="Script" path="res://InstantReplay.cs" id="instant_replay"]
-[ext_resource type="Script" path="res://TerrainView.cs" id="2"]
-[ext_resource type="PackedScene" path="res://worm.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://crate.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://health_crate.tscn" id="13"]
-[ext_resource type="PackedScene" path="res://power_up_crate.tscn" id="power_up_crate"]
-[ext_resource type="Script" path="res://GameCamera.cs" id="14"]
-[ext_resource type="Script" path="res://Arrows.cs" id="15"]
-[ext_resource type="Script" path="res://Effects.cs" id="7"]
-[ext_resource type="Script" path="res://Lighting.cs" id="lighting"]
-[ext_resource type="PackedScene" path="res://debris.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://flash.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://beam.tscn" id="16"]
-[ext_resource type="PackedScene" path="res://sounds.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://pause_menu.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://win_splash.tscn" id="win_splash"]
-[ext_resource type="Script" path="res://BackWall.cs" id="12"]
-[ext_resource type="PackedScene" path="res://player_panel.tscn" id="player_panel"]
-[ext_resource type="Script" path="res://MiniMap.cs" id="mini_map"]
-[ext_resource type="Script" path="res://PanelFader.cs" id="panel_fader"]
-
-[sub_resource type="Environment" id="env"]
-resource_local_to_scene = true
-background_mode = 1
-background_color = Color(0.05, 0.05, 0.08, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.8, 1, 1)
-ambient_light_energy = 0.5
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 
-[node name="WorldView" type="Node3D" parent="." node_paths=PackedStringArray("Terrain", "BackWall", "Camera", "Lighting", "Effects", "Sounds", "Arrows", "MiniMap", "PanelFader", "Panels")]
-script = ExtResource("world_view")
-WormScene = ExtResource("3")
-CrateScene = ExtResource("6")
-HealthCrateScene = ExtResource("13")
-PowerUpCrateScene = ExtResource("power_up_crate")
-Terrain = NodePath("../TerrainView")
-BackWall = NodePath("../BackWall")
-Camera = NodePath("../Camera3D")
-Lighting = NodePath("../Lighting")
-Effects = NodePath("../Effects")
-Sounds = NodePath("../Sounds")
-Arrows = NodePath("../Hud/Arrows")
-MiniMap = NodePath("../Hud/MiniMap")
-PanelFader = NodePath("../Hud/PanelFader")
-Panels = [NodePath("../Hud/Panel1"), NodePath("../Hud/Panel2"), NodePath("../Hud/Panel3"), NodePath("../Hud/Panel4")]
-
-[node name="TerrainView" type="Node3D" parent="."]
-script = ExtResource("2")
-
-[node name="BackWall" type="MeshInstance3D" parent="."]
-script = ExtResource("12")
-
-[node name="Camera3D" type="Camera3D" parent="." node_paths=PackedStringArray("Sun")]
-physics_interpolation_mode = 2
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -12.5, 48)
-fov = 30.0
-script = ExtResource("14")
-Sun = NodePath("../Sun")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-40, -30, 0)
-light_energy = 1.2
-shadow_enabled = true
-shadow_opacity = 0.75
-directional_shadow_max_distance = 80.0
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
-
-[node name="Lighting" type="Node3D" parent="." node_paths=PackedStringArray("Sun", "World")]
-script = ExtResource("lighting")
-Sun = NodePath("../Sun")
-World = NodePath("../WorldEnvironment")
-
-[node name="Effects" type="Node3D" parent="." node_paths=PackedStringArray("Camera")]
-script = ExtResource("7")
-DebrisScene = ExtResource("8")
-FlashScene = ExtResource("9")
-BeamScene = ExtResource("16")
-Camera = NodePath("../Camera3D")
-
-[node name="Sounds" parent="." instance=ExtResource("10")]
+[node name="WorldView" parent="." instance=ExtResource("world_view")]
 
 [node name="Hud" type="CanvasLayer" parent="."]
-
-[node name="Arrows" type="Control" parent="Hud" node_paths=PackedStringArray("Camera", "Panels")]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("15")
-Camera = NodePath("../../Camera3D")
-Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../Panel3"), NodePath("../Panel4"), NodePath("../MiniMap")]
-
-[node name="Panel1" parent="Hud" instance=ExtResource("player_panel")]
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 302.0
-
-[node name="Panel2" parent="Hud" instance=ExtResource("player_panel")]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -302.0
-offset_top = 12.0
-offset_right = -12.0
-grow_horizontal = 0
-
-[node name="Panel3" parent="Hud" instance=ExtResource("player_panel")]
-visible = false
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -12.0
-offset_right = 302.0
-offset_bottom = -12.0
-grow_vertical = 0
-
-[node name="Panel4" parent="Hud" instance=ExtResource("player_panel")]
-visible = false
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -302.0
-offset_top = -12.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
-
-[node name="MiniMap" type="Control" parent="Hud" node_paths=PackedStringArray("Camera")]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -120.0
-offset_top = 14.0
-offset_right = 120.0
-offset_bottom = 164.0
-mouse_filter = 2
-script = ExtResource("mini_map")
-Camera = NodePath("../../Camera3D")
-
-[node name="PanelFader" type="Node" parent="Hud" node_paths=PackedStringArray("Panels")]
-script = ExtResource("panel_fader")
-Panels = [NodePath("../Panel1"), NodePath("../Panel2"), NodePath("../Panel3"), NodePath("../Panel4"), NodePath("../MiniMap")]
+layer = 2
 
 [node name="Notice" type="Label" parent="Hud"]
 visible = false

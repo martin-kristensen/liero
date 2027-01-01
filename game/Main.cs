@@ -30,6 +30,9 @@ public partial class Main : Node3D
 
     private Recording _recording = null!;
 
+    /// <summary>What the map was like when the round started.</summary>
+    private Terrain _map = null!;
+
     /// <summary>One for each player, or null for those that a person plays.</summary>
     private Bot?[] _bots = [];
     private (BotLevel? Level, bool IsGuard)[] _botRoles = [];
@@ -57,6 +60,7 @@ public partial class Main : Node3D
         _view.AddPlayers(Players);
         _winSplash = GetNode<WinSplash>("Hud/WinSplash");
         _winSplash.NewRoundWanted += StartNewRound;
+        _winSplash.SaveReplay = () => SavedReplays.Save(SavedReplay.Create(_recording, _map, _seed));
         _replay = GetNode<InstantReplay>("Hud/InstantReplay");
         _replay.Finished += () => _winSplash.Open(World, Players, _view.WeaponPictures);
         _pauseMenu = GetNode<PauseMenu>("Hud/PauseMenu");
@@ -119,7 +123,9 @@ public partial class Main : Node3D
         _seed = _match?.Seed ?? GD.Randi();
         GD.Print($"Map seed: {_seed}");
         var map = CreateMap();
-        _recording = new Recording(() => CreateWorld(map.Copy()));
+        var seed = _seed;
+        _map = map;
+        _recording = new Recording(() => GameSettings.CreateWorld(map.Copy(), seed));
         _bots = new Bot?[Players.Length];
         _botRoles = new (BotLevel?, bool)[Players.Length];
         ChooseBots();
@@ -128,29 +134,6 @@ public partial class Main : Node3D
         _winSplash.Close();
         _view.Start(World);
     }
-
-    private World CreateWorld(Terrain map) => new(
-        map,
-        Players.Length,
-        _seed,
-        GameSettings.KillsToWin,
-        GameSettings.StartingWeapons,
-        GameSettings.CrateWeapons,
-        GameSettings.HealthPerCrate,
-        GameSettings.WeaponCrates,
-        GameSettings.HealthCrates,
-        GameSettings.PowerUpCrates,
-        GameSettings.StartWithAllPowerUps,
-        [.. Players.Select(player => player.AutoWeaponSwap)],
-        GameSettings.CratesCanBreak,
-        GameSettings.Mode,
-        GameSettings.FlagsToWin,
-        GameSettings.WeaponsOnDeath,
-        GameSettings.FallsHurt,
-        [.. Players.Select(player => player.DamageTaken)],
-        GameSettings.KnockBack,
-        GameSettings.HasTeams ? [.. Players.Select(player => player.TeamIndex)] : null,
-        GameSettings.FriendlyFire);
 
     /// <summary>Bots take over the worms that nobody plays, and give them back when someone does.</summary>
     private void ChooseBots()

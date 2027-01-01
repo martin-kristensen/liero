@@ -41,7 +41,7 @@ while letting go to add a jump. Hold the climb button and press up or down to cl
 
 A kill gives one point, killing yourself costs one. Dead worms come back after two seconds.
 The first to 10 kills wins. The last 10 seconds are shown again until someone presses fire or jump (a setting turns
-this off). Then you see what everyone did, and can start a new round on a new map (also
+this off). Then you see what everyone did, can save the replay, and can start a new round on a new map (also
 with R or Start). Esc (or Back) pauses the game.
 
 In a gun game, killing yourself brings back the weapon you finished last, unless the same shot kills another player
@@ -226,7 +226,9 @@ Good files to read first: `game/Main.cs`, `src/Liero.Core/World.cs`, `src/Liero.
 ## Sounds and effects
 
 `src/Liero.Core/Recording.cs` remembers which buttons were pressed, and can play the whole round again from that, since
-the same buttons always give the same round. `game/InstantReplay.cs` uses it to show the end again.
+the same buttons always give the same round. `game/InstantReplay.cs` uses it to show the end again, and
+`game/SavedReplay.cs` puts it in a file together with the map, the rules and the players. `game/ReplayScreen.cs` plays
+such a file. It only works with the same rules, so replays from before a change to them cannot be watched any more.
 
 Each worm counts what it does during the round in `src/Liero.Core/WormStats.cs`, and `game/WinSplash.cs` shows it
 when the round is over.
@@ -234,7 +236,7 @@ when the round is over.
 The rules report what happened each tick in `World.Events`. `game/Sounds.cs` and `game/Effects.cs` turn that
 into sound, flying dirt, flashes and shake. `game/Splatter.cs` colors the ground where a worm was hit, until that
 ground is destroyed or the round is over. Change volumes in `sounds.tscn`, and the screen shake on the
-Effects node in `main.tscn`. `game/Lighting.cs` makes the caves dark and lights them up; the strength and color of each
+Effects node in `world_view.tscn`. `game/Lighting.cs` makes the caves dark and lights them up; the strength and color of each
 light are at the top of it. The music is in `game/music.tscn`: add a track under "Menu" or "Match" there, and it plays in turn
 with the others. Where it comes from is in `game/music/CREDITS.md`. The sound files are made by `tools/make_sounds.py`,
 except the recordings listed in `game/sounds/CREDITS.md`.
@@ -257,7 +259,7 @@ looks never change how the game plays.
 ## The camera
 
 `game/GameCamera.cs` keeps all worms in the picture and zooms with the distance between them. Select Camera3D in
-`main.tscn` to change how close it gets, how much space it leaves around the worms and how fast it moves. There is
+`world_view.tscn` to change how close it gets, how much space it leaves around the worms and how fast it moves. There is
 no limit to how far it zooms out, so it works for maps of any size.
 
 ## The terrain

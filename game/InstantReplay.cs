@@ -65,7 +65,7 @@ public partial class InstantReplay : Control
         if (Visible && WantsToGoOn())
         {
             Stop();
-            _view.Rewind(_recording.World);
+            _view.JumpTo(_recording.World);
             Finished?.Invoke();
             return;
         }
@@ -114,7 +114,8 @@ public partial class InstantReplay : Control
 
         _world = world;
         _ticksStill = 0;
-        _view.Rewind(world);
+        _view.CheersWinner = false;
+        _view.JumpTo(world);
         PrepareNext();
     }
 
@@ -137,14 +138,12 @@ public partial class InstantReplay : Control
             && (pressed != PlayerInput.None || Input.IsActionJustPressed("ui_accept"));
     }
 
-    /// <summary>With fewer ticks per second as well, things still glide between them.</summary>
     private void SetSlowness(int slowness)
     {
         if (slowness != Slowness)
         {
             Slowness = slowness;
-            Engine.TimeScale = 1.0 / slowness;
-            Engine.PhysicsTicksPerSecond = World.TicksPerSecond / slowness;
+            GameSpeed.Set(1.0 / slowness);
         }
     }
 }

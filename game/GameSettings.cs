@@ -167,6 +167,30 @@ public static class GameSettings
     public static Terrain CreateMap(uint seed) =>
         (PlaysOwnMap ? SavedMaps.Load(OwnMap) : null) ?? MapGenerator.Create(seed, Map);
 
+    /// <summary>A round on this map, with the rules and players as they are now.</summary>
+    public static World CreateWorld(Terrain map, uint seed) => new(
+        map,
+        Players.Length,
+        seed,
+        KillsToWin,
+        StartingWeapons,
+        CrateWeapons,
+        HealthPerCrate,
+        WeaponCrates,
+        HealthCrates,
+        PowerUpCrates,
+        StartWithAllPowerUps,
+        [.. Players.Select(player => player.AutoWeaponSwap)],
+        CratesCanBreak,
+        Mode,
+        FlagsToWin,
+        WeaponsOnDeath,
+        FallsHurt,
+        [.. Players.Select(player => player.DamageTaken)],
+        KnockBack,
+        HasTeams ? [.. Players.Select(player => player.TeamIndex)] : null,
+        FriendlyFire);
+
     /// <summary>What to call the map in the lobby of a network game.</summary>
     public static string MapDescription => PlaysOwnMap && SavedMaps.Exists(OwnMap) ? OwnMap : $"Random, {Map.Size.Name.ToLowerInvariant()}";
 

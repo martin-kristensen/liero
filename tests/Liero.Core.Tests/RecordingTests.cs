@@ -68,6 +68,33 @@ public class RecordingTests
         Assert.Equal(recording.World.GetChecksum(), replay.GetChecksum());
     }
 
+    [Fact]
+    public void It_is_the_same_after_it_was_packed_and_is_small()
+    {
+        var (recording, checksums, _) = Record(GameMode.Normal);
+
+        var packed = recording.Pack();
+        var unpacked = Recording.Unpack(packed, () => CreateWorld(GameMode.Normal, killsToWin: 99))!;
+
+        Assert.Equal(recording.Length, unpacked.Length);
+        Assert.Equal(checksums[^1], unpacked.PlayUntil(unpacked.Length).GetChecksum());
+        Assert.InRange(packed.Length, 1, 5000);
+    }
+
+    [Fact]
+    public void It_refuses_what_is_not_a_recording()
+    {
+        var (recording, _, _) = Record(GameMode.Normal);
+        var packed = recording.Pack();
+
+        Assert.Null(Unpack([]));
+        Assert.Null(Unpack([1, 2, 3, 4, 5, 6, 7, 8]));
+        Assert.Null(Unpack(packed[..(packed.Length / 2)]));
+
+        static Recording? Unpack(byte[] bytes) =>
+            Recording.Unpack(bytes, () => CreateWorld(GameMode.Normal, killsToWin: 99));
+    }
+
     private static (Recording Recording, List<uint> Checksums, List<GameEventKind[]> Events) Record(GameMode mode)
     {
         var recording = new Recording(() => CreateWorld(mode, killsToWin: 99));

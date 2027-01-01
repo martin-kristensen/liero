@@ -6,10 +6,14 @@ namespace Liero.Game;
 /// <summary>A worm that stands still with a weapon, for the menu and the win splash. It blinks and breathes.</summary>
 public partial class PosingWorm : Node3D
 {
-    private readonly GunView _guns = GD.Load<PackedScene>("res://guns.tscn").Instantiate<GunView>();
+    private static readonly Vector3 HandsPlace = new(0, 0.5f, 0.1f);
+
+    private readonly GunView _guns = CubeModels.CreateGuns();
 
     // A tiny world where nothing happens, so the worm moves like in the game.
     private readonly World _world;
+
+    private readonly Node3D _hands = new() { Position = HandsPlace };
 
     private WormModel? _model;
     private Character? _character;
@@ -31,20 +35,22 @@ public partial class PosingWorm : Node3D
     public override void _Ready()
     {
         var worm = _world.Worms[0];
-        var hands = new Node3D
-        {
-            Position = new Vector3(0, 0.5f, 0.1f),
-            Rotation = new Vector3(0, 0, worm.FacesRight ? 0 : Mathf.Pi),
-        };
-        AddChild(hands);
-        hands.AddChild(_guns);
+        _hands.Rotation = new Vector3(0, 0, worm.FacesRight ? 0 : Mathf.Pi);
+        AddChild(_hands);
+        _hands.AddChild(_guns);
         _guns.ShowWorm(worm);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         _world.Step(PlayerInput.None);
-        _model?.ShowWorm(_world.Worms[0]);
+        if (_model != null)
+        {
+            _model.ShowWorm(_world.Worms[0]);
+
+            // The weapon moves with the breathing. In a match it stays still, because there it has to show the aim.
+            _hands.Position = HandsPlace + new Vector3(0, _model.HeadLift, 0);
+        }
     }
 
     public void SetLooks(PlayerSettings player)

@@ -41,25 +41,25 @@ public sealed class ProjectileView
 
     // Loaded together with the game, so the first shot does not make it stutter.
     private readonly PackedScene _rocket = GD.Load<PackedScene>("res://rocket.tscn");
-    private readonly PackedScene _miniRocket = GD.Load<PackedScene>("res://mini_rocket.tscn");
+    private readonly PackedScene _miniRocket = CubeModels.LoadProjectile("mini_rocket.tscn");
     private readonly PackedScene _bullet = GD.Load<PackedScene>("res://bullet.tscn");
-    private readonly PackedScene _grenade = GD.Load<PackedScene>("res://grenade.tscn");
-    private readonly PackedScene _mine = GD.Load<PackedScene>("res://mine.tscn");
-    private readonly PackedScene _grasshopper = GD.Load<PackedScene>("res://grasshopper.tscn");
-    private readonly PackedScene _napalm = GD.Load<PackedScene>("res://napalm.tscn");
+    private readonly PackedScene _grenade = CubeModels.LoadProjectile("grenade.tscn");
+    private readonly PackedScene _mine = CubeModels.LoadProjectile("mine.tscn");
+    private readonly PackedScene _grasshopper = CubeModels.LoadProjectile("grasshopper.tscn");
+    private readonly PackedScene _napalm = CubeModels.LoadProjectile("napalm.tscn");
     private readonly PackedScene _slug = GD.Load<PackedScene>("res://slug.tscn");
-    private readonly PackedScene _explosives = GD.Load<PackedScene>("res://explosives.tscn");
-    private readonly PackedScene _floatingMine = GD.Load<PackedScene>("res://floating_mine.tscn");
-    private readonly PackedScene _clusterShell = GD.Load<PackedScene>("res://cluster_shell.tscn");
-    private readonly PackedScene _clusterGrenade = GD.Load<PackedScene>("res://cluster_grenade.tscn");
+    private readonly PackedScene _explosives = CubeModels.LoadProjectile("explosives.tscn");
+    private readonly PackedScene _floatingMine = CubeModels.LoadProjectile("floating_mine.tscn");
+    private readonly PackedScene _clusterShell = CubeModels.LoadProjectile("cluster_shell.tscn");
+    private readonly PackedScene _clusterGrenade = CubeModels.LoadProjectile("cluster_grenade.tscn");
     private readonly PackedScene _ricochetBullet = GD.Load<PackedScene>("res://ricochet_bullet.tscn");
     private readonly PackedScene _zap = GD.Load<PackedScene>("res://zap.tscn");
-    private readonly PackedScene _spikeBall = GD.Load<PackedScene>("res://spike_ball.tscn");
+    private readonly PackedScene _spikeBall = CubeModels.LoadProjectile("spike_ball.tscn");
     private readonly PackedScene _flame = GD.Load<PackedScene>("res://flame.tscn");
-    private readonly PackedScene _homingRocket = GD.Load<PackedScene>("res://homing_rocket.tscn");
+    private readonly PackedScene _homingRocket = CubeModels.LoadProjectile("homing_rocket.tscn");
     private readonly PackedScene _dart = GD.Load<PackedScene>("res://dart.tscn");
-    private readonly PackedScene _poisonGrenade = GD.Load<PackedScene>("res://poison_grenade.tscn");
-    private readonly PackedScene _dirtBall = GD.Load<PackedScene>("res://dirt_ball.tscn");
+    private readonly PackedScene _poisonGrenade = CubeModels.LoadProjectile("poison_grenade.tscn");
+    private readonly PackedScene _dirtBall = CubeModels.LoadProjectile("dirt_ball.tscn");
 
     public PackedScene SceneFor(Projectile projectile) =>
         projectile.Weapon == Weapon.Bazooka ? _rocket

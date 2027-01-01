@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://AimMarker.cs" id="aim_marker"]
 [ext_resource type="Script" path="res://WormView.cs" id="1"]
-[ext_resource type="PackedScene" path="res://guns.tscn" id="guns"]
 [ext_resource type="Script" path="res://ShieldView.cs" id="shield"]
 [ext_resource type="Shader" path="res://shield.gdshader" id="shield_shader"]
 
@@ -89,8 +88,6 @@ script = ExtResource("1")
 
 [node name="AimPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.1)
-
-[node name="Guns" parent="AimPivot" instance=ExtResource("guns")]
 
 [node name="AimMarker" type="Node3D" parent="AimPivot"]
 script = ExtResource("aim_marker")

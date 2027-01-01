@@ -38,6 +38,7 @@ public partial class WormModel : Node3D
     private Node3D[] _segments = null!;
     private Vector3[] _restingPlaces = null!;
     private Node3D _head = null!;
+    private Vector3 _headRestingPlace;
     private Node3D _eyes = null!;
 
     private int _ticks;
@@ -52,9 +53,13 @@ public partial class WormModel : Node3D
     private float _previousFall;
     private int _previousHealth;
 
+    /// <summary>How far the head has moved up, because the body wiggles and breathes.</summary>
+    public float HeadLift => _head.Position.Y - _headRestingPlace.Y;
+
     public override void _Ready()
     {
         _head = GetNode<Node3D>("Head");
+        _headRestingPlace = _head.Position;
         _eyes = GetNode<Node3D>("Head/Eyes");
         _segments = GetChildren().Cast<Node3D>().ToArray();
         _restingPlaces = _segments.Select(segment => segment.Position).ToArray();

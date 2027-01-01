@@ -20,7 +20,7 @@ public partial class WormView : Node3D
     private const float TextFadeSeconds = 0.5f;
 
     private WormModel _model = null!;
-    private GunView _guns = null!;
+    private readonly GunView _guns = CubeModels.CreateGuns();
     private Node3D _aimPivot = null!;
     private AimMarker _aimMarker = null!;
     private Node3D _healthBar = null!;
@@ -40,8 +40,8 @@ public partial class WormView : Node3D
 
     public override void _Ready()
     {
-        _guns = GetNode<GunView>("AimPivot/Guns");
         _aimPivot = GetNode<Node3D>("AimPivot");
+        _aimPivot.AddChild(_guns);
         _aimMarker = GetNode<AimMarker>("AimPivot/AimMarker");
         _healthBar = GetNode<Node3D>("HealthBar");
         _ammoBar = GetNode<MeshInstance3D>("AmmoBar");

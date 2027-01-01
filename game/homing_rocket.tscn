@@ -55,7 +55,7 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("body_mesh")
 
-[node name="Nose" type="MeshInstance3D" parent="."]
+[node name="Nose" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0.31, 0, 0)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("nose_mesh")
@@ -64,13 +64,13 @@ mesh = SubResource("nose_mesh")
 position = Vector3(-0.16, 0, 0)
 mesh = SubResource("fin_mesh")
 
-[node name="Fire" type="MeshInstance3D" parent="."]
+[node name="Fire" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(-0.34, 0, 0)
 rotation_degrees = Vector3(0, 0, -90)
 cast_shadow = 0
 mesh = SubResource("fire_mesh")
 
-[node name="Smoke" type="CPUParticles3D" parent="."]
+[node name="Smoke" type="CPUParticles3D" parent="." groups=["detail"]]
 position = Vector3(-0.42, 0, 0)
 cast_shadow = 0
 amount = 36

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 using Liero.Core;
@@ -36,10 +37,13 @@ public partial class MenuCave : Node3D
         _effects = GetNode<Effects>("Cave/Effects");
         AddCave();
 
+        // Each holds something else, and it is different every time the menu opens.
+        var weapons = Weapon.All.ToArray();
+        Random.Shared.Shuffle(weapons);
         for (var i = 0; i < _worms.Length; i++)
         {
             var place = WormPlaces[i];
-            _worms[i] = new PosingWorm(Weapon.Bazooka, facesRight: place < 0)
+            _worms[i] = new PosingWorm(weapons[i], facesRight: place < 0)
             {
                 Position = new Vector3(place, 0, 0),
             };

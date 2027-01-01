@@ -33,17 +33,17 @@ height = 0.18
 [node name="Shell" type="MeshInstance3D" parent="."]
 mesh = SubResource("shell_mesh")
 
-[node name="Spikes1" type="MeshInstance3D" parent="."]
+[node name="Spikes1" type="MeshInstance3D" parent="." groups=["detail"]]
 mesh = SubResource("spike_mesh")
 
-[node name="Spikes2" type="MeshInstance3D" parent="."]
+[node name="Spikes2" type="MeshInstance3D" parent="." groups=["detail"]]
 rotation_degrees = Vector3(0, 0, 60)
 mesh = SubResource("spike_mesh")
 
-[node name="Spikes3" type="MeshInstance3D" parent="."]
+[node name="Spikes3" type="MeshInstance3D" parent="." groups=["detail"]]
 rotation_degrees = Vector3(0, 0, 120)
 mesh = SubResource("spike_mesh")
 
-[node name="Light" type="MeshInstance3D" parent="."]
+[node name="Light" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0, 0.17)
 mesh = SubResource("light_mesh")

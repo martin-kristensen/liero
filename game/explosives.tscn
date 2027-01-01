@@ -56,7 +56,7 @@ height = 0.03
 
 [sub_resource type="BoxMesh" id="band_lying"]
 material = SubResource("dark_material")
-size = Vector3(0.47, 0.1, 0.18)
+size = Vector3(0.467, 0.134, 0.2)
 
 [sub_resource type="CylinderMesh" id="clock_lying"]
 material = SubResource("metal_material")
@@ -104,26 +104,26 @@ mesh = SubResource("end3_lying")
 position = Vector3(0, 0.2, 0)
 mesh = SubResource("band_lying")
 
-[node name="Clock" type="MeshInstance3D" parent="."]
+[node name="Clock" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.2, 0.1)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("clock_lying")
 
-[node name="Face" type="MeshInstance3D" parent="."]
+[node name="Face" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.2, 0.13)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("face_lying")
 
-[node name="Light" type="MeshInstance3D" parent="."]
+[node name="Light" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.47, 0)
 mesh = SubResource("light_lying")
 
-[node name="BackClock" type="MeshInstance3D" parent="."]
+[node name="BackClock" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.2, -0.1)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("clock_lying")
 
-[node name="BackFace" type="MeshInstance3D" parent="."]
+[node name="BackFace" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.2, -0.13)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("face_lying")

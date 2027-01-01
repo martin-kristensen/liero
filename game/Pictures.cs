@@ -59,7 +59,7 @@ public partial class Pictures : Node
     /// <inheritdoc cref="Of(Character, Color)"/>
     public static Texture2D Of(Weapon weapon) => _instance.Find(
         weapon,
-        picture => new PictureOrder(picture, WeaponSize, WeaponViewHeight, CreateGuns, model =>
+        picture => new PictureOrder(picture, WeaponSize, WeaponViewHeight, CubeModels.CreateGuns, model =>
         {
             var guns = (GunView)model;
             guns.ShowOnly(weapon);
@@ -91,8 +91,6 @@ public partial class Pictures : Node
 
         return picture;
     }
-
-    private static GunView CreateGuns() => GD.Load<PackedScene>("res://guns.tscn").Instantiate<GunView>();
 
     private static Vector3 MiddleOf(Node3D model) =>
         model.GetChildren().Cast<MeshInstance3D>()

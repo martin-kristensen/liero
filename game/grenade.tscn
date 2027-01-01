@@ -24,9 +24,9 @@ height = 0.32
 
 [sub_resource type="CylinderMesh" id="band_mesh"]
 material = SubResource("band_material")
-top_radius = 0.165
-bottom_radius = 0.165
-height = 0.05
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.067
 
 [sub_resource type="BoxMesh" id="cap_mesh"]
 material = SubResource("metal_material")

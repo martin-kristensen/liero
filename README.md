@@ -270,9 +270,10 @@ models. The other characters, such as `snail_model.tscn`, are made the same way.
 shapes and add it to the list in `game/Character.cs`. Parts without a material get the player's color, and a darker one
 if they are in the group "dark".
 
-The models are smooth, but `game/CubeBody.cs` rebuilds the bodies from small cubes when the game loads them, so they fit
-the blocky map. Small parts like eyes, teeth and whiskers must be in the group "detail". They stay smooth, because they
-are smaller than the cubes.
+The models are smooth, but `game/CubeMaker.cs` rebuilds them from small cubes when the game loads them, so they fit the
+blocky map. Small parts like eyes, teeth, spikes and lights must be in the group "detail". They stay smooth, because they
+are smaller than the cubes. `game/CubeModels.cs` has the sizes of the cubes: weapons, and most things they fire or throw,
+use smaller ones than the characters.
 
 `game/WormModel.cs` makes the body wiggle, stretch and blink, and `game/GunView.cs` shows the right gun. The rules always see the worm as the same box, so
 looks never change how the game plays.

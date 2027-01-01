@@ -86,11 +86,11 @@ mesh = SubResource("body_hopping")
 position = Vector3(0, 0.24, 0)
 mesh = SubResource("belly_hopping")
 
-[node name="Eye" type="MeshInstance3D" parent="."]
+[node name="Eye" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0.1, 0.31, 0.09)
 mesh = SubResource("eye_hopping")
 
-[node name="BackEye" type="MeshInstance3D" parent="."]
+[node name="BackEye" type="MeshInstance3D" parent="." groups=["detail"]]
 position = Vector3(0.1, 0.31, -0.09)
 mesh = SubResource("backeye_hopping")
 
@@ -98,7 +98,7 @@ mesh = SubResource("backeye_hopping")
 position = Vector3(0, 0.41, 0)
 mesh = SubResource("fuse_hopping")
 
-[node name="Legs" type="Node3D" parent="."]
+[node name="Legs" type="Node3D" parent="." groups=["detail"]]
 position = Vector3(0, 0.24, 0)
 
 [node name="Thigh" type="MeshInstance3D" parent="Legs"]

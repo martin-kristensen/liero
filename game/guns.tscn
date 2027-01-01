@@ -40,9 +40,9 @@ height = 0.85
 
 [sub_resource type="CylinderMesh" id="blowback_bazooka"]
 material = SubResource("olive_material")
-top_radius = 0.16
-bottom_radius = 0.1
-height = 0.15
+top_radius = 0.2
+bottom_radius = 0.11
+height = 0.2
 
 [sub_resource type="CylinderMesh" id="muzzle_bazooka"]
 material = SubResource("metal_material")
@@ -336,8 +336,8 @@ height = 0.4
 [sub_resource type="CylinderMesh" id="muzzle_dirtgun"]
 material = SubResource("metal_material")
 top_radius = 0.08
-bottom_radius = 0.14
-height = 0.12
+bottom_radius = 0.19
+height = 0.16
 
 [sub_resource type="BoxMesh" id="body_dirtgun"]
 material = SubResource("olive_material")
@@ -345,7 +345,7 @@ size = Vector3(0.34, 0.17, 0.15)
 
 [sub_resource type="CylinderMesh" id="tank_dirtgun"]
 material = SubResource("glass_material")
-top_radius = 0.13
+top_radius = 0.17
 bottom_radius = 0.07
 height = 0.2
 
@@ -1095,7 +1095,7 @@ position = Vector3(0.62, 0.03, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("muzzle_bazooka")
 
-[node name="Sight" type="MeshInstance3D" parent="Bazooka"]
+[node name="Sight" type="MeshInstance3D" parent="Bazooka" groups=["detail"]]
 position = Vector3(0.3, 0.17, 0)
 mesh = SubResource("sight_bazooka")
 
@@ -1170,7 +1170,7 @@ position = Vector3(0.4, 0, 0)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("plate_mine")
 
-[node name="Button" type="MeshInstance3D" parent="Mine"]
+[node name="Button" type="MeshInstance3D" parent="Mine" groups=["detail"]]
 position = Vector3(0.4, 0.07, 0)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("button_mine")
@@ -1306,7 +1306,7 @@ mesh = SubResource("barrel_uzi")
 position = Vector3(0.14, -0.17, 0)
 mesh = SubResource("magazine_uzi")
 
-[node name="Bolt" type="MeshInstance3D" parent="Uzi"]
+[node name="Bolt" type="MeshInstance3D" parent="Uzi" groups=["detail"]]
 position = Vector3(0.1, 0.135, 0)
 mesh = SubResource("bolt_uzi")
 
@@ -1345,7 +1345,7 @@ position = Vector3(0.1, 0.15, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("scope_sniperrifle")
 
-[node name="Lens" type="MeshInstance3D" parent="SniperRifle"]
+[node name="Lens" type="MeshInstance3D" parent="SniperRifle" groups=["detail"]]
 position = Vector3(0.24, 0.15, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("lens_sniperrifle")
@@ -1363,7 +1363,7 @@ mesh = SubResource("barrel_magnum")
 position = Vector3(0.3, 0.1, 0)
 mesh = SubResource("rib_magnum")
 
-[node name="Sight" type="MeshInstance3D" parent="Magnum"]
+[node name="Sight" type="MeshInstance3D" parent="Magnum" groups=["detail"]]
 position = Vector3(0.46, 0.14, 0)
 mesh = SubResource("sight_magnum")
 
@@ -1478,7 +1478,7 @@ position = Vector3(0.5, 0, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("coil3_zapper")
 
-[node name="Tip" type="MeshInstance3D" parent="Zapper"]
+[node name="Tip" type="MeshInstance3D" parent="Zapper" groups=["detail"]]
 position = Vector3(0.6, 0, 0)
 mesh = SubResource("tip_zapper")
 
@@ -1494,47 +1494,47 @@ visible = false
 position = Vector3(0.3, -0.05, 0)
 mesh = SubResource("ball_spikeballs")
 
-[node name="LeftSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike1" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.401, -0.05, 0)
 rotation_degrees = Vector3(90, 90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike2" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.199, -0.05, 0)
 rotation_degrees = Vector3(90, -90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike3" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.3, 0.051, 0)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike4" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.3, -0.151, 0)
 rotation_degrees = Vector3(180, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike5" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.3, -0.05, 0.101)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike6" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.358, 0.008, 0.058)
 rotation_degrees = Vector3(54.736, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike7" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.358, -0.108, 0.058)
 rotation_degrees = Vector3(125.264, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike8" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.242, 0.008, 0.058)
 rotation_degrees = Vector3(54.736, -45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="LeftSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="LeftSpike9" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.242, -0.108, 0.058)
 rotation_degrees = Vector3(125.264, -45, 0)
 mesh = SubResource("spike_spikeballs")
@@ -1543,47 +1543,47 @@ mesh = SubResource("spike_spikeballs")
 position = Vector3(0.49, -0.04, 0.02)
 mesh = SubResource("ball_spikeballs")
 
-[node name="RightSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike1" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.591, -0.04, 0.02)
 rotation_degrees = Vector3(90, 90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike2" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.389, -0.04, 0.02)
 rotation_degrees = Vector3(90, -90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike3" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.49, 0.061, 0.02)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike4" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.49, -0.141, 0.02)
 rotation_degrees = Vector3(180, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike5" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.49, -0.04, 0.121)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike6" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.548, 0.018, 0.078)
 rotation_degrees = Vector3(54.736, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike7" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.548, -0.098, 0.078)
 rotation_degrees = Vector3(125.264, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike8" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.432, 0.018, 0.078)
 rotation_degrees = Vector3(54.736, -45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="RightSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="RightSpike9" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.432, -0.098, 0.078)
 rotation_degrees = Vector3(125.264, -45, 0)
 mesh = SubResource("spike_spikeballs")
@@ -1592,47 +1592,47 @@ mesh = SubResource("spike_spikeballs")
 position = Vector3(0.4, 0.11, 0.01)
 mesh = SubResource("ball_spikeballs")
 
-[node name="TopSpike1" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike1" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.501, 0.11, 0.01)
 rotation_degrees = Vector3(90, 90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike2" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike2" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.299, 0.11, 0.01)
 rotation_degrees = Vector3(90, -90, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike3" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike3" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.4, 0.211, 0.01)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike4" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike4" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.4, 0.009, 0.01)
 rotation_degrees = Vector3(180, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike5" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike5" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.4, 0.11, 0.111)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike6" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike6" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.458, 0.168, 0.068)
 rotation_degrees = Vector3(54.736, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike7" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike7" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.458, 0.052, 0.068)
 rotation_degrees = Vector3(125.264, 45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike8" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike8" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.342, 0.168, 0.068)
 rotation_degrees = Vector3(54.736, -45, 0)
 mesh = SubResource("spike_spikeballs")
 
-[node name="TopSpike9" type="MeshInstance3D" parent="SpikeBalls"]
+[node name="TopSpike9" type="MeshInstance3D" parent="SpikeBalls" groups=["detail"]]
 position = Vector3(0.342, 0.052, 0.068)
 rotation_degrees = Vector3(125.264, -45, 0)
 mesh = SubResource("spike_spikeballs")
@@ -1672,7 +1672,7 @@ position = Vector3(0.36, -0.07, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("hose_flamethrower")
 
-[node name="Pilot" type="MeshInstance3D" parent="Flamethrower"]
+[node name="Pilot" type="MeshInstance3D" parent="Flamethrower" groups=["detail"]]
 position = Vector3(0.73, -0.045, 0)
 mesh = SubResource("pilot_flamethrower")
 
@@ -1694,7 +1694,7 @@ position = Vector3(-0.16, 0.03, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("back_homingrocket")
 
-[node name="Tip" type="MeshInstance3D" parent="HomingRocket"]
+[node name="Tip" type="MeshInstance3D" parent="HomingRocket" groups=["detail"]]
 position = Vector3(0.64, 0.03, 0)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip_homingrocket")
@@ -1703,7 +1703,7 @@ mesh = SubResource("tip_homingrocket")
 position = Vector3(0.22, 0.17, 0)
 mesh = SubResource("seeker_homingrocket")
 
-[node name="Lens" type="MeshInstance3D" parent="HomingRocket"]
+[node name="Lens" type="MeshInstance3D" parent="HomingRocket" groups=["detail"]]
 position = Vector3(0.33, 0.17, 0)
 mesh = SubResource("lens_homingrocket")
 
@@ -1779,7 +1779,7 @@ position = Vector3(0.7, 0.04, 0)
 rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("barrel_ak47")
 
-[node name="Sight" type="MeshInstance3D" parent="Ak47"]
+[node name="Sight" type="MeshInstance3D" parent="Ak47" groups=["detail"]]
 position = Vector3(0.82, 0.09, 0)
 mesh = SubResource("sight_ak47")
 
@@ -1805,22 +1805,22 @@ visible = false
 position = Vector3(0.38, 0, 0)
 mesh = SubResource("shell_floatingmine")
 
-[node name="Spikes1" type="MeshInstance3D" parent="FloatingMine"]
+[node name="Spikes1" type="MeshInstance3D" parent="FloatingMine" groups=["detail"]]
 position = Vector3(0.38, 0, 0)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("spikes_floatingmine")
 
-[node name="Spikes2" type="MeshInstance3D" parent="FloatingMine"]
+[node name="Spikes2" type="MeshInstance3D" parent="FloatingMine" groups=["detail"]]
 position = Vector3(0.38, 0, 0)
 rotation_degrees = Vector3(0, 0, 60)
 mesh = SubResource("spikes_floatingmine")
 
-[node name="Spikes3" type="MeshInstance3D" parent="FloatingMine"]
+[node name="Spikes3" type="MeshInstance3D" parent="FloatingMine" groups=["detail"]]
 position = Vector3(0.38, 0, 0)
 rotation_degrees = Vector3(0, 0, 120)
 mesh = SubResource("spikes_floatingmine")
 
-[node name="Light" type="MeshInstance3D" parent="FloatingMine"]
+[node name="Light" type="MeshInstance3D" parent="FloatingMine" groups=["detail"]]
 position = Vector3(0.38, 0, 0.12)
 mesh = SubResource("light_floatingmine")
 
@@ -1840,11 +1840,11 @@ mesh = SubResource("muzzle_deserteagle")
 position = Vector3(0.12, 0, 0)
 mesh = SubResource("frame_deserteagle")
 
-[node name="Sight" type="MeshInstance3D" parent="DesertEagle"]
+[node name="Sight" type="MeshInstance3D" parent="DesertEagle" groups=["detail"]]
 position = Vector3(0.36, 0.17, 0)
 mesh = SubResource("sight_deserteagle")
 
-[node name="Guard" type="MeshInstance3D" parent="DesertEagle"]
+[node name="Guard" type="MeshInstance3D" parent="DesertEagle" groups=["detail"]]
 position = Vector3(0.08, -0.09, 0)
 mesh = SubResource("guard_deserteagle")
 
@@ -1879,12 +1879,12 @@ mesh = SubResource("fore_winchester")
 position = Vector3(0.14, 0.025, 0)
 mesh = SubResource("frame_winchester")
 
-[node name="Hammer" type="MeshInstance3D" parent="Winchester"]
+[node name="Hammer" type="MeshInstance3D" parent="Winchester" groups=["detail"]]
 position = Vector3(0, 0.12, 0)
 rotation_degrees = Vector3(0, 0, 25)
 mesh = SubResource("hammer_winchester")
 
-[node name="Sight" type="MeshInstance3D" parent="Winchester"]
+[node name="Sight" type="MeshInstance3D" parent="Winchester" groups=["detail"]]
 position = Vector3(0.93, 0.12, 0)
 mesh = SubResource("sight_winchester")
 
@@ -1903,17 +1903,17 @@ position = Vector3(-0.355, -0.095, 0)
 rotation_degrees = Vector3(0, 0, 10)
 mesh = SubResource("butt_winchester")
 
-[node name="LeverFront" type="MeshInstance3D" parent="Winchester"]
+[node name="LeverFront" type="MeshInstance3D" parent="Winchester" groups=["detail"]]
 position = Vector3(0.14, -0.09, 0)
 rotation_degrees = Vector3(0, 0, -12)
 mesh = SubResource("leverfront_winchester")
 
-[node name="LeverLow" type="MeshInstance3D" parent="Winchester"]
+[node name="LeverLow" type="MeshInstance3D" parent="Winchester" groups=["detail"]]
 position = Vector3(0.055, -0.135, 0)
 rotation_degrees = Vector3(0, 0, 8)
 mesh = SubResource("leverlow_winchester")
 
-[node name="LeverBack" type="MeshInstance3D" parent="Winchester"]
+[node name="LeverBack" type="MeshInstance3D" parent="Winchester" groups=["detail"]]
 position = Vector3(-0.035, -0.105, 0)
 rotation_degrees = Vector3(0, 0, 30)
 mesh = SubResource("leverback_winchester")
@@ -1938,62 +1938,62 @@ mesh = SubResource("back_minirockets")
 position = Vector3(0.33, 0.03, 0)
 mesh = SubResource("stripe_minirockets")
 
-[node name="Tube1" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube1" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, 0.12, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube1_minirockets")
 
-[node name="Tip1" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip1" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, 0.12, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip1_minirockets")
 
-[node name="Tube2" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube2" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, 0.12, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube2_minirockets")
 
-[node name="Tip2" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip2" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, 0.12, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip2_minirockets")
 
-[node name="Tube3" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube3" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, 0.03, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube3_minirockets")
 
-[node name="Tip3" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip3" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, 0.03, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip3_minirockets")
 
-[node name="Tube4" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube4" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, 0.03, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube4_minirockets")
 
-[node name="Tip4" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip4" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, 0.03, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip4_minirockets")
 
-[node name="Tube5" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube5" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, -0.06, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube5_minirockets")
 
-[node name="Tip5" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip5" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, -0.06, -0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip5_minirockets")
 
-[node name="Tube6" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tube6" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.52, -0.06, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tube6_minirockets")
 
-[node name="Tip6" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Tip6" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.605, -0.06, 0.06)
 rotation_degrees = Vector3(0, 0, -90)
 mesh = SubResource("tip6_minirockets")
@@ -2002,7 +2002,7 @@ mesh = SubResource("tip6_minirockets")
 position = Vector3(0.16, 0.19, 0)
 mesh = SubResource("rail_minirockets")
 
-[node name="Sight" type="MeshInstance3D" parent="MiniRockets"]
+[node name="Sight" type="MeshInstance3D" parent="MiniRockets" groups=["detail"]]
 position = Vector3(0.24, 0.24, 0)
 mesh = SubResource("sight_minirockets")
 
@@ -2046,26 +2046,26 @@ mesh = SubResource("end3_explosives")
 position = Vector3(0.42, 0, 0)
 mesh = SubResource("band_explosives")
 
-[node name="Clock" type="MeshInstance3D" parent="Explosives"]
+[node name="Clock" type="MeshInstance3D" parent="Explosives" groups=["detail"]]
 position = Vector3(0.42, 0, 0.1)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("clock_explosives")
 
-[node name="Face" type="MeshInstance3D" parent="Explosives"]
+[node name="Face" type="MeshInstance3D" parent="Explosives" groups=["detail"]]
 position = Vector3(0.42, 0, 0.13)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("face_explosives")
 
-[node name="Light" type="MeshInstance3D" parent="Explosives"]
+[node name="Light" type="MeshInstance3D" parent="Explosives" groups=["detail"]]
 position = Vector3(0.42, 0.27, 0)
 mesh = SubResource("light_explosives")
 
-[node name="BackClock" type="MeshInstance3D" parent="Explosives"]
+[node name="BackClock" type="MeshInstance3D" parent="Explosives" groups=["detail"]]
 position = Vector3(0.42, 0, -0.1)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("clock_explosives")
 
-[node name="BackFace" type="MeshInstance3D" parent="Explosives"]
+[node name="BackFace" type="MeshInstance3D" parent="Explosives" groups=["detail"]]
 position = Vector3(0.42, 0, -0.13)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("face_explosives")
@@ -2140,11 +2140,11 @@ mesh = SubResource("body_grasshopper")
 position = Vector3(0, 0.24, 0)
 mesh = SubResource("belly_grasshopper")
 
-[node name="Eye" type="MeshInstance3D" parent="Grasshopper"]
+[node name="Eye" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(0.1, 0.31, 0.09)
 mesh = SubResource("eye_grasshopper")
 
-[node name="BackEye" type="MeshInstance3D" parent="Grasshopper"]
+[node name="BackEye" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(0.1, 0.31, -0.09)
 mesh = SubResource("backeye_grasshopper")
 
@@ -2152,42 +2152,42 @@ mesh = SubResource("backeye_grasshopper")
 position = Vector3(0, 0.41, 0)
 mesh = SubResource("fuse_grasshopper")
 
-[node name="Thigh" type="MeshInstance3D" parent="Grasshopper"]
+[node name="Thigh" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.14, 0.3, 0.15)
 rotation_degrees = Vector3(0, 0, 146.3)
 mesh = SubResource("thigh_grasshopper")
 
-[node name="Shin" type="MeshInstance3D" parent="Grasshopper"]
+[node name="Shin" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.23, 0.19, 0.15)
 rotation_degrees = Vector3(0, 0, -81)
 mesh = SubResource("shin_grasshopper")
 
-[node name="Foot" type="MeshInstance3D" parent="Grasshopper"]
+[node name="Foot" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.145, 0.01, 0.15)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("foot_grasshopper")
 
-[node name="Front" type="MeshInstance3D" parent="Grasshopper"]
+[node name="Front" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(0.115, 0.09, 0.15)
 rotation_degrees = Vector3(0, 0, -68.7)
 mesh = SubResource("front_grasshopper")
 
-[node name="BackThigh" type="MeshInstance3D" parent="Grasshopper"]
+[node name="BackThigh" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.14, 0.3, -0.15)
 rotation_degrees = Vector3(0, 0, 146.3)
 mesh = SubResource("backthigh_grasshopper")
 
-[node name="BackShin" type="MeshInstance3D" parent="Grasshopper"]
+[node name="BackShin" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.23, 0.19, -0.15)
 rotation_degrees = Vector3(0, 0, -81)
 mesh = SubResource("backshin_grasshopper")
 
-[node name="BackFoot" type="MeshInstance3D" parent="Grasshopper"]
+[node name="BackFoot" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(-0.145, 0.01, -0.15)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("backfoot_grasshopper")
 
-[node name="BackFront" type="MeshInstance3D" parent="Grasshopper"]
+[node name="BackFront" type="MeshInstance3D" parent="Grasshopper" groups=["detail"]]
 position = Vector3(0.115, 0.09, -0.15)
 rotation_degrees = Vector3(0, 0, -68.7)
 mesh = SubResource("backfront_grasshopper")
@@ -2215,6 +2215,6 @@ mesh = SubResource("bottom_napalm")
 position = Vector3(0.42, 0.23, 0)
 mesh = SubResource("cap_napalm")
 
-[node name="Lever" type="MeshInstance3D" parent="Napalm"]
+[node name="Lever" type="MeshInstance3D" parent="Napalm" groups=["detail"]]
 position = Vector3(0.48, 0.25, 0)
 mesh = SubResource("lever_napalm")

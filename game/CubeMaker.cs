@@ -6,14 +6,11 @@ using Godot;
 namespace Liero.Game;
 
 /// <summary>
-/// Rebuilds the smooth body of a model from small cubes, so it fits the blocky map. Parts in the group "detail", like
-/// eyes and teeth, stay as they are, because they are smaller than the cubes.
+/// Rebuilds smooth models from small cubes, so they fit the blocky map. Parts in the group "detail", like eyes, teeth
+/// and spikes, stay as they are, because they are smaller than the cubes.
 /// </summary>
-public static class CubeBody
+public sealed class CubeMaker(float cubeSize)
 {
-    /// <summary>Half of a cell in the map.</summary>
-    private const float CubeSize = WorldSpace.CellSize / 2;
-
     private const string DetailGroup = "detail";
 
     /// <summary>How many points to look at along each side of a cube.</summary>
@@ -50,34 +47,14 @@ public static class CubeBody
            select (new Vector3(x, y, z) + Vector3.One / 2) / PointsPerSide,
     ];
 
-    private static readonly Dictionary<string, PackedScene> Finished = [];
-
-    /// <summary>Takes a moment the first time, and is quick after that.</summary>
-    public static WormModel CreateModel(string modelFile)
-    {
-        if (!Finished.TryGetValue(modelFile, out var finished))
-        {
-            var model = GD.Load<PackedScene>($"res://{modelFile}").Instantiate<WormModel>();
-            foreach (var segment in model.GetChildren().Cast<Node3D>())
-            {
-                Rebuild(segment, model);
-            }
-
-            finished = new PackedScene();
-            finished.Pack(model);
-            model.Free();
-            Finished[modelFile] = finished;
-        }
-
-        return finished.Instantiate<WormModel>();
-    }
-
-    /// <summary>Every segment moves on its own, so each gets its own cubes.</summary>
-    private static void Rebuild(Node3D segment, WormModel model)
+    /// <param name="segment">A part of the model that moves as one piece.</param>
+    /// <param name="place">Where it is in the model.</param>
+    /// <param name="growth">How much further out the sides are than the cubes.</param>
+    public void Rebuild(Node3D segment, Transform3D place, float growth)
     {
         var parts = new List<SolidPart>();
         var details = new List<Aabb>();
-        Collect(segment, segment.Transform, parts, details);
+        Collect(segment, place, parts, details);
         RemoveSmoothParts(segment);
 
         var cubes = Fill(parts, details);
@@ -85,16 +62,12 @@ public static class CubeBody
             .Where(cube => Sides.Any(side => !cubes.Contains(cube + side)))
             .Select(cube => (Cube: cube, Part: OutermostPart(cube, OutwardsFrom(cube, cubes), parts)))
             .ToLookup(shown => (shown.Part.Material, shown.Part.IsDark), shown => shown.Cube);
-        var toSegment = segment.Transform.AffineInverse();
-
-        // A tiny bit bigger than the one before, or the sides flicker where two segments have cubes in the same place.
-        var growth = 0.0004f * segment.GetIndex();
+        var toSegment = place.AffineInverse();
         foreach (var look in looks)
         {
             var mesh = BuildMesh(look, cubes, look.Key.Material, growth);
             var node = new MeshInstance3D { Mesh = mesh, Transform = toSegment };
             segment.AddChild(node);
-            node.Owner = model;
             if (look.Key.IsDark)
             {
                 node.AddToGroup(WormModel.DarkGroup, persistent: true);
@@ -102,7 +75,7 @@ public static class CubeBody
         }
     }
 
-    private static void Collect(Node3D node, Transform3D place, List<SolidPart> parts, List<Aabb> details)
+    private void Collect(Node3D node, Transform3D place, List<SolidPart> parts, List<Aabb> details)
     {
         var isDetail = node.IsInGroup(DetailGroup);
         if (node is MeshInstance3D { Mesh: not null } part)
@@ -113,7 +86,7 @@ public static class CubeBody
             }
             else
             {
-                parts.Add(new SolidPart(part, place, CubeSize));
+                parts.Add(new SolidPart(part, place, cubeSize));
             }
         }
 
@@ -143,7 +116,7 @@ public static class CubeBody
     }
 
     /// <summary>Finds the cubes that are inside the smooth parts.</summary>
-    private static HashSet<Vector3I> Fill(List<SolidPart> parts, List<Aabb> details)
+    private HashSet<Vector3I> Fill(List<SolidPart> parts, List<Aabb> details)
     {
         var filled = new HashSet<Vector3I>();
         foreach (var part in parts)
@@ -168,13 +141,13 @@ public static class CubeBody
         return filled;
     }
 
-    private static Vector3I CubeAt(Vector3 point) => (Vector3I)(point / CubeSize).Floor();
+    private Vector3I CubeAt(Vector3 point) => (Vector3I)(point / cubeSize).Floor();
 
-    private static bool IsFilled(Vector3I cube, SolidPart part, List<SolidPart> parts, List<Aabb> details)
+    private bool IsFilled(Vector3I cube, SolidPart part, List<SolidPart> parts, List<Aabb> details)
     {
-        var space = new Aabb((Vector3)cube * CubeSize, Vector3.One * CubeSize);
+        var space = new Aabb((Vector3)cube * cubeSize, Vector3.One * cubeSize);
         float ShareInside(Func<Vector3, bool> contains) =>
-            (float)Points.Count(point => contains(space.Position + point * CubeSize)) / Points.Length;
+            (float)Points.Count(point => contains(space.Position + point * cubeSize)) / Points.Length;
 
         if (part.IsThin && ShareInside(part.Contains) >= ThinFill)
         {
@@ -189,12 +162,12 @@ public static class CubeBody
     }
 
     /// <summary>Goes from the cube straight out through the smooth body, to find what can be seen there.</summary>
-    private static SolidPart OutermostPart(Vector3I cube, Vector3 outwards, List<SolidPart> parts)
+    private SolidPart OutermostPart(Vector3I cube, Vector3 outwards, List<SolidPart> parts)
     {
-        var middle = ((Vector3)cube + Vector3.One / 2) * CubeSize;
+        var middle = ((Vector3)cube + Vector3.One / 2) * cubeSize;
         for (var distance = ColorReach; distance >= -ColorReach; distance -= 0.1f)
         {
-            var point = middle + outwards * distance * CubeSize;
+            var point = middle + outwards * distance * cubeSize;
             if (parts.LastOrDefault(part => part.Contains(point)) is { } part)
             {
                 return part;
@@ -211,7 +184,7 @@ public static class CubeBody
         return sum.Normalized();
     }
 
-    private static ArrayMesh BuildMesh(
+    private ArrayMesh BuildMesh(
         IEnumerable<Vector3I> shown, HashSet<Vector3I> all, Material? material, float growth)
     {
         var mesh = new MeshBuilder();
@@ -239,13 +212,13 @@ public static class CubeBody
 
     private static int HashOf(Vector3I cube) => cube.X * 7919 + cube.Y * 104729 + cube.Z * 1299709;
 
-    private static void AddSide(MeshBuilder mesh, Vector3I cube, Vector3I side, Vector3 outwards, Color color, float growth)
+    private void AddSide(MeshBuilder mesh, Vector3I cube, Vector3I side, Vector3 outwards, Color color, float growth)
     {
         var normal = (Vector3)side;
-        var middle = ((Vector3)cube + Vector3.One / 2 + normal / 2) * CubeSize + normal * growth;
+        var middle = ((Vector3)cube + Vector3.One / 2 + normal / 2) * cubeSize + normal * growth;
         var up = side.Y == 0 ? Vector3.Up : Vector3.Forward;
-        var right = up.Cross(normal) * CubeSize;
-        var down = -up * CubeSize;
+        var right = up.Cross(normal) * cubeSize;
+        var down = -up * cubeSize;
 
         // Lit partly like the round body, or every step would be a dark speck.
         mesh.AddQuad(middle - (right + down) / 2, right, down, normal.Lerp(outwards, Roundness).Normalized(), color);

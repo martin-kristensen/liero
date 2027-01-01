@@ -22,5 +22,5 @@ public sealed record Character(string Name, string ModelFile)
         new("Cat", "cat_model.tscn"),
     ];
 
-    public WormModel CreateModel() => CubeBody.CreateModel(ModelFile);
+    public WormModel CreateModel() => CubeModels.CreateCharacter(ModelFile);
 }

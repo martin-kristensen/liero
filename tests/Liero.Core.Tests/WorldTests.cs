@@ -75,7 +75,8 @@ public class WorldTests
         var buttons = new Random(7);
         var fired = new HashSet<Weapon?>();
 
-        for (var tick = 0; tick < 4500; tick++)
+        // The buttons are random, so it takes a while until every weapon has been fired.
+        for (var tick = 0; tick < 4500 || (fired.Count < Weapon.All.Length && tick < 20000); tick++)
         {
             var one = (PlayerInput)buttons.Next(1024);
             var two = (PlayerInput)buttons.Next(1024);

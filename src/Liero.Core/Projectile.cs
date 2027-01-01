@@ -31,6 +31,9 @@ public sealed class Projectile
     private bool _isSetOff;
     private int _bounces;
     private int _ticksSinceGround;
+    private (int X, int Y) _lastHit;
+    private Vector _lastHitPosition;
+    private bool _isCaught;
     private bool _hasLeftOwner;
     private int _heading;
 
@@ -365,6 +368,11 @@ public sealed class Projectile
         checksum.Add(_isSetOff ? 1 : 0);
         checksum.Add(_bounces);
         checksum.Add(_ticksSinceGround);
+        checksum.Add(_lastHit.X);
+        checksum.Add(_lastHit.Y);
+        checksum.Add(_lastHitPosition.X);
+        checksum.Add(_lastHitPosition.Y);
+        checksum.Add(_isCaught ? 1 : 0);
         checksum.Add(_hasLeftOwner ? 1 : 0);
         checksum.Add(_heading);
         checksum.Add(_passed.Count);
@@ -392,6 +400,18 @@ public sealed class Projectile
             hitsSide = hitsFloorOrCeiling = true;
         }
 
+        var hit = (X: hitsSide ? Math.Sign(Velocity.X) : 0, Y: hitsFloorOrCeiling ? Math.Sign(Velocity.Y) : 0);
+        var isCaught = Position.DistanceTo(_lastHitPosition) < Units.PerCell
+            && (_isCaught || IsOpposite(hit.X, _lastHit.X) || IsOpposite(hit.Y, _lastHit.Y));
+        if (isCaught && !_isCaught)
+        {
+            // In a hole too narrow to fly in, so it turns around once and leaves the way it came.
+            hitsSide = hitsFloorOrCeiling = true;
+        }
+
+        _isCaught = isCaught;
+        _lastHit = hit;
+        _lastHitPosition = Position;
         _bounces++;
         var impact = Math.Max(hitsSide ? Math.Abs(Velocity.X) : 0, hitsFloorOrCeiling ? Math.Abs(Velocity.Y) : 0);
         if (impact >= MinSpeedToHearBounce)
@@ -405,6 +425,8 @@ public sealed class Projectile
             Velocity.X * (hitsSide ? -Weapon.Bounce : alongGround) / 100,
             Velocity.Y * (hitsFloorOrCeiling ? -Weapon.Bounce : alongGround) / 100);
     }
+
+    private static bool IsOpposite(int way, int other) => way * other < 0;
 
     private static bool IsWall(Terrain terrain, Vector previous, Vector next)
     {

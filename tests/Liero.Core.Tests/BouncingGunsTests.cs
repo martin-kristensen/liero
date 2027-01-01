@@ -103,6 +103,37 @@ public class BouncingGunsTests
     }
 
     [Fact]
+    public void The_zapper_does_not_get_stuck_in_holes_that_are_one_cell_high()
+    {
+        for (var ticksOfAiming = 0; ticksOfAiming < 60; ticksOfAiming++)
+        {
+            var world = CreateWorld(Weapon.Zapper);
+            var wall = Units.ToCell(world.Worms[0].Position.X) + WallDistance;
+            for (var y = 1; y < FloorY - 1; y += 2)
+            {
+                for (var x = wall; x < wall + 9; x++)
+                {
+                    world.Terrain[x, y] = Cell.Air;
+                }
+            }
+
+            for (var tick = 0; tick < ticksOfAiming; tick++)
+            {
+                world.Step(PlayerInput.AimUp, PlayerInput.None);
+            }
+
+            world.Step(PlayerInput.Fire, PlayerInput.None);
+            var bouncesInARow = 0;
+            while (world.Projectiles.Count > 0)
+            {
+                world.Step(PlayerInput.None, PlayerInput.None);
+                bouncesInARow = world.Events.Any(e => e.Kind == GameEventKind.Bounced) ? bouncesInARow + 1 : 0;
+                Assert.True(bouncesInARow < 20, $"Stuck after aiming for {ticksOfAiming} ticks");
+            }
+        }
+    }
+
+    [Fact]
     public void Spike_balls_come_to_rest_and_then_fade_away()
     {
         var world = CreateWorld(Weapon.SpikeBalls, wall: null);

@@ -55,7 +55,8 @@ public class BotTests
     public void A_bot_brings_home_flags(string levelName)
     {
         var level = BotLevel.All.Single(level => level.Name == levelName);
-        var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag, flagsToWin: 2);
+        var map = MapSettings.Default with { LavaPercent = 0 };
+        var world = new World(seed: 6, playerCount: 2, mode: GameMode.CaptureTheFlag, flagsToWin: 2, map: map);
         var bot = new Bot(world, player: 1, level, seed: 1);
 
         for (var tick = 0; tick < 3 * Minute && world.Winner == null; tick++)
@@ -64,6 +65,25 @@ public class BotTests
         }
 
         Assert.Equal(world.Worms[1], world.Winner);
+    }
+
+    [Fact]
+    public void Lava_seldom_stops_a_bot_from_bringing_home_flags()
+    {
+        var wins = 0;
+        for (var seed = 1u; seed <= 6; seed++)
+        {
+            var world = new World(seed, playerCount: 2, mode: GameMode.CaptureTheFlag, flagsToWin: 2);
+            var bot = new Bot(world, player: 1, BotLevel.Hard, seed: 1);
+            for (var tick = 0; tick < 3 * Minute && world.Winner == null; tick++)
+            {
+                world.Step(PlayerInput.None, bot.Think());
+            }
+
+            wins += world.Winner == null ? 0 : 1;
+        }
+
+        Assert.True(wins >= 4, $"{wins} wins");
     }
 
     [Fact]

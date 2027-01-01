@@ -38,6 +38,7 @@ public sealed class Bot
     private readonly BotBrake _brake;
     private readonly BotClouds _clouds;
     private readonly BotFire _fire;
+    private readonly BotLava _lava;
     private readonly BotMines _mines;
     private readonly BotExplosives _explosives;
     private readonly BotFriends _friends;
@@ -69,6 +70,7 @@ public sealed class Bot
         _brake = new BotBrake(world);
         _clouds = new BotClouds(world);
         _fire = new BotFire(world);
+        _lava = new BotLava(world);
         _mines = new BotMines(world, player);
         _explosives = new BotExplosives(world, player);
         _friends = new BotFriends(world);
@@ -98,7 +100,13 @@ public sealed class Bot
 
     private PlayerInput PlaySafely(Worm worm)
     {
-        var input = _mines.Avoid(worm, _fire.StayOut(worm, _clouds.StayOut(worm, Play(worm))), _previous);
+        if (_lava.Escape(worm, _previous) is { } escape)
+        {
+            _shot = null;
+            return escape;
+        }
+
+        var input = _lava.StayOut(worm, _mines.Avoid(worm, _fire.StayOut(worm, _clouds.StayOut(worm, Play(worm))), _previous), _previous);
         return _brake.Brake(worm, input, _previous);
     }
 
@@ -383,7 +391,7 @@ public sealed class Bot
         var isUnarmed = worm.Weapons.All(carried => carried.Weapon.DirtRadius > 0);
         var enemyDistance = enemy?.Center.DistanceTo(worm.Center) ?? int.MaxValue;
         var crate = _world.Crates
-            .Where(crate => World.IsUseful(crate, worm))
+            .Where(crate => World.IsUseful(crate, worm) && !crate.IsInLava(_world.Terrain))
             .Where(crate => Reach(crate) is var reach && crate.Center.DistanceTo(worm.Center) < reach)
             .MinBy(crate => crate.Center.DistanceTo(worm.Center));
         return crate?.Center;

@@ -16,7 +16,7 @@ public sealed class Projectile
     /// <summary>For small angles, the sideways part divided by the forward part is the angle in radians.</summary>
     private const int TenthsPerRadian = 573;
 
-    private const int SlowestInWaterPercent = 33;
+    private const int SlowestInLiquidPercent = 33;
     private const int SplashSize = 5;
 
     private readonly int _fuse;
@@ -171,7 +171,7 @@ public sealed class Projectile
             return true;
         }
 
-        if (Weapon.BurnTime > 0 && terrain.IsWater(Position))
+        if (Weapon.BurnTime > 0 && IsInLiquid(terrain, Position))
         {
             _isSmothered = true;
             return false;
@@ -250,10 +250,10 @@ public sealed class Projectile
         Velocity = new Vector(
             Velocity.X * (100 - Weapon.Drag) / 100,
             Velocity.Y * (100 - Weapon.Drag) / 100 + Weapon.Gravity);
-        var startsInWater = terrain.IsWater(Position);
-        if (startsInWater)
+        var startsInLiquid = IsInLiquid(terrain, Position);
+        if (startsInLiquid)
         {
-            SlowDownInWater();
+            SlowDownInLiquid();
         }
 
         var start = Position;
@@ -295,10 +295,11 @@ public sealed class Projectile
                 return false;
             }
 
-            if (!startsInWater && !hasSplashed && Weapon.BurnTime == 0 && terrain.IsWater(next))
+            if (!startsInLiquid && !hasSplashed && Weapon.BurnTime == 0 && IsInLiquid(terrain, next))
             {
                 hasSplashed = true;
-                events.Add(new GameEvent(GameEventKind.Splashed, next, Weapon, Amount: SplashSize));
+                var kind = terrain.IsLava(next) ? GameEventKind.SplashedInLava : GameEventKind.Splashed;
+                events.Add(new GameEvent(kind, next, Weapon, Amount: SplashSize));
             }
 
             var previous = Position;
@@ -318,10 +319,13 @@ public sealed class Projectile
         return false;
     }
 
+    private static bool IsInLiquid(Terrain terrain, Vector position) =>
+        terrain.IsWater(position) || terrain.IsLava(position);
+
     /// <summary>It keeps some speed, so it always gets somewhere.</summary>
-    private void SlowDownInWater()
+    private void SlowDownInLiquid()
     {
-        if (Velocity.DistanceTo(default) > Weapon.Speed * SlowestInWaterPercent / 100)
+        if (Velocity.DistanceTo(default) > Weapon.Speed * SlowestInLiquidPercent / 100)
         {
             // A rocket that turns gets its full speed back in each tick.
             var percent = Weapon.TurnSpeed > 0 ? 50 : 90;

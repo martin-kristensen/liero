@@ -52,7 +52,7 @@ public class WaterTests
         Fill(terrain, 0, 60, 101, 20, Cell.Water);
         Fill(terrain, 40, 20, 20, 20, Cell.Sand);
         var sand = new Sand(terrain);
-        var water = new Water(terrain);
+        var water = new Liquid(terrain, Cell.Water, delay: 1);
         for (var tick = 0; tick < 2500; tick++)
         {
             sand.Step(tick, (_, _) => false);
@@ -72,11 +72,11 @@ public class WaterTests
     [InlineData(3u)]
     public void Random_maps_have_as_much_water_as_was_asked_for_and_it_hardly_moves(uint seed)
     {
-        var terrain = MapGenerator.Create(seed, MapSettings.Default with { WaterPercent = 5 });
+        var terrain = MapGenerator.Create(seed, MapSettings.Default with { WaterPercent = 5, LavaPercent = 0 });
 
         Assert.InRange(100.0 * terrain.Cells.Count(Cell.Water) / terrain.Cells.Length, 4.9, 6.1);
         var still = terrain.Copy();
-        Water.Settle(still);
+        MapGenerator.SettleLiquids(still);
         var moved = Enumerable.Range(0, terrain.Cells.Length).Count(i => still.Cells[i] != terrain.Cells[i]);
         Assert.InRange(moved, 0, 40);
     }
@@ -200,7 +200,7 @@ public class WaterTests
 
     private static void Flow(Terrain terrain, int ticks)
     {
-        var water = new Water(terrain);
+        var water = new Liquid(terrain, Cell.Water, delay: 1);
         for (var tick = 0; tick < ticks; tick++)
         {
             water.Step(tick);

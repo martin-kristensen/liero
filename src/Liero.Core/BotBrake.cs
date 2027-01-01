@@ -3,10 +3,10 @@ namespace Liero.Core;
 /// <summary>Throws a bot's rope when it is about to hit the ground too hard. Only used in worlds where falls hurt.</summary>
 internal sealed class BotBrake(World world)
 {
-    /// <summary>It only brakes for a fall that takes more than this.</summary>
     /// <summary>Water that is this many cells deep takes the speed away.</summary>
     private const int DeepWater = 12;
 
+    /// <summary>It only brakes for a fall that takes more than this.</summary>
     private const int DamageToAccept = 2;
 
     /// <summary>Slower than this there is plenty of time left.</summary>

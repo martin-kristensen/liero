@@ -3,10 +3,10 @@ namespace Liero.Core;
 /// <summary>Finds a place for each flag: far out on its team's side of the map, but never behind a wall of rock.</summary>
 internal static class FlagPlaces
 {
-    private const int CaveRadius = 14;
+    internal const int CaveRadius = 14;
 
     /// <summary>How far below the middle of its cave the platform is.</summary>
-    private const int FloorDepth = 9;
+    internal const int FloorDepth = 9;
 
     // In percent of the width and height of the map.
     private const int ClosestToSide = 8;

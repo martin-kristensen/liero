@@ -36,6 +36,9 @@ public sealed class Worm(
     /// <summary>A worm that lands too hard this long after a push was killed by the one who pushed it.</summary>
     private const int PushMemory = 3 * World.TicksPerSecond;
 
+    /// <summary>A worm that dies in lava this long after a hit was killed by the one who hit it.</summary>
+    private const int HitMemory = 5 * World.TicksPerSecond;
+
     // Pushing along while swinging on a rope builds up more speed than running, so a worm can fling itself off.
     private const int SwingSpeed = 2600;
     private const int SwingAcceleration = 30;
@@ -46,6 +49,10 @@ public sealed class Worm(
     private const int FloatingDepth = 7;
     private const int SwimmingDepth = 5;
     private const int SwimSpeedPercent = 60;
+
+    // In lava. It carries most of the worm's weight, so the worm sinks, but slowly enough to jump out.
+    private const int LavaLiftPercent = 95;
+    private const int WadeSpeedPercent = 50;
 
     /// <summary>Hitting the surface slower than this is silent.</summary>
     private const int MinSpeedToSplash = 700;
@@ -96,6 +103,7 @@ public sealed class Worm(
     private int _clickCountdown;
     private Vector _push;
     private int _ticksSincePushed;
+    private int _ticksSinceHit;
     private int _aimDirection;
     private int _ticksAiming;
 
@@ -294,6 +302,11 @@ public sealed class Worm(
         }
 
         RefillShield(events);
+        if (++_ticksSinceHit > HitMemory)
+        {
+            HitBy = null;
+        }
+
         var direction = (input.HasFlag(PlayerInput.Right) ? 1 : 0) - (input.HasFlag(PlayerInput.Left) ? 1 : 0);
         var upOrDown = (input.HasFlag(PlayerInput.AimUp) ? 1 : 0) - (input.HasFlag(PlayerInput.AimDown) ? 1 : 0);
         var pressed = input & ~_previousInput;
@@ -388,6 +401,15 @@ public sealed class Worm(
     /// <summary>The worm that pushed it a moment ago, or null.</summary>
     internal Worm? PushedBy { get; private set; }
 
+    /// <summary>The enemy that hurt it a moment ago, or null.</summary>
+    internal Worm? HitBy { get; private set; }
+
+    internal void RememberHit(Worm attacker)
+    {
+        HitBy = attacker;
+        _ticksSinceHit = 0;
+    }
+
     /// <summary>Remembers a push until the end of the tick, so all pellets of a shot count as one.</summary>
     internal void Push(Vector push, Worm pusher)
     {
@@ -440,6 +462,7 @@ public sealed class Worm(
             Burn = null;
             Poison = null;
             PushedBy = null;
+            HitBy = null;
             _push = default;
         }
 
@@ -544,6 +567,7 @@ public sealed class Worm(
         checksum.Add(FacesRight ? 1 : 0);
         checksum.Add(_fallSpeed);
         checksum.Add(_ticksSincePushed);
+        checksum.Add(_ticksSinceHit);
         checksum.Add(_damageLeftOver);
         checksum.Add(_takenLeftOver);
         checksum.Add(Aim);
@@ -663,8 +687,11 @@ public sealed class Worm(
 
         var pull = Rope?.PullOn(Center, Velocity) ?? default;
 
-        var runSpeed = CurrentRunSpeed * (depth >= SwimmingDepth ? SwimSpeedPercent : 100) / 100;
-        var lift = dives && depth >= SwimmingDepth ? 0 : Gravity * depth / FloatingDepth;
+        var isInLava = Buoyancy.DepthIn(Cell.Lava, terrain, Position, Height) > 0;
+        var runSpeed = CurrentRunSpeed * (isInLava ? WadeSpeedPercent : depth >= SwimmingDepth ? SwimSpeedPercent : 100) / 100;
+        var lift = isInLava ? Math.Min(Gravity * depth / FloatingDepth, Gravity * LavaLiftPercent / 100)
+            : dives && depth >= SwimmingDepth ? 0
+            : Gravity * depth / FloatingDepth;
         var speedX = (onGround ? RunOnGround(direction, runSpeed) : SteerInAir(direction, runSpeed)) + pull.X;
         var speedY = (jumps ? -CurrentJumpSpeed : Velocity.Y + Gravity - lift) + pull.Y;
         if (onGround && speedY > 0)
@@ -693,16 +720,35 @@ public sealed class Worm(
         MoveUpOrDown(distance.Y, ref slide, terrain);
         if (depth == 0 && distance.Y > MinSpeedToSplash && DepthIn(terrain) > 0)
         {
-            events.Add(new GameEvent(GameEventKind.Splashed, Position, Worm: this, Amount: distance.Y / 100));
+            var kind = IsInLava(terrain) ? GameEventKind.SplashedInLava : GameEventKind.Splashed;
+            events.Add(new GameEvent(kind, Position, Worm: this, Amount: distance.Y / 100));
         }
     }
 
-    /// <summary>How many cells of it are under water, from its feet up.</summary>
+    /// <summary>Whether lava touches any part of it.</summary>
+    internal bool IsInLava(Terrain terrain)
+    {
+        var bottom = Units.ToCell(Position.Y - 1);
+        for (var x = Units.ToCell(Position.X - Width / 2); x <= Units.ToCell(Position.X + Width / 2 - 1); x++)
+        {
+            for (var y = bottom; y > bottom - Height / Units.PerCell; y--)
+            {
+                if (terrain[x, y] == Cell.Lava)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>How many cells of it are under water or lava, from its feet up.</summary>
     private int DepthIn(Terrain terrain) => Buoyancy.DepthOf(terrain, Position, Height);
 
     internal bool IsSwimming(Terrain terrain) => DepthIn(terrain) >= SwimmingDepth;
 
-    /// <summary>From the ground, or from the surface of water.</summary>
+    /// <summary>From the ground, or from the surface of water or lava.</summary>
     internal bool CanJump(Terrain terrain) =>
         IsOnGround(terrain) || DepthIn(terrain) is >= SwimmingDepth and < Height / Units.PerCell;
 

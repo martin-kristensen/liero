@@ -9,8 +9,11 @@ public enum Cell : byte
     /// <summary>Solid like dirt until it loses its support. See <see cref="Core.Sand"/>.</summary>
     Sand,
 
-    /// <summary>Flows down and fills holes. Worms swim in it. See <see cref="Core.Water"/>.</summary>
+    /// <summary>Flows down and fills holes. Worms swim in it. See <see cref="Liquid"/>.</summary>
     Water,
+
+    /// <summary>Flows like thick water, and burns what touches it. See <see cref="Liquid"/> and <see cref="Evaporation"/>.</summary>
+    Lava,
 
     /// <summary>A grain of sand in the air. Nothing collides with it, and it is never in a saved map.</summary>
     FallingSand,
@@ -27,7 +30,7 @@ public sealed class Terrain
 
     private readonly Cell[] _cells;
     private readonly int[] _chunkRevisions;
-    private readonly int[] _chunkWaterRevisions;
+    private readonly int[] _chunkLiquidRevisions;
 
     public Terrain(int width, int height, Cell fill = Cell.Air)
     {
@@ -37,7 +40,7 @@ public sealed class Terrain
         ChunksHigh = (height + ChunkSize - 1) / ChunkSize;
         _cells = new Cell[width * height];
         _chunkRevisions = new int[ChunksWide * ChunksHigh];
-        _chunkWaterRevisions = new int[ChunksWide * ChunksHigh];
+        _chunkLiquidRevisions = new int[ChunksWide * ChunksHigh];
         Array.Fill(_cells, fill);
     }
 
@@ -60,16 +63,17 @@ public sealed class Terrain
             var before = this[x, y];
             _cells[y * Width + x] = value;
 
-            // Grains in the air are not a part of the map that is drawn, and water is drawn apart from the ground.
+            // Grains in the air are not a part of the map that is drawn, and water and lava are drawn apart from the ground.
             if (IsGround(before) || IsGround(value))
             {
                 MarkChanged(x, y);
             }
 
-            if (before == Cell.Water || value == Cell.Water)
+            if (IsLiquid(before) || IsLiquid(value))
             {
-                WaterRevision++;
-                _chunkWaterRevisions[y / ChunkSize * ChunksWide + x / ChunkSize]++;
+                WaterRevision += before == Cell.Water || value == Cell.Water ? 1 : 0;
+                LavaRevision += before == Cell.Lava || value == Cell.Lava ? 1 : 0;
+                _chunkLiquidRevisions[y / ChunkSize * ChunksWide + x / ChunkSize]++;
             }
 
             Changed?.Invoke(x, y);
@@ -82,9 +86,14 @@ public sealed class Terrain
     /// <summary>Goes up each time water has moved.</summary>
     public int WaterRevision { get; private set; }
 
+    /// <summary>Goes up each time lava has moved.</summary>
+    public int LavaRevision { get; private set; }
+
     public bool IsSolid(int x, int y) => IsGround(this[x, y]);
 
     public bool IsWater(Vector position) => this[Units.ToCell(position.X), Units.ToCell(position.Y)] == Cell.Water;
+
+    public bool IsLava(Vector position) => this[Units.ToCell(position.X), Units.ToCell(position.Y)] == Cell.Lava;
 
     /// <summary>Whether there is ground here that a shovel can remove.</summary>
     public bool CanDig(int x, int y) => this[x, y] is Cell.Dirt or Cell.Sand;
@@ -251,7 +260,7 @@ public sealed class Terrain
         var added = 0;
         foreach (var (x, y) in Circle(centerX, centerY, radius))
         {
-            if (this[x, y] is Cell.Air or Cell.Water && !isTaken(x, y))
+            if (this[x, y] is Cell.Air or Cell.Water or Cell.Lava && !isTaken(x, y))
             {
                 this[x, y] = Cell.Dirt;
                 added++;
@@ -270,17 +279,21 @@ public sealed class Terrain
         }
     }
 
-    /// <summary>Goes up each time water in the chunk has moved.</summary>
-    public int ChunkWaterRevision(int chunkX, int chunkY) => _chunkWaterRevisions[chunkY * ChunksWide + chunkX];
+    /// <summary>Goes up each time water or lava in the chunk has moved.</summary>
+    public int ChunkLiquidRevision(int chunkX, int chunkY) => _chunkLiquidRevisions[chunkY * ChunksWide + chunkX];
 
-    /// <summary>Gives one byte for each cell, row by row: 255 for water, and 0 for everything else.</summary>
-    public void CopyWaterTo(Span<byte> mask)
+    /// <summary>Gives one byte for each cell, row by row: 255 for this kind, and 0 for all others.</summary>
+    public void CopyTo(Span<byte> mask, Cell kind)
     {
         for (var i = 0; i < _cells.Length; i++)
         {
-            mask[i] = _cells[i] == Cell.Water ? byte.MaxValue : (byte)0;
+            mask[i] = _cells[i] == kind ? byte.MaxValue : (byte)0;
         }
     }
+
+    /// <summary>Whether there is any of this kind in a circle.</summary>
+    internal bool HasNear(int centerX, int centerY, int radius, Cell kind) =>
+        Circle(centerX, centerY, radius).Any(cell => this[cell.X, cell.Y] == kind);
 
     /// <summary>Changes one kind of cell in a circle to another. Returns the number of cells changed.</summary>
     internal int Replace(int centerX, int centerY, int radius, Cell from, Cell to)
@@ -372,6 +385,8 @@ public sealed class Terrain
         this[x, y] = Cell.Air;
         return true;
     }
+
+    internal static bool IsLiquid(Cell cell) => cell is Cell.Water or Cell.Lava;
 
     private static bool IsGround(Cell cell) => cell is Cell.Dirt or Cell.Rock or Cell.Sand;
 

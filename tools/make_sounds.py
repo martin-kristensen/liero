@@ -486,3 +486,14 @@ save("splash", mix(
 save("small_splash", mix(
     (0.7, fade(sweep(0.08, 500, 1100), 5)),
     (0.6, fade(soften(thin(noise(0.12, 5000, 1500), 500), 3500), 6))))
+
+# Water on lava: a sharp hiss that dies down slowly. It is played again for as long as the water boils.
+steam = thin(noise(1.1, 9000, 5000), 2200)
+save("hiss", [0.8 * a * min(1, i / RATE / 0.03) * (1 - i / len(steam)) ** 1.5 for i, a in enumerate(steam)])
+
+# Falling into lava: a heavy, thick "blub" and a short sizzle.
+blubs = [(0.7, later(at, fade(sweep(0.14, pitch, pitch * 1.6), 4))) for at, pitch in ((0.08, 95), (0.24, 120), (0.38, 80))]
+save("lava_splash", mix(
+    (1.0, fade(sweep(0.25, 130, 50), 5)),
+    (0.35, fade(thin(noise(0.6, 7000, 3500), 1800), 4)),
+    *blubs))

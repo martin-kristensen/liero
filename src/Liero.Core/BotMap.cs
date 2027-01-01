@@ -17,6 +17,12 @@ internal sealed class BotMap
     /// <summary>Swimming is slower than running.</summary>
     private const int WaterCost = 8;
 
+    /// <summary>It would rather dig a long way around lava.</summary>
+    private const int LavaCost = 600;
+
+    /// <summary>In the air above lava, where it can fall in.</summary>
+    private const int OverLavaCost = 30;
+
     /// <summary>Digging straight up is slow, since there is nothing to stand on. A slope is better.</summary>
     private const int DigUpCost = 60;
 
@@ -32,6 +38,8 @@ internal sealed class BotMap
     private readonly bool[] _isRock;
     private readonly bool[] _isDirt;
     private readonly bool[] _isWater;
+    private readonly bool[] _isLava;
+    private readonly bool[] _isOverLava;
     private readonly int[] _cost;
 
     public BotMap(Terrain terrain)
@@ -42,6 +50,8 @@ internal sealed class BotMap
         _isRock = new bool[_wide * _high];
         _isDirt = new bool[_wide * _high];
         _isWater = new bool[_wide * _high];
+        _isLava = new bool[_wide * _high];
+        _isOverLava = new bool[_wide * _high];
         _cost = new int[_wide * _high];
 
         // Nothing in the game changes rock, so once is enough.
@@ -54,10 +64,15 @@ internal sealed class BotMap
     /// <summary>Works out the cost from everywhere that is closer to the goal than the start is.</summary>
     public void FindWays(Vector goal, Vector start)
     {
-        for (var square = 0; square < _isDirt.Length; square++)
+        // From the bottom up, since what is above lava depends on what is below.
+        for (var square = _isDirt.Length - 1; square >= 0; square--)
         {
-            _isDirt[square] = HasDirt(square);
+            var below = square + _wide;
+            _isDirt[square] = Has(square, _terrain.CanDig);
             _isWater[square] = _terrain.IsWater(MiddleOf(square));
+            _isLava[square] = Has(square, (x, y) => _terrain[x, y] == Cell.Lava);
+            _isOverLava[square] = below < _isDirt.Length
+                && (_isLava[below] || (_isOverLava[below] && !_isDirt[below] && !_isRock[below]));
         }
 
         Array.Fill(_cost, int.MaxValue);
@@ -144,6 +159,15 @@ internal sealed class BotMap
             cost += WaterCost;
         }
 
+        if (_isLava[to])
+        {
+            cost += LavaCost;
+        }
+        else if (_isOverLava[to] && !_isDirt[to])
+        {
+            cost += OverLavaCost;
+        }
+
         if (_isDirt[to])
         {
             cost += direction is (0, < 0) ? DigUpCost : DirtCost;
@@ -152,17 +176,17 @@ internal sealed class BotMap
         return _isRock[to] ? cost + RockCost : cost;
     }
 
-    private bool HasDirt(int square)
+    private bool Has(int square, Func<int, int, bool> isWanted)
     {
         var left = square % _wide * SquareSize;
         var top = square / _wide * SquareSize;
 
-        // Every other cell is enough to know if there is something to dig.
+        // Every other cell is enough.
         for (var y = top; y < top + SquareSize; y += 2)
         {
             for (var x = left; x < left + SquareSize; x += 2)
             {
-                if (_terrain.CanDig(x, y))
+                if (isWanted(x, y))
                 {
                     return true;
                 }

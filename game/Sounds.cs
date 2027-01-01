@@ -80,8 +80,8 @@ public partial class Sounds : Node
             ? _voices[(number, sound)]
             : GetNode<AudioStreamPlayer>(sound);
 
-        // Machine guns hurt many times a second, so let each grunt finish before the next one.
-        if (sound == "Hurt" && speaker.Playing)
+        // Machine guns hurt many times a second, and water boils for a while, so let it finish before the next one.
+        if (sound is "Hurt" or "Hiss" && speaker.Playing)
         {
             return;
         }
@@ -145,6 +145,8 @@ public partial class Sounds : Node
         GameEventKind.Dug => "Dig",
         GameEventKind.DirtAdded => "DirtAdded",
         GameEventKind.Jumped => "Jump",
+        GameEventKind.SplashedInLava => "LavaSplash",
+        GameEventKind.Evaporated => "Hiss",
         GameEventKind.Splashed when gameEvent.Worm != null => "Splash",
         GameEventKind.Splashed => "SmallSplash",
         GameEventKind.RopeThrown => "RopeThrow",

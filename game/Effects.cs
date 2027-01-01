@@ -8,6 +8,12 @@ namespace Liero.Game;
 public partial class Effects : Node3D
 {
     private const int MaxDebris = 80;
+    private const int MostSteam = 12;
+    private const int TicksToSteam = 15;
+
+    /// <summary>In each tick, one in this many pieces of lava throws some sparks.</summary>
+    private const int TicksToSpark = 150;
+
     private const float FlashSeconds = 0.2f;
     private const float ShakeSeconds = 0.35f;
 
@@ -20,6 +26,7 @@ public partial class Effects : Node3D
 
     private static readonly Color DirtColor = new(0.85f, 0.62f, 0.4f);
     private static readonly Color WaterColor = new(0.55f, 0.82f, 1);
+    private static readonly Color LavaColor = new(1, 0.75f, 0.15f);
     private static readonly Color HealColor = new(0.35f, 0.95f, 0.4f);
     private static readonly Color PowerUpColor = new(0.75f, 0.45f, 1f);
 
@@ -27,6 +34,8 @@ public partial class Effects : Node3D
     private static readonly Color PoisonColor = new(0.45f, 0.9f, 0.2f);
     private static readonly Color ShieldColor = new(0.3f, 0.6f, 1);
     private static readonly Color ZapColor = new(0.4f, 0.9f, 1);
+
+    private readonly PackedScene _steamScene = GD.Load<PackedScene>("res://steam.tscn");
 
     private float _shake;
 
@@ -101,6 +110,14 @@ public partial class Effects : Node3D
                 AddDebris(gameEvent.Position, WaterColor, gameEvent.Amount);
                 break;
 
+            case GameEventKind.SplashedInLava:
+                AddDebris(gameEvent.Position, LavaColor, gameEvent.Amount);
+                break;
+
+            case GameEventKind.Evaporated:
+                AddSteam(gameEvent.Position, gameEvent.Amount);
+                break;
+
             case GameEventKind.PoisonHurt:
                 AddDebris(gameEvent.Position, PoisonColor, gameEvent.Amount);
                 break;
@@ -143,6 +160,17 @@ public partial class Effects : Node3D
         }
     }
 
+    public void AddLavaSparks(LavaSurface lava)
+    {
+        foreach (var piece in lava.Pieces)
+        {
+            if (GD.Randi() % TicksToSpark == 0)
+            {
+                AddParticles(DebrisScene, piece, SparkColor, 3);
+            }
+        }
+    }
+
     /// <summary>Removes what still flies around.</summary>
     public void Clear()
     {
@@ -166,17 +194,29 @@ public partial class Effects : Node3D
 
     private void AddDebris(Vector position, Color color, int amount)
     {
-        if (amount == 0)
+        if (amount > 0)
         {
-            return;
+            AddParticles(DebrisScene, WorldSpace.ToGodot(position), color, Math.Min(amount, MaxDebris));
         }
+    }
 
-        var debris = DebrisScene.Instantiate<CpuParticles3D>();
-        debris.Amount = Math.Min(amount, MaxDebris);
-        debris.Color = color;
-        debris.Finished += debris.QueueFree;
-        AddAt(debris, position);
-        debris.Emitting = true;
+    /// <summary>Little water makes steam only now and then, so a lot of it does not fill the screen.</summary>
+    private void AddSteam(Vector position, int amount)
+    {
+        if (GD.Randi() % TicksToSteam < amount)
+        {
+            AddParticles(_steamScene, WorldSpace.ToGodot(position), Colors.White, Math.Min(4 + amount, MostSteam));
+        }
+    }
+
+    private void AddParticles(PackedScene scene, Vector3 position, Color color, int amount)
+    {
+        var particles = scene.Instantiate<CpuParticles3D>();
+        particles.Amount = amount;
+        particles.Color = color;
+        particles.Finished += particles.QueueFree;
+        AddAt(particles, position);
+        particles.Emitting = true;
     }
 
     private void AddFlash(Vector position, float radius)
@@ -212,10 +252,12 @@ public partial class Effects : Node3D
         tween.TweenCallback(Callable.From(beam.QueueFree));
     }
 
-    private void AddAt(Node3D node, Vector position)
+    private void AddAt(Node3D node, Vector position) => AddAt(node, WorldSpace.ToGodot(position));
+
+    private void AddAt(Node3D node, Vector3 position)
     {
         node.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
-        node.Position = WorldSpace.ToGodot(position);
+        node.Position = position;
         AddChild(node);
     }
 }

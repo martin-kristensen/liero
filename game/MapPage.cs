@@ -67,6 +67,13 @@ public partial class MapPage : Control
             Map.WaterPercent,
             percent => percent == 0 ? "None" : $"{percent} %",
             percent => Map = Map with { WaterPercent = percent });
+        SettingRows.AddSlider(
+            ground,
+            "Lava",
+            (0, MapSettings.MostLava, Step: 1),
+            Map.LavaPercent,
+            percent => percent == 0 ? "None" : $"{percent} %",
+            percent => Map = Map with { LavaPercent = percent });
 
         var showMiniMap = GetNode<CheckBox>("%ShowMiniMap");
         showMiniMap.ButtonPressed = GameSettings.ShowMiniMap;

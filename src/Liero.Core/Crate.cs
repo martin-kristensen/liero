@@ -18,7 +18,11 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
     private const int Gravity = 40;
     private const int MaxFallSpeed = 1000;
 
+    /// <summary>Ticks until lava has burned it up.</summary>
+    private const int TimeInLava = 5 * World.TicksPerSecond;
+
     private int _fallSpeed;
+    private int _ticksInLava;
 
     /// <summary>Lets the drawing code recognise the same crate from tick to tick.</summary>
     public int Id { get; } = id;
@@ -38,9 +42,16 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
 
     internal bool IsDestroyed => Health == 0;
 
-    /// <summary>Falls one tick, unless the crate stands on something. In water it floats.</summary>
+    /// <summary>Whether lava has burned it up, which happens in all worlds.</summary>
+    internal bool HasBurned => _ticksInLava >= TimeInLava;
+
+    internal bool IsInLava(Terrain terrain) => Buoyancy.DepthIn(Cell.Lava, terrain, Position, Size) > 0;
+
+    /// <summary>Falls one tick, unless the crate stands on something. In water and lava it floats.</summary>
     internal void Step(Terrain terrain)
     {
+        _ticksInLava = IsInLava(terrain) ? _ticksInLava + 1 : 0;
+
         // MaxFallSpeed is one cell per tick, so the crate cannot skip past the ground.
         _fallSpeed = Buoyancy.FallSpeed(terrain, Position, Size, _fallSpeed, Gravity, MaxFallSpeed);
         var target = Position with { Y = Position.Y + _fallSpeed };
@@ -77,6 +88,7 @@ public sealed class Crate(int id, CrateKind kind, Weapon? weapon, Vector positio
         checksum.Add(Position.X);
         checksum.Add(Position.Y);
         checksum.Add(_fallSpeed);
+        checksum.Add(_ticksInLava);
         checksum.Add(Health);
     }
 }

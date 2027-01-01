@@ -30,6 +30,12 @@ public enum GameEventKind
 
     /// <summary>A worm or a shot hit the surface of water.</summary>
     Splashed,
+
+    /// <summary>A worm or a shot hit the surface of lava.</summary>
+    SplashedInLava,
+
+    /// <summary>Lava turned some water into steam.</summary>
+    Evaporated,
     RopeThrown,
     RopeAttached,
     WeaponPickedUp,
@@ -86,7 +92,7 @@ public enum GameEventKind
 /// </summary>
 /// <param name="Weapon">The weapon involved, for shots, attempts to fire, reloads, explosions, bounces, pickups and finished weapons.</param>
 /// <param name="Worm">The worm it happened to, for jumps, wounds, pickups, deaths, finished weapons and flags.</param>
-/// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, the size of a splash, health lost or won back by a worm, damage taken by a shield, its new level
+/// <param name="Amount">Cells of dirt removed by an explosion, a beam or digging, the size of a splash, cells of water turned into steam, health lost or won back by a worm, damage taken by a shield, its new level
 /// of a power-up, or health lost by a crate.</param>
 /// <param name="BeamEnd">How far the beam came, for shots that are beams.</param>
 /// <param name="HitDirection">Which way the hit went, for wounds and deaths. Its length means nothing.</param>

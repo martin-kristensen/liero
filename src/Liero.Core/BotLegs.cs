@@ -19,6 +19,7 @@ internal sealed class BotLegs(Terrain terrain, SeededRandom random)
 
     /// <summary>It jumps when it has to get this far up, and needs a rope when it is further than a jump.</summary>
     private const int StepUp = 5 * Units.PerCell;
+
     /// <summary>It dives when it has to get this far down in water.</summary>
     private const int DiveDepth = 3 * Units.PerCell;
 

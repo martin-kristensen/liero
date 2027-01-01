@@ -1,24 +1,26 @@
 namespace Liero.Core;
 
 /// <summary>
-/// Makes the water on a map flow down and spread out until its surface is level. Each cell of water looks for its own
-/// way, and now and then whole pools are made level, also where the water has to rise on the other side of a wall.
+/// Makes the water or the lava on a map flow down and spread out until its surface is level. Each cell of it looks for
+/// its own way, and now and then whole pools are made level, also where it has to rise on the other side of a wall.
 /// </summary>
-public sealed class Water
+internal sealed class Liquid
 {
-    /// <summary>How many cells to the side it can feel a drop, or is pushed by the water above it.</summary>
+    /// <summary>How many cells to the side it can feel a drop, or is pushed by what is above it.</summary>
     private const int Reach = 24;
 
-    /// <summary>Cells per tick along the ground.</summary>
+    /// <summary>Cells per step along the ground.</summary>
     private const int FlowSpeed = 2;
 
-    /// <summary>Ticks between making pools level.</summary>
+    /// <summary>Steps between making pools level.</summary>
     private const int LevelDelay = 6;
 
     private readonly Terrain _terrain;
+    private readonly Cell _kind;
+    private readonly int _delay;
     private readonly CellQueue _queue;
 
-    /// <summary>The places where water has come to rest since the pools were made level.</summary>
+    /// <summary>The places where it has come to rest since the pools were made level.</summary>
     private readonly List<int> _rested = [];
 
     /// <summary>When each cell was last found in a pool, so none is counted twice.</summary>
@@ -27,9 +29,13 @@ public sealed class Water
     private readonly List<int> _surface = [];
     private int _search;
 
-    public Water(Terrain terrain)
+    /// <param name="kind">Water or lava.</param>
+    /// <param name="delay">Ticks for each step. The more, the thicker it is.</param>
+    public Liquid(Terrain terrain, Cell kind, int delay)
     {
         _terrain = terrain;
+        _kind = kind;
+        _delay = delay;
         _queue = new CellQueue(terrain.Width, terrain.Height);
         _foundIn = new int[terrain.Width * terrain.Height];
         for (var y = 0; y < terrain.Height; y++)
@@ -44,33 +50,29 @@ public sealed class Water
     }
 
     /// <summary>Whether all of it lies still.</summary>
-    internal bool IsStill => _queue.IsEmpty && _rested.Count == 0;
+    public bool IsStill => _queue.IsEmpty && _rested.Count == 0;
 
-    /// <summary>Moves the water one tick.</summary>
+    /// <summary>Lets it flow for one tick.</summary>
     public void Step(int tick)
     {
+        if (tick % _delay != 0)
+        {
+            return;
+        }
+
         _queue.Visit((x, y) => Flow(x, y, tick));
-        if (tick % LevelDelay == 0 && _rested.Count > 0)
+        if (tick / _delay % LevelDelay == 0 && _rested.Count > 0)
         {
             LevelPools();
         }
     }
 
-    /// <summary>Lets all water flow until it lies still, for a new map.</summary>
-    public static void Settle(Terrain terrain)
-    {
-        var water = new Water(terrain);
-        for (var tick = 0; !water.IsStill; tick++)
-        {
-            water.Step(tick);
-        }
-
-        terrain.Changed -= water.WakeAround;
-    }
+    /// <summary>Stops following the map.</summary>
+    public void Stop() => _terrain.Changed -= WakeAround;
 
     private void Flow(int x, int y, int tick)
     {
-        if (_terrain[x, y] != Cell.Water)
+        if (_terrain[x, y] != _kind)
         {
             return;
         }
@@ -82,7 +84,7 @@ public sealed class Water
         }
 
         var first = (CellQueue.Hash(x, y, tick) & 1) == 0 ? -1 : 1;
-        var isPushed = _terrain[x, y - 1] == Cell.Water;
+        var isPushed = _terrain[x, y - 1] == _kind;
         var (way, other) = (FindWay(x, y, first, isPushed), FindWay(x, y, -first, isPushed));
         if (way == null || Math.Abs(other ?? int.MaxValue) < Math.Abs(way.Value))
         {
@@ -108,7 +110,7 @@ public sealed class Water
     }
 
     /// <summary>
-    /// How far to this side there is a drop. Water with more water above it is pushed, so for that, any open cell will do.
+    /// How far to this side there is a drop. A cell with more of it above is pushed, so for that, any open cell will do.
     /// </summary>
     private int? FindWay(int x, int y, int side, bool isPushed)
     {
@@ -120,7 +122,7 @@ public sealed class Water
                 return distance;
             }
 
-            if (!isOpen && !(isPushed && _terrain[x + distance, y] == Cell.Water))
+            if (!isOpen && !(isPushed && _terrain[x + distance, y] == _kind))
             {
                 return null;
             }
@@ -132,7 +134,7 @@ public sealed class Water
     private void Move(int fromX, int fromY, int toX, int toY)
     {
         _terrain[fromX, fromY] = Cell.Air;
-        _terrain[toX, toY] = Cell.Water;
+        _terrain[toX, toY] = _kind;
     }
 
     private void LevelPools()
@@ -140,7 +142,7 @@ public sealed class Water
         _search++;
         foreach (var start in _rested)
         {
-            if (_foundIn[start] != _search && _terrain[start % _terrain.Width, start / _terrain.Width] == Cell.Water)
+            if (_foundIn[start] != _search && _terrain[start % _terrain.Width, start / _terrain.Width] == _kind)
             {
                 FindPool(start);
                 MakeLevel();
@@ -150,7 +152,7 @@ public sealed class Water
         _rested.Clear();
     }
 
-    /// <summary>Finds all water that is connected to this cell, and which of it has open air above it.</summary>
+    /// <summary>Finds all of it that is connected to this cell, and which of it has open air above it.</summary>
     private void FindPool(int start)
     {
         var width = _terrain.Width;
@@ -181,7 +183,7 @@ public sealed class Water
 
         void Visit(int place, ReadOnlySpan<Cell> cells)
         {
-            if (cells[place] == Cell.Water && _foundIn[place] != _search)
+            if (cells[place] == _kind && _foundIn[place] != _search)
             {
                 _foundIn[place] = _search;
                 _pool.Add(place);
@@ -189,7 +191,7 @@ public sealed class Water
         }
     }
 
-    /// <summary>Moves some of the highest water in the pool to where the surface is lowest.</summary>
+    /// <summary>Moves some of the highest cells in the pool to where the surface is lowest.</summary>
     private void MakeLevel()
     {
         // Sorted by height, since the places are counted row by row.
@@ -210,7 +212,7 @@ public sealed class Water
 
     private bool IsOpen(int x, int y) => _terrain[x, y] == Cell.Air;
 
-    /// <summary>A cell has changed, so the water in it or next to it may flow.</summary>
+    /// <summary>A cell has changed, so what is in it or next to it may flow.</summary>
     private void WakeAround(int x, int y)
     {
         Wake(x, y);
@@ -230,7 +232,7 @@ public sealed class Water
         WakeAlong(x, y - 1, 1);
     }
 
-    /// <summary>What lies further away feels a new drop too, or a thin layer of water would be left.</summary>
+    /// <summary>What lies further away feels a new drop too, or a thin layer would be left.</summary>
     private void WakeAlong(int x, int y, int side)
     {
         for (var distance = 1; distance <= Reach && IsOpen(x + side * (distance - 1), y); distance++)
@@ -241,7 +243,7 @@ public sealed class Water
 
     private void Wake(int x, int y)
     {
-        if (_terrain[x, y] == Cell.Water)
+        if (_terrain[x, y] == _kind)
         {
             _queue.Add(x, y);
         }

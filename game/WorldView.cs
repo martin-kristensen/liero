@@ -12,6 +12,7 @@ public partial class WorldView : Node3D
     private readonly List<PlayerPanel> _panels = [];
     private readonly List<FlagView> _flagViews = [];
     private readonly Dictionary<Weapon, Texture2D> _weaponPictures = [];
+    private readonly LavaSurface _lavaSurface = new();
 
     private World _world = null!;
     private PlayerSettings[] _players = [];
@@ -21,7 +22,8 @@ public partial class WorldView : Node3D
     private ItemNodes<Cloud> _clouds = null!;
     private Splatter _splatter = null!;
     private FallingSandView _fallingSand = null!;
-    private WaterView _water = null!;
+    private LiquidView _water = null!;
+    private LiquidView _lava = null!;
 
     [Export] public PackedScene WormScene { get; set; } = null!;
 
@@ -64,8 +66,10 @@ public partial class WorldView : Node3D
         _splatter = new Splatter(Terrain);
         _fallingSand = new FallingSandView();
         AddChild(_fallingSand);
-        _water = new WaterView();
+        _water = new LiquidView(Cell.Water, "res://water.gdshader");
         AddChild(_water);
+        _lava = new LiquidView(Cell.Lava, "res://lava.gdshader");
+        AddChild(_lava);
         MiniMap.Visible = GameSettings.ShowMiniMap;
         var projectileView = new ProjectileView();
         _projectiles = new ItemNodes<Projectile>(
@@ -128,7 +132,9 @@ public partial class WorldView : Node3D
             ShowEvent(gameEvent);
         }
 
-        Lighting.ShowWorld(world);
+        _lavaSurface.Update(world);
+        Effects.AddLavaSparks(_lavaSurface);
+        Lighting.ShowWorld(world, _lavaSurface);
         _splatter.Step(world.Terrain);
     }
 
@@ -152,6 +158,7 @@ public partial class WorldView : Node3D
     private void ShowAtOnce(World world)
     {
         _water.Start(world.Terrain);
+        _lava.Start(world.Terrain);
         _projectiles.Clear();
         _crates.Clear();
         _clouds.Clear();

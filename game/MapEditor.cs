@@ -111,8 +111,8 @@ public partial class MapEditor : Control
     {
         SettingRows.AddChoices(
             GetNode("%Brushes"),
-            [Cell.Dirt, Cell.Rock, Cell.Sand, Cell.Water, Cell.Air],
-            cell => cell switch { Cell.Dirt => "Dirt", Cell.Rock => "Rock", Cell.Sand => "Sand", Cell.Water => "Water", _ => "Remove" },
+            [Cell.Dirt, Cell.Rock, Cell.Sand, Cell.Water, Cell.Lava, Cell.Air],
+            cell => cell == Cell.Air ? "Remove" : cell.ToString(),
             cell => _canvas.Brush = cell);
         GetNode("%Brushes").GetChildren().Cast<Button>().Last().ButtonPressed = true;
 

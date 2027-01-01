@@ -6,7 +6,8 @@ namespace Liero.Core;
 /// <param name="RockPercent">How much of the map is rock.</param>
 /// <param name="SandPercent">How much of the dirt is sand instead.</param>
 /// <param name="WaterPercent">How much of the map is water, if there is room for it in the caves.</param>
-public sealed record MapSettings(MapSize Size, int DirtPercent, int RockPercent, int SandPercent = 0, int WaterPercent = 0)
+/// <param name="LavaPercent">The same for lava.</param>
+public sealed record MapSettings(MapSize Size, int DirtPercent, int RockPercent, int SandPercent = 0, int WaterPercent = 0, int LavaPercent = 0)
 {
     /// <summary>With less than this there is hardly anything to stand on.</summary>
     public const int LeastDirt = 20;
@@ -22,5 +23,9 @@ public sealed record MapSettings(MapSize Size, int DirtPercent, int RockPercent,
 
     public const int MostWater = 30;
 
-    public static readonly MapSettings Default = new(MapSize.Small, DirtPercent: 85, RockPercent: 3, SandPercent: 15, WaterPercent: 5);
+    /// <summary>With more, there are hardly any safe ways left.</summary>
+    public const int MostLava = 15;
+
+    public static readonly MapSettings Default = new(
+        MapSize.Small, DirtPercent: 85, RockPercent: 3, SandPercent: 15, WaterPercent: 5, LavaPercent: 2);
 }

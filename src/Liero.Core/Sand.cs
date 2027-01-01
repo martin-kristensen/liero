@@ -2,7 +2,7 @@ namespace Liero.Core;
 
 /// <summary>
 /// Makes the sand on a map fall and slide, so it forms slopes instead of walls. Sand that has lost its support lets go
-/// grain by grain, so a tunnel fills up slowly. It sinks in water, which then goes up.
+/// grain by grain, so a tunnel fills up slowly. It sinks in water and lava, which then go up.
 /// </summary>
 public sealed class Sand
 {
@@ -97,7 +97,7 @@ public sealed class Sand
 
     private bool CanSlide(int x, int y, int side) => HasNoGround(x + side, y) && HasNoGround(x + side, y + 1);
 
-    private bool HasNoGround(int x, int y) => _terrain[x, y] is Cell.Air or Cell.Water;
+    private bool HasNoGround(int x, int y) => _terrain[x, y] is Cell.Air or Cell.Water or Cell.Lava;
 
     private static bool LetsGo(int x, int y, int tick) => (CellQueue.Hash(x, y, tick) >> 8) % TicksToLetGo == 0;
 

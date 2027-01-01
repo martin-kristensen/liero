@@ -79,6 +79,8 @@
 [ext_resource type="AudioStream" path="res://sounds/homing_launch.wav" id="homing_launch"]
 [ext_resource type="AudioStream" path="res://sounds/splash.wav" id="splash"]
 [ext_resource type="AudioStream" path="res://sounds/small_splash.wav" id="small_splash"]
+[ext_resource type="AudioStream" path="res://sounds/hiss.wav" id="hiss"]
+[ext_resource type="AudioStream" path="res://sounds/lava_splash.wav" id="lava_splash"]
 
 [sub_resource type="AudioStreamRandomizer" id="digs"]
 streams_count = 3
@@ -438,3 +440,12 @@ max_polyphony = 3
 stream = ExtResource("small_splash")
 volume_db = -22.0
 max_polyphony = 5
+
+[node name="Hiss" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hiss")
+volume_db = -20.0
+
+[node name="LavaSplash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("lava_splash")
+volume_db = -14.0
+max_polyphony = 3

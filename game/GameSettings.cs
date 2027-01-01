@@ -322,6 +322,7 @@ public static class GameSettings
         file.SetValue(GameSection, "map_rock", Map.RockPercent);
         file.SetValue(GameSection, "map_sand", Map.SandPercent);
         file.SetValue(GameSection, "map_water", Map.WaterPercent);
+        file.SetValue(GameSection, "map_lava", Map.LavaPercent);
         file.SetValue(GameSection, "plays_own_map", PlaysOwnMap);
         file.SetValue(GameSection, "own_map", OwnMap);
         file.SetValue(GameSection, "show_mini_map", ShowMiniMap);
@@ -391,7 +392,8 @@ public static class GameSettings
                 MapSettings.MostDirt),
             Math.Clamp(file.GetValue(GameSection, "map_rock", Map.RockPercent).AsInt32(), 0, MapSettings.MostRock),
             Math.Clamp(file.GetValue(GameSection, "map_sand", Map.SandPercent).AsInt32(), 0, MapSettings.MostSand),
-            Math.Clamp(file.GetValue(GameSection, "map_water", Map.WaterPercent).AsInt32(), 0, MapSettings.MostWater));
+            Math.Clamp(file.GetValue(GameSection, "map_water", Map.WaterPercent).AsInt32(), 0, MapSettings.MostWater),
+            Math.Clamp(file.GetValue(GameSection, "map_lava", Map.LavaPercent).AsInt32(), 0, MapSettings.MostLava));
         PlaysOwnMap = file.GetValue(GameSection, "plays_own_map", PlaysOwnMap).AsBool();
         OwnMap = file.GetValue(GameSection, "own_map", OwnMap).AsString();
         ShowMiniMap = file.GetValue(GameSection, "show_mini_map", ShowMiniMap).AsBool();

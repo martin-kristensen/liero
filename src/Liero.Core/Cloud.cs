@@ -2,7 +2,7 @@ namespace Liero.Core;
 
 /// <summary>
 /// Poison in the air. It fills the open space around a place, but does not get through walls. It explodes when it
-/// touches fire.
+/// touches fire or lava.
 /// </summary>
 public sealed class Cloud
 {
@@ -59,6 +59,9 @@ public sealed class Cloud
     public (int X, int Y) Spark => _spark;
 
     internal GasFire? Fire { get; private set; }
+
+    /// <summary>A place where it touches lava, which lights it, or null.</summary>
+    internal Vector? LavaPlace { get; private set; }
 
     /// <summary>Where it was lit.</summary>
     internal Vector SparkPosition => new(MiddleOf(_left + _spark.X), MiddleOf(_top + _spark.Y));
@@ -151,6 +154,7 @@ public sealed class Cloud
     internal void Spread(Terrain terrain)
     {
         Array.Clear(_cells);
+        LavaPlace = null;
         var toVisit = new Queue<(int X, int Y)>();
         Visit(_radius, _radius);
         while (toVisit.TryDequeue(out var cell))
@@ -164,10 +168,17 @@ public sealed class Cloud
         void Visit(int x, int y)
         {
             var (awayX, awayY) = (x - _radius, y - _radius);
-            if (awayX * awayX + awayY * awayY <= _radius * _radius
-                && !IsFilled(x, y)
-                && terrain[_left + x, _top + y] != Cell.Water
-                && !terrain.IsSolid(_left + x, _top + y))
+            if (awayX * awayX + awayY * awayY > _radius * _radius || IsFilled(x, y))
+            {
+                return;
+            }
+
+            var cell = terrain[_left + x, _top + y];
+            if (cell == Cell.Lava)
+            {
+                LavaPlace ??= new Vector(MiddleOf(_left + x), MiddleOf(_top + y));
+            }
+            else if (cell != Cell.Water && !terrain.IsSolid(_left + x, _top + y))
             {
                 _cells[y * Size + x] = true;
                 toVisit.Enqueue((x, y));

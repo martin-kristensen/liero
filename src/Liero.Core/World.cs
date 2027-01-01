@@ -32,6 +32,20 @@ public sealed class World
     /// <summary>Ticks between two times that a worm in the flames gets hurt by them, besides being on fire.</summary>
     private const int FlameDelay = 6;
 
+    /// <summary>Ticks between two times that lava hurts, and how much. With the fire, it is 20 health per second.</summary>
+    private const int LavaDelay = 9;
+    private const int LavaDamage = 2;
+
+    /// <summary>Water flows in each tick, and lava is thicker.</summary>
+    private const int WaterFlowDelay = 1;
+    private const int LavaFlowDelay = 4;
+
+    /// <summary>Water on lava hisses for a while before it is gone.</summary>
+    private const int TicksToBoil = 30;
+
+    /// <summary>There is no lava this close to where a worm starts, in cells.</summary>
+    private const int SafeFromLava = 32;
+
     /// <summary>How close to a mine a beam or a shot must pass to set it off.</summary>
     private const int ReachToMines = 3 * Units.PerCell;
 
@@ -60,6 +74,10 @@ public sealed class World
     private readonly List<Cloud> _clouds = [];
     private readonly List<Flag> _flags = [];
     private readonly List<GameEvent> _events = [];
+    private readonly Liquid _water;
+    private readonly Liquid _lava;
+    private readonly Evaporation _evaporation;
+    private readonly Cooling _cooling;
     private readonly SeededRandom _random;
     private readonly int _killsToWin;
     private readonly int _flagsToWin;
@@ -211,7 +229,10 @@ public sealed class World
         }
 
         Sand = new Sand(terrain);
-        Water = new Water(terrain);
+        _water = new Liquid(terrain, Cell.Water, WaterFlowDelay);
+        _lava = new Liquid(terrain, Cell.Lava, LavaFlowDelay);
+        _evaporation = new Evaporation(terrain, TicksToBoil);
+        _cooling = new Cooling(terrain);
 
         foreach (var worm in _worms)
         {
@@ -257,8 +278,6 @@ public sealed class World
     public Terrain Terrain { get; }
 
     public Sand Sand { get; }
-
-    public Water Water { get; }
 
     public IReadOnlyList<Worm> Worms => _worms;
 
@@ -324,11 +343,12 @@ public sealed class World
         SpreadFire();
         SetFireToWorms();
         HurtFallenWorms();
+        HurtWormsInLava();
         HurtBurningAndPoisonedWorms();
         StepClouds();
         _worms.ForEach(worm => worm.TakePush());
         MoveSand();
-        Water.Step(Tick);
+        MoveWaterAndLava();
         MoveCrates();
         DropCrates();
         MoveFlags();
@@ -358,6 +378,7 @@ public sealed class World
             checksum.Add(worm.Burn == null ? -1 : _worms.IndexOf(worm.Burn.Attacker));
             checksum.Add(worm.Poison == null ? -1 : _worms.IndexOf(worm.Poison.Attacker));
             checksum.Add(worm.PushedBy == null ? -1 : _worms.IndexOf(worm.PushedBy));
+            checksum.Add(worm.HitBy == null ? -1 : _worms.IndexOf(worm.HitBy));
         }
 
         foreach (var team in _teams)
@@ -623,6 +644,28 @@ public sealed class World
         }
     }
 
+    private void HurtWormsInLava()
+    {
+        foreach (var worm in _worms.Where(worm => worm.IsAlive && worm.IsInLava(Terrain)))
+        {
+            var attacker = worm.HitBy ?? worm;
+            if (worm.Burn is { Shot: null } burn && burn.Attacker == attacker)
+            {
+                burn.Renew();
+            }
+            else
+            {
+                worm.Burn = LastingHurt.BurnFromLava(attacker);
+            }
+
+            if (Tick % LavaDelay == 0)
+            {
+                Hurt(worm, LavaDamage, weapon: null, shot: null, attacker, Up);
+                EndRoundIfWon(attacker);
+            }
+        }
+    }
+
     private void HurtBurningAndPoisonedWorms()
     {
         foreach (var worm in _worms)
@@ -687,7 +730,7 @@ public sealed class World
         }
     }
 
-    /// <summary>What lights a cloud: flames, a worm that burns, or another cloud. Null if nothing does.</summary>
+    /// <summary>What lights a cloud: flames, lava, a worm that burns, or another cloud. Null if nothing does.</summary>
     private (Vector Place, GasFire Fire)? FindSpark(Cloud cloud)
     {
         if (_projectiles.Find(shot => shot.Weapon.BurnTime > 0 && cloud.Contains(shot.Position)) is { } flame)
@@ -695,9 +738,16 @@ public sealed class World
             return (flame.Position, new GasFire(flame.Owner, flame.Weapon, flame.Shot));
         }
 
+        // Nobody has lit the lava, so it is the one who threw the gas there.
+        var byItself = new GasFire(cloud.Owner, cloud.Weapon, cloud.Shot);
+        if (cloud.LavaPlace is { } lava)
+        {
+            return (lava, byItself);
+        }
+
         if (_worms.Find(worm => worm is { IsAlive: true, IsBurning: true } && cloud.Touches(worm)) is { Burn: { } burn } burning)
         {
-            return (burning.Center, new GasFire(burn.Attacker, burn.Weapon, burn.Shot));
+            return (burning.Center, burn is { Weapon: { } weapon, Shot: { } shot } ? new GasFire(burn.Attacker, weapon, shot) : byItself);
         }
 
         foreach (var other in _clouds)
@@ -786,6 +836,28 @@ public sealed class World
         _crates.ForEach(crate => crate.RiseInSand(Terrain));
         _flags.ForEach(flag => flag.RiseInSand(Terrain));
     }
+
+    private void MoveWaterAndLava()
+    {
+        _water.Step(Tick);
+        _lava.Step(Tick);
+        _evaporation.Step(Tick, _events);
+        _cooling.Step(Tick, IsTaken);
+        if (Tick % LavaFlowDelay != 0)
+        {
+            return;
+        }
+
+        foreach (var flag in _flags)
+        {
+            // Lava that gets into the cave of a flag is gone, so nobody can lose the way home.
+            var middle = flag.Home with { Y = flag.Home.Y - FlagPlaces.FloorDepth * Units.PerCell };
+            RemoveLava(middle, FlagPlaces.CaveRadius);
+        }
+    }
+
+    private void RemoveLava(Vector position, int radius) =>
+        Terrain.Replace(Units.ToCell(position.X), Units.ToCell(position.Y), radius, Cell.Lava, Cell.Air);
 
     private void Explode(Projectile projectile)
     {
@@ -884,10 +956,14 @@ public sealed class World
         Vector direction,
         GameEventKind kind = GameEventKind.WormHurt)
     {
-        // Not a fall, which has no weapon.
+        // Not a fall or lava, which have no weapon.
         if (weapon != null)
         {
             damage = attacker.Strengthen(damage, shot?.DamagePercent ?? attacker.DamagePercent);
+            if (worm.Team != attacker.Team)
+            {
+                worm.RememberHit(attacker);
+            }
         }
 
         damage = worm.DamageToTake(damage);
@@ -1054,6 +1130,12 @@ public sealed class World
         {
             var crate = _crates[i];
             crate.Step(Terrain);
+            if (crate.HasBurned)
+            {
+                _crates.RemoveAt(i);
+                _events.Add(new GameEvent(GameEventKind.CrateDestroyed, crate.Center, CrateKind: crate.Kind));
+                continue;
+            }
 
             foreach (var worm in _worms)
             {
@@ -1113,9 +1195,9 @@ public sealed class World
             {
                 Carry(flag, carrier);
             }
-            else if (!flag.IsHome && (flag.TicksToReturn <= 0 || FindFinder(flag) != null))
+            else if (!flag.IsHome && (IsLost(flag) || FindFinder(flag) != null))
             {
-                var finder = flag.TicksToReturn <= 0 ? null : FindFinder(flag);
+                var finder = IsLost(flag) ? null : FindFinder(flag);
                 flag.GoHome();
                 _events.Add(new GameEvent(GameEventKind.FlagReturned, flag.Position, Worm: finder));
             }
@@ -1126,6 +1208,9 @@ public sealed class World
             }
         }
     }
+
+    /// <summary>Whether nobody has come for it in a long time, or it lies in lava.</summary>
+    private bool IsLost(Flag flag) => flag.TicksToReturn <= 0 || flag.IsInLava(Terrain);
 
     /// <summary>A worm of the flag's own team that touches it.</summary>
     private static Worm? FindFinder(Flag flag) =>
@@ -1200,7 +1285,7 @@ public sealed class World
         for (var i = 0; i < CratePlacesToTry; i++)
         {
             var position = ToPosition(_random.Next(0, Terrain.Width), _random.Next(0, Terrain.Height));
-            if (Terrain.HasRoom(position, Crate.Size, Crate.Size))
+            if (Terrain.HasRoom(position, Crate.Size, Crate.Size) && !Terrain.IsLava(position))
             {
                 return position;
             }
@@ -1227,7 +1312,7 @@ public sealed class World
 
     /// <summary>
     /// In capture the flag, a worm always comes back at its flag. Otherwise it tries some random places and picks the
-    /// one farthest from the living enemies.
+    /// one farthest from the living enemies, but not next to lava if it can be avoided.
     /// </summary>
     private Vector FindSpawn(Worm worm)
     {
@@ -1243,7 +1328,7 @@ public sealed class World
         {
             var x = _random.Next(SpawnMargin, Terrain.Width - SpawnMargin);
             var y = _random.Next(SpawnMargin, Terrain.Height - SpawnMargin);
-            var distance = DistanceToNearestEnemy(worm, ToPosition(x, y));
+            var distance = Terrain.HasNear(x, y, SafeFromLava, Cell.Lava) ? 0 : DistanceToNearestEnemy(worm, ToPosition(x, y));
             if (distance > best.Distance)
             {
                 best = (x, y, distance);
@@ -1277,6 +1362,7 @@ public sealed class World
 
     private Vector DigSpawnCave(int x, int y)
     {
+        Terrain.Replace(x, y, SafeFromLava, Cell.Lava, Cell.Air);
         Terrain.Fill(x, y, SpawnRadius, Cell.Air);
         Terrain.RemoveLoosePieces(x, y, SpawnRadius);
         return ToPosition(x, y);

@@ -65,7 +65,7 @@ The main screen has six pages with settings:
   destroyed, whether you can see which weapon
   is in a crate, whether hits push worms (knock-back), whether teammates can hurt each other, and whether hard landings hurt. The faster you hit the ground the more it hurts, but the rope can
   save you.
-- Map settings: play on random maps (with a size, and how much dirt, rock, sand and water they have) or on one of your own, and
+- Map settings: play on random maps (with a size, and how much dirt, rock, sand, water and lava they have) or on one of your own, and
   whether to show the mini-map.
 - Player settings: how many players, and their names, characters, colors, teams, voices, aim speeds, whether to switch to a weapon
   when taking it from a crate, and how much damage each player takes (50 to 150 %), for a fair fight between good and new players.
@@ -76,7 +76,7 @@ The main screen has six pages with settings:
 The choices are saved in `settings.cfg` in the game's user folder (Project > Open User Data Folder).
 
 In the map editor you build your own maps: start with a map full of dirt or a random one, and paint with dirt, rock,
-sand or water, or remove ground. The maps are saved in the folder `maps` in the user folder, as pictures with one pixel for
+sand, water or lava, or remove ground. The maps are saved in the folder `maps` in the user folder, as pictures with one pixel for
 each cell. "Try it" starts a game on the map, and then comes back to the editor.
 
 Small pieces of dirt disappear when a blast cuts them off from the rest of the ground.
@@ -91,6 +91,13 @@ sinks in it. Worms and crates float, and worms swim more slowly than they run. H
 surface to get out. Nobody drowns, and deep water makes a soft landing. Bullets, grenades and rockets are slower in
 water, fire goes out, gas stays above it, and a rope goes straight through. Random maps have a few pools, which you can
 change in the map settings.
+
+Lava flows like water, but slowly, and lights up the cave. It takes about 20 health per second, and you burn for a moment
+after you get out. You sink slowly and wade at half speed, but you can jump and use the rope. If you die in it, the kill
+goes to the one who hit you in the last five seconds. Water that touches lava hisses and is gone, gas explodes, and
+crates burn up after five seconds. Small pools turn into dirt
+when they have been still for five seconds. A flag that falls in goes home, and lava never stays at the home of a flag. Random
+maps have a little lava, but never where you start. Change it in the map settings.
 
 Dig where you aim, through dirt and sand but not rock. Without a weapon, the fire button digs too.
 The shovel also hurts worms right in front of you: 5 health for each stab, about four times a second.

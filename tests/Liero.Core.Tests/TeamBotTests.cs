@@ -19,22 +19,23 @@ public class TeamBotTests
     [Fact]
     public void Bots_seldom_kill_their_teammates()
     {
-        var world = Play(GameMode.Normal, friendlyFire: true, teams: [0, 0, 1, 1], minutes: 4, killsToWin: 100);
+        var world = Play(GameMode.Normal, friendlyFire: true, teams: [0, 0, 1, 1], minutes: 4, killsToWin: 100, lavaPercent: 0);
 
         var kills = world.Worms.Sum(worm => worm.Kills);
         var deaths = world.Worms.Sum(worm => worm.Stats.Deaths);
         Assert.True(kills > 10 && kills * 100 > deaths * 60, $"{kills} kills and {deaths} deaths");
     }
 
-    private static World Play(GameMode mode, bool friendlyFire, int[] teams, int minutes, int killsToWin = 10)
+    private static World Play(GameMode mode, bool friendlyFire, int[] teams, int minutes, int killsToWin = 10, int lavaPercent = 2)
     {
         var world = new World(
             seed: 5,
             teams.Length,
             killsToWin,
             startingWeapons: [Weapon.Magnum, Weapon.Uzi, Weapon.Shotgun, Weapon.Bazooka],
-            map: MapSettings.Default with { Size = MapSize.Small },
+            map: MapSettings.Default with { Size = MapSize.Small, LavaPercent = lavaPercent },
             mode: mode,
+            flagsToWin: 2, // Guards are good, so more takes very long.
             teams: [.. teams],
             friendlyFire: friendlyFire);
         var bots = teams

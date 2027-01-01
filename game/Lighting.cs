@@ -6,7 +6,7 @@ using Liero.Core;
 namespace Liero.Game;
 
 /// <summary>
-/// Makes the caves dark, and lights them up where there are worms, shots, fire, gas, crates and explosions. It is only
+/// Makes the caves dark, and lights them up where there are worms, shots, fire, lava, gas, crates and explosions. It is only
 /// for show. When it is turned off, the sun lights everything evenly.
 /// </summary>
 public partial class Lighting : Node3D
@@ -27,6 +27,9 @@ public partial class Lighting : Node3D
 
     /// <summary>Flames closer together than this share a light.</summary>
     private const float FlameDistance = 0.8f;
+
+    /// <summary>Only the lava closest to the worms gives light, so there is some left for the rest.</summary>
+    private const int MostLavaLights = 12;
 
     private const int BlastTicks = 32;
     private const int MuzzleTicks = 4;
@@ -49,6 +52,7 @@ public partial class Lighting : Node3D
     private static readonly Glow WormGlow = new(new Color(1, 0.88f, 0.7f), 1.7f, 5.5f);
     private static readonly Glow RocketGlow = new(FireColor, 3.5f, 5);
     private static readonly Glow FlameGlow = new(FireColor, 1.5f, 4.5f);
+    private static readonly Glow LavaGlow = new(new Color(1, 0.6f, 0.25f), 1.7f, 5.5f);
     private static readonly Glow ZapGlow = new(BeamColor, 4.5f, 6.5f);
     private static readonly Glow MineGlow = new(new Color(1, 0.15f, 0.1f), 1.8f, 2.4f);
     private static readonly Glow CloudGlow = new(new Color(0.4f, 1, 0.2f), 2.5f, 6);
@@ -154,14 +158,14 @@ public partial class Lighting : Node3D
     }
 
     /// <summary>Puts the lights where they are needed in this tick.</summary>
-    public void ShowWorld(World world)
+    public void ShowWorld(World world, LavaSurface lava)
     {
         if (!IsOn)
         {
             return;
         }
 
-        var wanted = FindGlows(world).Take(MostLights).ToList();
+        var wanted = FindGlows(world, lava).Take(MostLights).ToList();
         for (var i = 0; i < _lights.Count; i++)
         {
             var light = _lights[i];
@@ -188,7 +192,7 @@ public partial class Lighting : Node3D
     /// <summary>Ids start over in a new round, and so does the light.</summary>
     public void Clear() => _flashes.Clear();
 
-    private IEnumerable<PlacedGlow> FindGlows(World world) =>
+    private IEnumerable<PlacedGlow> FindGlows(World world, LavaSurface lava) =>
     [
         .. world.Worms.Where(worm => worm.IsAlive).Select(worm => At(worm.Center, WormGlow)),
 
@@ -200,6 +204,7 @@ public partial class Lighting : Node3D
         .. world.Projectiles.Where(shot => Rockets.Contains(shot.Weapon)).Select(shot => At(shot.Position, RocketGlow)),
         .. world.Projectiles.Where(shot => shot.Weapon == Weapon.Zapper).Select(shot => At(shot.Position, ZapGlow)),
         .. FindFlames(world),
+        .. FindLava(world, lava),
         .. world.Projectiles.Where(shot => Mines.Contains(shot.Weapon)).Select(shot => At(shot.Position, MineGlow)),
         .. world.Crates.Select(crate => At(crate.Center, crate.Kind switch
         {
@@ -208,6 +213,15 @@ public partial class Lighting : Node3D
             _ => WeaponCrateGlow,
         })),
     ];
+
+    private static IEnumerable<PlacedGlow> FindLava(World world, LavaSurface lava)
+    {
+        var worms = world.Worms.Select(worm => WorldSpace.ToGodot(worm.Center)).ToList();
+        return lava.Pieces
+            .OrderBy(piece => worms.Min(worm => worm.DistanceSquaredTo(piece)))
+            .Take(MostLavaLights)
+            .Select(piece => new PlacedGlow(piece, LavaGlow, false));
+    }
 
     private static List<PlacedGlow> FindFlames(World world)
     {

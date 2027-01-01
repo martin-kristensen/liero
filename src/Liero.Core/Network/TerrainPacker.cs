@@ -41,7 +41,7 @@ public static class TerrainPacker
         var terrain = new Terrain(size.Width, size.Height);
         for (var i = 0; i < cells.Length; i++)
         {
-            if (cells[i] > (byte)Cell.Water)
+            if (cells[i] > (byte)Cell.Lava)
             {
                 return null;
             }

@@ -14,10 +14,14 @@ public sealed class TerrainPicture
     private static readonly Color DirtColor = new(0.5f, 0.33f, 0.2f);
     private static readonly Color RockColor = new(0.55f, 0.58f, 0.64f);
     private static readonly Color WaterColor = new(0.16f, 0.42f, 0.75f);
+    private static readonly Color LavaColor = new(1, 0.72f, 0.1f);
     private static readonly Color SandColor = new(0.87f, 0.72f, 0.42f);
 
     private static readonly (Cell Cell, Color Color)[] CellColors =
-        [(Cell.Air, AirColor), (Cell.Dirt, DirtColor), (Cell.Rock, RockColor), (Cell.Sand, SandColor), (Cell.Water, WaterColor)];
+    [
+        (Cell.Air, AirColor), (Cell.Dirt, DirtColor), (Cell.Rock, RockColor), (Cell.Sand, SandColor),
+        (Cell.Water, WaterColor), (Cell.Lava, LavaColor),
+    ];
 
     /// <summary>The color of each kind of cell, ready to copy, since it is done for thousands of cells at a time.</summary>
     private static readonly (byte Red, byte Green, byte Blue)[] Pixels = [.. Enum.GetValues<Cell>().Select(PixelOf)];
@@ -70,7 +74,7 @@ public sealed class TerrainPicture
         {
             for (var chunkX = 0; chunkX < terrain.ChunksWide; chunkX++)
             {
-                var revision = terrain.ChunkRevision(chunkX, chunkY) + terrain.ChunkWaterRevision(chunkX, chunkY);
+                var revision = terrain.ChunkRevision(chunkX, chunkY) + terrain.ChunkLiquidRevision(chunkX, chunkY);
                 if (isNew || _drawnRevisions[chunkX, chunkY] != revision)
                 {
                     _drawnRevisions[chunkX, chunkY] = revision;

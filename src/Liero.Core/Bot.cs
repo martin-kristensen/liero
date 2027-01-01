@@ -221,7 +221,7 @@ public sealed class Bot
 
         if (turn == 0 && worm.HeldWeapon is { } held)
         {
-            _shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, enemy, held.Weapon), held.Weapon, HealthToKill(enemy));
+            _shot = FindShot(worm, enemy, held.Weapon);
             _values[held.Weapon] = ValueOf(held, _shot) * TasteFor(held.Weapon) / 100;
         }
 
@@ -229,10 +229,13 @@ public sealed class Bot
         {
             _weaponToTry = (_weaponToTry + 1) % worm.Weapons.Count;
             var other = worm.Weapons[_weaponToTry];
-            var shot = BotSights.Find(_world.Terrain, worm, Imagine(worm, enemy, other.Weapon), other.Weapon, HealthToKill(enemy));
+            var shot = FindShot(worm, enemy, other.Weapon);
             _values[other.Weapon] = ValueOf(other, shot) * TasteFor(other.Weapon) / 100;
         }
     }
+
+    private BotShot? FindShot(Worm worm, Worm enemy, Weapon weapon) =>
+        BotSights.Find(_world.Terrain, _world.Clouds, worm, Imagine(worm, enemy, weapon), weapon, HealthToKill(enemy));
 
     /// <summary>Always taking the best weapon would be dull to play against.</summary>
     private int TasteFor(Weapon weapon)

@@ -11,6 +11,9 @@ public enum GameEventKind
     Reloading,
 
     Exploded,
+
+    /// <summary>Poison gas touched fire and explodes.</summary>
+    GasExploded,
     Bounced,
     MineArmed,
 

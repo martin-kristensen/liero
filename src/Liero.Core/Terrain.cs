@@ -102,6 +102,27 @@ public sealed class Terrain
     }
 
     /// <summary>
+    /// Removes the dirt closest to some open cells, and small pieces it cuts loose. Returns the number of cells removed.
+    /// </summary>
+    internal int BlastAround(IReadOnlyCollection<(int X, int Y)> cells, int depth)
+    {
+        var removed = 0;
+        foreach (var (x, y) in cells)
+        {
+            removed += Replace(x, y, depth, Cell.Dirt, Cell.Air);
+        }
+
+        if (removed > 0)
+        {
+            var (left, right) = (cells.Min(cell => cell.X), cells.Max(cell => cell.X));
+            var (top, bottom) = (cells.Min(cell => cell.Y), cells.Max(cell => cell.Y));
+            RemoveLoosePieces((left + right) / 2, (top + bottom) / 2, Math.Max(right - left, bottom - top) / 2 + depth + 1);
+        }
+
+        return removed;
+    }
+
+    /// <summary>
     /// Removes small pieces of dirt that no longer touch any other ground. Only looks around the
     /// circle that was just dug, since nothing else can have come loose.
     /// </summary>

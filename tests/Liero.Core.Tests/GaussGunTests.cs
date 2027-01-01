@@ -73,7 +73,7 @@ public class GaussGunTests
     {
         var world = CreateWorld(distance: 100, wall: Cell.Dirt, wallWidth: width);
 
-        var shot = BotSights.Find(world.Terrain, world.Worms[0], world.Worms[1], Weapon.GaussGun);
+        var shot = BotSights.Find(world.Terrain, world.Clouds, world.Worms[0], world.Worms[1], Weapon.GaussGun);
 
         Assert.Equal(shoots, shot != null);
     }

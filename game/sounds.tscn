@@ -63,6 +63,7 @@
 [ext_resource type="AudioStream" path="res://sounds/boing.wav" id="boing"]
 [ext_resource type="AudioStream" path="res://sounds/napalm_burst.wav" id="napalm_burst"]
 [ext_resource type="AudioStream" path="res://sounds/fire_crackle.wav" id="fire_crackle"]
+[ext_resource type="AudioStream" path="res://sounds/gas_explosion.wav" id="gas_explosion"]
 [ext_resource type="AudioStream" path="res://sounds/beep.wav" id="beep"]
 [ext_resource type="AudioStream" path="res://sounds/mini_launch.wav" id="mini_launch"]
 [ext_resource type="AudioStream" path="res://sounds/shot_winchester.wav" id="shot_winchester"]
@@ -164,6 +165,11 @@ max_polyphony = 3
 [node name="FireCrackle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("fire_crackle")
 volume_db = -20.0
+
+[node name="GasExplosion" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("gas_explosion")
+volume_db = -5.0
+max_polyphony = 3
 
 [node name="BigExplosion" type="AudioStreamPlayer" parent="."]
 stream = SubResource("explosions")

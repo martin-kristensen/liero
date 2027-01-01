@@ -159,6 +159,8 @@ Poison darts do little damage when they hit, but the poison takes three health p
 starts the time over, it does not hurt more. A poisoned worm glows green, and a health crate cures it. The poison
 grenade hardly explodes, but leaves a cloud for six seconds. It takes 16 health per second from every worm in it,
 also the one who threw it. Walls stop the cloud.
+The gas explodes when it touches fire: napalm, the flamethrower or a worm that burns. That takes 50 health from every
+worm in it, and the one whose fire it was gets the kills. Clouds that touch light each other.
 Most weapons push the worm they hit. Guns that hit hard push hard, machine guns only a little, and explosions push away
 from their middle, also you. Poison, flames, spike balls and the dirt gun do not push. If you land too hard within three
 seconds of a push, the kill goes to the one who pushed you.

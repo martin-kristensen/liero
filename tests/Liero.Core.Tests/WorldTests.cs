@@ -75,7 +75,7 @@ public class WorldTests
         var buttons = new Random(7);
         var fired = new HashSet<Weapon?>();
 
-        for (var tick = 0; tick < 3000; tick++)
+        for (var tick = 0; tick < 4500; tick++)
         {
             var one = (PlayerInput)buttons.Next(1024);
             var two = (PlayerInput)buttons.Next(1024);

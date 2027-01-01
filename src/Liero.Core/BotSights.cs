@@ -58,7 +58,9 @@ internal static class BotSights
     /// The health of the target when only the kill matters, or null. Then it is fine to get hurt, as long as the worm
     /// survives or takes the target with it.
     /// </param>
-    public static BotShot? Find(Terrain terrain, Worm worm, Worm target, Weapon weapon, int? healthToKill = null)
+    /// <param name="clouds">The poison gas on the map, which fire can light.</param>
+    public static BotShot? Find(
+        Terrain terrain, IReadOnlyList<Cloud> clouds, Worm worm, Worm target, Weapon weapon, int? healthToKill = null)
     {
         if (weapon.DirtRadius > 0)
         {
@@ -71,7 +73,7 @@ internal static class BotSights
         BotShot? best = null;
         foreach (var aim in AimsToTry(weapon, straight))
         {
-            var value = ValueOf(terrain, worm, target, weapon, facesRight ? aim : 1800 - aim, healthToKill);
+            var value = ValueOf(terrain, clouds, worm, target, weapon, facesRight ? aim : 1800 - aim, healthToKill);
             if (value > (best?.Value ?? 0))
             {
                 best = new BotShot(facesRight, aim, value);
@@ -108,7 +110,14 @@ internal static class BotSights
         }
     }
 
-    private static int ValueOf(Terrain terrain, Worm worm, Worm target, Weapon weapon, int angle, int? healthToKill)
+    private static int ValueOf(
+        Terrain terrain,
+        IReadOnlyList<Cloud> clouds,
+        Worm worm,
+        Worm target,
+        Weapon weapon,
+        int angle,
+        int? healthToKill)
     {
         if (weapon.BeamDepth > 0)
         {
@@ -133,6 +142,23 @@ internal static class BotSights
         for (var tick = 1; tick <= maxFlight; tick++)
         {
             var hasHitGround = shot.Step(terrain, worms, [], Ignored);
+            if (FindLitCloud(clouds, shot, hasHitGround) is { } gas)
+            {
+                if (gas.Touches(worm))
+                {
+                    Ignored.Clear();
+                    return 0;
+                }
+
+                var isFarAway = weapon.Cluster == null || shot.Position.DistanceTo(worm.Center) >= FireDistance;
+                if (gas.Touches(target) && isFarAway)
+                {
+                    Ignored.Clear();
+                    return target.GuessDamageToTake(GasFire.Damage * worm.DamagePercent / 100)
+                        * LongFlight / (LongFlight + tick);
+                }
+            }
+
             if (weapon.Pierces)
             {
                 dirt += shot.Path.Count(point => terrain.IsSolid(Units.ToCell(point.X), Units.ToCell(point.Y)));
@@ -210,6 +236,13 @@ internal static class BotSights
         var isMineNearby = weapon.TriggerRadius > 0
             && shot.Position.DistanceTo(target.Center) <= weapon.TriggerRadius * Units.PerCell;
         return isMineNearby ? weapon.BlastDamage / 4 : 0;
+    }
+
+    /// <summary>The poison gas that the shot sets fire to where it is now, or null.</summary>
+    private static Cloud? FindLitCloud(IReadOnlyList<Cloud> clouds, Projectile shot, bool hasBurst)
+    {
+        var burns = shot.Weapon.BurnTime > 0 || (hasBurst && shot.Weapon.Cluster?.BurnTime > 0);
+        return burns ? clouds.FirstOrDefault(cloud => !cloud.IsExploding && cloud.Contains(shot.LastOpenPosition)) : null;
     }
 
     /// <summary>With the cloud it leaves, if any.</summary>

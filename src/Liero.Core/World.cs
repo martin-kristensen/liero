@@ -42,6 +42,9 @@ public sealed class World
     internal const int CloudDamage = 4;
     internal const int CloudDelay = TicksPerSecond / 4;
 
+    /// <summary>How thick a layer of dirt exploding gas tears off.</summary>
+    private const int GasDigDepth = 2;
+
     private static readonly Vector Up = new(0, -1);
 
     /// <summary>In tenths of a degree.</summary>
@@ -366,6 +369,8 @@ public sealed class World
         {
             cloud.AddTo(ref checksum);
             checksum.Add(_worms.IndexOf(cloud.Owner));
+            checksum.Add(cloud.Fire == null ? -1 : _worms.IndexOf(cloud.Fire.Owner));
+            _worms.ForEach(worm => checksum.Add(cloud.Fire?.Reached.Contains(worm) == true ? 1 : 0));
         }
 
         foreach (var flag in _flags)
@@ -638,21 +643,101 @@ public sealed class World
     private void StepClouds()
     {
         _clouds.RemoveAll(cloud => !cloud.Step());
+        LightClouds();
+        ExplodeClouds();
         if (_clouds.Count == 0 || Tick % CloudDelay != 0)
         {
             return;
         }
 
-        _clouds.ForEach(cloud => cloud.Spread(Terrain));
+        var poison = _clouds.Where(cloud => !cloud.IsExploding).ToList();
+        poison.ForEach(cloud => cloud.Spread(Terrain));
         foreach (var worm in _worms.Where(worm => worm.IsAlive))
         {
             // Two clouds in the same place do not hurt more than one.
-            if (_clouds.Find(cloud => cloud.Touches(worm) && CanHurt(cloud.Owner, worm)) is { } cloud)
+            if (poison.Find(cloud => cloud.Touches(worm) && CanHurt(cloud.Owner, worm)) is { } cloud)
             {
                 Hurt(worm, CloudDamage, cloud.Weapon, cloud.Shot, cloud.Owner, Up, GameEventKind.PoisonHurt);
                 EndRoundIfWon(cloud.Owner);
             }
         }
+    }
+
+    private void LightClouds()
+    {
+        foreach (var cloud in _clouds.Where(cloud => !cloud.IsExploding))
+        {
+            if (FindSpark(cloud) is { } spark)
+            {
+                cloud.Light(spark.Place, spark.Fire);
+                _events.Add(new GameEvent(GameEventKind.GasExploded, spark.Place, cloud.Weapon));
+            }
+        }
+    }
+
+    /// <summary>What lights a cloud: flames, a worm that burns, or another cloud. Null if nothing does.</summary>
+    private (Vector Place, GasFire Fire)? FindSpark(Cloud cloud)
+    {
+        if (_projectiles.Find(shot => shot.Weapon.BurnTime > 0 && cloud.Contains(shot.Position)) is { } flame)
+        {
+            return (flame.Position, new GasFire(flame.Owner, flame.Weapon, flame.Shot));
+        }
+
+        if (_worms.Find(worm => worm is { IsAlive: true, IsBurning: true } && cloud.Touches(worm)) is { Burn: { } burn } burning)
+        {
+            return (burning.Center, new GasFire(burn.Attacker, burn.Weapon, burn.Shot));
+        }
+
+        foreach (var other in _clouds)
+        {
+            if (other.Fire is { } fire && other.FindWayInto(cloud) is { } place)
+            {
+                return (place, fire);
+            }
+        }
+
+        return null;
+    }
+
+    private void ExplodeClouds()
+    {
+        foreach (var cloud in _clouds)
+        {
+            if (cloud.Fire is not { } fire || cloud.TicksBurned > Cloud.BurnTime)
+            {
+                continue;
+            }
+
+            // The owner last, so killing both worms at once gives the same kills no matter who lit it.
+            foreach (var worm in _targets[fire.Owner].OrderBy(worm => worm == fire.Owner))
+            {
+                if (worm.IsAlive && cloud.Burns(worm) && fire.Reached.Add(worm))
+                {
+                    var away = worm.Center - cloud.SparkPosition;
+                    Hurt(worm, GasFire.Damage, fire.Weapon, fire.Shot, fire.Owner, away);
+                    Push(worm, away.WithLength(GasFire.KnockBack), fire.Owner);
+                }
+            }
+
+            if (cloud.TicksBurned == Cloud.BurnTime)
+            {
+                FinishExplosion(cloud, fire);
+            }
+
+            EndRoundIfWon(fire.Owner);
+        }
+    }
+
+    /// <summary>Crates, mines and dirt get hit when all of the gas has burned.</summary>
+    private void FinishExplosion(Cloud cloud, GasFire fire)
+    {
+        HurtCrates(crate => cloud.Contains(crate.Center) ? GasFire.Damage : 0, fire.Owner, fire.Shot.DamagePercent);
+        foreach (var mine in _projectiles.Where(shot => shot.Weapon.TriggerRadius > 0 && cloud.Contains(shot.LastOpenPosition)))
+        {
+            mine.SetOff();
+        }
+
+        fire.Owner.Stats.DirtRemoved += Terrain.BlastAround([.. cloud.FindCells()], GasDigDepth);
     }
 
     /// <summary>Leaves a blob of dirt, but never on top of worms, crates or flags.</summary>

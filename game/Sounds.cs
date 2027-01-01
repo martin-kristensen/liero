@@ -133,6 +133,7 @@ public partial class Sounds : Node
         // The roar of the flamethrower is enough.
         GameEventKind.Exploded when gameEvent.Weapon == Weapon.Flamethrower => null,
         GameEventKind.Exploded => "DirtHit",
+        GameEventKind.GasExploded => "GasExplosion",
         GameEventKind.Bounced when gameEvent.Weapon == Weapon.RicochetRifle => "Ricochet",
         GameEventKind.Bounced when gameEvent.Weapon == Weapon.Zapper => "ZapBounce",
         GameEventKind.Bounced when gameEvent.Weapon == Weapon.Grasshopper => "Boing",

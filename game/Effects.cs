@@ -77,6 +77,11 @@ public partial class Effects : Node3D
 
                 break;
 
+            case GameEventKind.GasExploded:
+                AddDebris(gameEvent.Position, SparkColor, 40);
+                _shake = 1;
+                break;
+
             case GameEventKind.Bounced when gameEvent.Weapon == Weapon.RicochetRifle:
                 AddDebris(gameEvent.Position, SparkColor, 3);
                 break;

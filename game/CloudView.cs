@@ -3,7 +3,8 @@ using Liero.Core;
 
 namespace Liero.Game;
 
-/// <summary>Draws a cloud of poison, in the cells where it hurts. Its edge is soft, and reaches a little further.</summary>
+/// <summary>Draws a cloud of poison, in the cells where it hurts. Its edge is soft, and reaches a little further.
+/// When it explodes, a wave of fire goes through it.</summary>
 public partial class CloudView : MeshInstance3D
 {
     /// <summary>The cloud only looks for new holes in the ground this often.</summary>
@@ -43,6 +44,11 @@ public partial class CloudView : MeshInstance3D
         _ticks++;
         _material.SetShaderParameter("grown", Mathf.Min(_ticks / AppearTicks, 1));
         _material.SetShaderParameter("strength", Mathf.Min(cloud.TicksLeft / FadeTicks, 1));
+        if (cloud.IsExploding)
+        {
+            _material.SetShaderParameter("fire_reach", cloud.TicksBurned * Cloud.FireSpeed);
+            _material.SetShaderParameter("spark", new Vector2(cloud.Spark.X, cloud.Spark.Y) + Vector2.One * (Margin + 0.5f));
+        }
     }
 
     private void Create(Cloud cloud)

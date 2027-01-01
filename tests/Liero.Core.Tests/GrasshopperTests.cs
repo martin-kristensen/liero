@@ -60,7 +60,7 @@ public class GrasshopperTests
     {
         var world = CreateWorld(distance: 90);
 
-        var shot = BotSights.Find(world.Terrain, world.Worms[0], world.Worms[1], Weapon.Grasshopper);
+        var shot = BotSights.Find(world.Terrain, world.Clouds, world.Worms[0], world.Worms[1], Weapon.Grasshopper);
 
         Assert.NotNull(shot);
     }

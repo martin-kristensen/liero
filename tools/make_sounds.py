@@ -466,3 +466,9 @@ for number in range(34):
         cracks[int(start) + i] += a * (0.4 + number % 3 * 0.3)
 edges = [min(1, i / 400, (len(rumble) - i) / 400) for i in range(len(rumble))]
 save("fire_crackle", [(0.7 * a + 0.8 * b) * c for a, b, c in zip(rumble, cracks, edges, strict=True)])
+
+# Gas that explodes: a deep "whoomp" that swells for a moment before it lets go, with a rush of air on top.
+rush = soften(thin(noise(1.0, 600, 1800), 50), 1300)
+save("gas_explosion", mix(
+    (1.0, [a * min(1, i / RATE / 0.07) * math.exp(-4 * i / len(rush)) for i, a in enumerate(rush)]),
+    (1.4, [a * min(1, i / RATE / 0.05) for i, a in enumerate(fade(sweep(0.8, 95, 28), 4))])))
